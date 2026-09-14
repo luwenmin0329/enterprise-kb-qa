@@ -30,3 +30,6 @@ dist/
 # 日志
 logs/
 *.log
+notes/
+claude-read.md
+notes/
