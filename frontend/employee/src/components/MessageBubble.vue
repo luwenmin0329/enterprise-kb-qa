@@ -1,0 +1,62 @@
+<template>
+  <div class="msg-row" :class="role">
+    <div class="avatar" :class="role">{{ role === 'user' ? '我' : 'AI' }}</div>
+    <div class="bubble-wrap">
+      <div class="bubble" :class="role">{{ content }}</div>
+      <!-- 引用 / 置信度 / 反馈插槽：由员工对话页注入 -->
+      <slot name="extra" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 消息气泡组件（SDD 14.1：MessageBubble.vue，员工端带 extra 插槽；样式与商城首页统一）
+defineProps({
+  content: { type: String, default: '' },
+  role: { type: String, default: 'ai' }
+})
+</script>
+
+<style scoped>
+.msg-row {
+  display: flex;
+  margin: 16px 0;
+  align-items: flex-start;
+}
+.msg-row.user { flex-direction: row-reverse; }
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #fff;
+}
+.avatar.ai { background: linear-gradient(135deg, #1677ff, #4e9bff); }
+.avatar.user { background: #9aa3b5; }
+.bubble-wrap { max-width: 74%; }
+.bubble {
+  padding: 10px 14px;
+  border-radius: 12px;
+  line-height: 1.6;
+  font-size: 14px;
+  word-break: break-word;
+  white-space: pre-wrap;
+  display: inline-block;
+}
+.bubble.ai {
+  background: #fff;
+  border: 1px solid #e6e9f0;
+  border-top-left-radius: 4px;
+  margin-left: 8px;
+}
+.bubble.user {
+  background: linear-gradient(135deg, #1677ff, #4e9bff);
+  color: #fff;
+  border-top-right-radius: 4px;
+  margin-right: 8px;
+}
+</style>

@@ -1,0 +1,155 @@
+<template>
+  <div class="cart-page">
+    <SubPageHeader title="购物车">
+      <template #right>
+        <span class="clear-all" @click="clearCart">清空</span>
+      </template>
+    </SubPageHeader>
+
+    <!-- 购物车列表 -->
+    <div v-if="cartItems.length" class="cart-body">
+      <div v-for="item in cartItems" :key="item.id" class="cart-item">
+        <div class="thumb" :style="{ background: productOf(item.id).bg }">{{ productOf(item.id).name.slice(0, 1) }}</div>
+        <div class="info">
+          <div class="name">{{ productOf(item.id).name }}</div>
+          <div class="category">{{ productOf(item.id).category }}</div>
+          <div class="foot">
+            <span class="price">¥{{ productOf(item.id).price.toLocaleString() }}</span>
+            <div class="qty">
+              <button class="qty-btn" @click="setQty(item.id, item.qty - 1)">−</button>
+              <span class="qty-num">{{ item.qty }}</span>
+              <button class="qty-btn" @click="setQty(item.id, item.qty + 1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 结算栏 -->
+      <div class="cart-footer">
+        <span class="summary">共 {{ cartCount }} 件，合计 <b class="total">¥{{ cartTotal.toLocaleString() }}</b></span>
+        <button class="checkout" @click="checkout">结算</button>
+      </div>
+    </div>
+
+    <!-- 空购物车 -->
+    <div v-else class="empty">
+      <p>购物车空空如也～</p>
+      <p class="muted">去商城挑点好东西吧</p>
+      <button class="go-shop" @click="$router.push('/')">去逛逛</button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+// 购物车页（演示数据，内存态）
+import { ElMessage } from 'element-plus'
+import SubPageHeader from '../components/SubPageHeader.vue'
+import { cartCount, cartItems, cartTotal, productsById, setQty } from '../data/shop'
+
+function productOf(id) {
+  return productsById[id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
+}
+
+function clearCart() {
+  cartItems.splice(0, cartItems.length)
+  ElMessage.success('购物车已清空')
+}
+
+function checkout() {
+  ElMessage.info('演示：结算功能待接入支付流程')
+}
+</script>
+
+<style scoped>
+.cart-page { min-height: 100vh; background: #f5f6fa; padding-bottom: 100px; }
+.clear-all { font-size: 13px; color: #8a93a6; cursor: pointer; }
+.clear-all:hover { color: #e5484d; }
+.cart-body { max-width: 720px; margin: 16px auto 0; padding: 0 16px; }
+.cart-item {
+  display: flex;
+  gap: 14px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+  border: 1px solid #eef0f5;
+}
+.thumb {
+  width: 84px;
+  height: 84px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.name { font-size: 14px; color: #2b3648; line-height: 1.5; }
+.category { font-size: 12px; color: #9aa3b5; margin-top: 4px; }
+.foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+.price { font-size: 16px; font-weight: 700; color: #e5484d; }
+.qty { display: flex; align-items: center; gap: 8px; }
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #d9e2ef;
+  background: #fff;
+  color: #4b5565;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+}
+.qty-btn:hover { border-color: #1677ff; color: #1677ff; }
+.qty-num { min-width: 20px; text-align: center; font-size: 14px; }
+.cart-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #fff;
+  border-top: 1px solid #eef0f5;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.summary { font-size: 13px; color: #4b5565; }
+.total { font-size: 20px; color: #e5484d; }
+.checkout {
+  height: 38px;
+  padding: 0 32px;
+  border: none;
+  border-radius: 19px;
+  background: linear-gradient(135deg, #1677ff, #4e9bff);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.checkout:hover { filter: brightness(1.06); }
+.empty { text-align: center; margin-top: 100px; color: #333; font-size: 15px; }
+.empty .muted { color: #9aa3b5; font-size: 13px; margin-top: 8px; }
+.go-shop {
+  margin-top: 18px;
+  height: 36px;
+  padding: 0 26px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1677ff, #4e9bff);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+</style>

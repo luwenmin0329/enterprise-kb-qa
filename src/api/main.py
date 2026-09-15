@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""FastAPI 主入口（SDD 14.1 / 5.2 / 9.1 / 13）
+- 应用初始化、CORS、trace_id 中间件、请求日志、全局异常处理、路由注册
+- 健康检查：/health、/health/deps、/ready（SDD 9.1）
+启动：uvicorn src.api.main:app --reload --port 8000
+"""
+import logging
+import os
+import time
+
+from dotenv import load_dotenv
+
+# 读取 .env（API Key 等敏感信息只放 .env，不进代码）
+load_dotenv()
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+
+from .response import new_trace_id, ok, register_exception_handlers, set_trace_id, get_trace_id
+
+logger = logging.getLogger("zhida.api")
+
+
+class _TraceFilter(logging.Filter):
+    """日志中注入 trace_id（SDD 5.2：trace_id 写入日志方便追踪）"""
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.trace_id = get_trace_id() or "-"
+        return True
+
+
+def _setup_logging() -> None:
+    log_dir = os.getenv("LOG_DIR", "logs")
+    os.makedirs(log_dir, exist_ok=True)
+    fmt = "%(asctime)s [%(levelname)s] %(name)s trace=%(trace_id)s %(message)s"
+    logging.basicConfig(level=logging.INFO, format=fmt)
+    for h in logging.root.handlers:
+        h.addFilter(_TraceFilter())
+    # 同时输出到文件 logs/api.log（SDD 8.4 日志分类；TODO(联调): 关键日志入库 B 的日志表）
+    fh = logging.FileHandler(os.path.join(log_dir, "api.log"), encoding="utf-8")
+    fh.setFormatter(logging.Formatter(fmt))
+    fh.addFilter(_TraceFilter())
+    logging.getLogger("zhida").addHandler(fh)
+
+
+def create_app() -> FastAPI:
+    _setup_logging()
+
+    app = FastAPI(
+        title="知答 API",
+        description="电商企业双端智能问答 Agent 系统 API（SDD V2.0 Demo）",
+        version="0.1.0",
+        docs_url="/docs",
+        redoc_url="/redoc",
+    )
+
+    # CORS：允许前后端本地开发端口（SDD 前端 5173 / 5174）
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173", "http://127.0.0.1:5173",
+            "http://localhost:5174", "http://127.0.0.1:5174",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.middleware("http")
+    async def trace_middleware(request: Request, call_next):
+        """每个请求生成唯一 trace_id（SDD 5.2 / SUPPLEMENT 7.1）并记录请求日志"""
+        tid = new_trace_id()
+        set_trace_id(tid)
+        start = time.perf_counter()
+        response = await call_next(request)
+        cost_ms = (time.perf_counter() - start) * 1000
+        response.headers["X-Trace-Id"] = tid
+        logger.info("%s %s -> %s (%.1fms)", request.method, request.url.path,
+                    response.status_code, cost_ms)
+        return response
+
+    register_exception_handlers(app)
+
+    # 路由注册（SDD 14.1）
+    from .routes import admin, auth, consumer, employee, feedback
+    app.include_router(auth.router)
+    app.include_router(consumer.router)
+    app.include_router(employee.router)
+    app.include_router(admin.router)
+    app.include_router(feedback.router)
+
+    # ---------- 健康检查（SDD 9.1） ----------
+    @app.get("/health", summary="整体健康")
+    def health():
+        return {"status": "ok"}
+
+    @app.get("/health/deps", summary="依赖健康")
+    def health_deps():
+        # Demo：数据库为内存模式；向量库/MCP/大模型尚未接入（A/B 交付后补充探测）
+        return {
+            "database": "ok(memory)",
+            "vector_store": "not_connected",
+            "mcp": "not_connected",
+            "llm": "not_connected",
+        }
+
+    @app.get("/ready", summary="就绪检查")
+    def ready():
+        return {"ready": True}
+
+    @app.get("/", summary="服务信息")
+    def root():
+        return ok({"service": "zhida-api", "docs": "/docs", "health": "/health"})
+
+    return app
+
+
+app = create_app()
