@@ -1,7 +1,7 @@
 """
 数据库模型（M2-1）
 
-职责：按 SDD 第 4 章定义 6 张核心表的 SQLAlchemy ORM 模型。
+职责：按 SDD 第 4 章定义 6 张核心表的 SQLAlchemy ORM 模型，并按 SDD 8.3/8.4 补充 2 张日志表（tool_call_log / unauthorized_log）。
 对应文档：SDD 4.1.1~4.1.6 表结构 / 4.1.7 索引设计 / SDD-SUPPLEMENT 1.4（Demo 用 SQLite，可切换）
 
 设计约定：
@@ -154,3 +154,52 @@ class UserFeedback(Base):
     feedback_type: Mapped[str] = mapped_column(String(20), nullable=False, comment="正确/错误/部分有误")
     reason: Mapped[str] = mapped_column(Text, nullable=False, default="", comment="反馈理由")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="反馈时间")
+
+
+class ToolCallLog(Base):
+    """工具调用日志表（SDD 8.3「所有 MCP 调用记录入库」/ 8.4：工具名、入参、出参、调用时间）。
+
+    [对 SDD 4.1 的补充，2026-09-15，负责人 B] SDD 8.3 要求 MCP 调用全部入库，
+    但 4.1 未给表结构，故补充本表（M2-7 基类写入，需群里同步确认）。
+    """
+
+    __tablename__ = "tool_call_log"
+    __table_args__ = (
+        Index("ix_tool_call_log_tool_name", "tool_name"),
+        Index("ix_tool_call_log_created_at", "created_at"),
+    )
+
+    log_id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, autoincrement=True, comment="主键，自增")
+    request_id: Mapped[str] = mapped_column(String(32), nullable=False, comment="请求ID（贯穿调用链）")
+    tool_name: Mapped[str] = mapped_column(String(50), nullable=False, comment="工具名（如 confluence）")
+    user_role: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="调用者角色")
+    user_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, comment="调用者用户ID（可空）")
+    endpoint: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="所属端")
+    args: Mapped[str] = mapped_column(Text, nullable=False, default="", comment="入参（JSON 文本，截断保存）")
+    result_summary: Mapped[str] = mapped_column(Text, nullable=False, default="", comment="出参摘要（JSON 文本，截断保存）")
+    duration_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0, comment="调用耗时（毫秒）")
+    success: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, comment="是否成功")
+    error_code: Mapped[int | None] = mapped_column(Integer, nullable=True, comment="失败时的全局错误码（SDD 5.3）")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="调用时间")
+
+
+class UnauthorizedLog(Base):
+    """越权尝试日志表（SDD 8.4：用户ID、角色、尝试访问资源、时间；不可删除，只归档）。
+
+    [对 SDD 4.1 的补充，2026-09-15，负责人 B] 同上，M2-7 基类权限校验失败时写入，
+    需群里同步确认。
+    """
+
+    __tablename__ = "unauthorized_log"
+    __table_args__ = (
+        Index("ix_unauthorized_log_created_at", "created_at"),
+        Index("ix_unauthorized_log_resource_id", "resource_id"),
+    )
+
+    log_id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, autoincrement=True, comment="主键，自增")
+    user_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, comment="越权用户ID（可空）")
+    user_role: Mapped[str] = mapped_column(String(20), nullable=False, comment="越权用户角色")
+    resource_id: Mapped[str] = mapped_column(String(50), nullable=False, comment="尝试访问的资源标识（constants.RESOURCE_*）")
+    endpoint: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="所属端")
+    tool_name: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="越权时的工具名")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="越权时间")
