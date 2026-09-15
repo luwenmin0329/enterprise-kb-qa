@@ -176,11 +176,21 @@ class BaseTool(ABC):
             self._validate_params(kwargs)
 
             # 2) 权限校验（SDD 8.3：MCP 内部二次校验 user_role）
-            if self.requires_role and self.resource_id:
-                self._check_permission(user_role)
+            # 四类业务工具为文档/工单/订单级权限，resource_id=None，在 _run 内做二次校验；
+            # 此处统一保证 requires_role=True 时 user_role 必填（缺 → 1001）。
+            if self.requires_role:
+                if not user_role:
+                    raise ParamError("参数错误：缺少 user_role")
+                if self.resource_id:
+                    self._check_permission(user_role)
 
             # 3) 执行（超时 3002）
-            result = await asyncio.wait_for(self._run(**kwargs), timeout=self.timeout)
+            # 注：user_role/endpoint 由框架注入 _run（子类文档级/归属级二次校验用），
+            #     不入日志 args（日志单独记录这两个字段）
+            result = await asyncio.wait_for(
+                self._run(user_role=user_role, endpoint=endpoint, **kwargs),
+                timeout=self.timeout,
+            )
 
             self._write_call_log(
                 request_id=request_id, user_role=user_role, user_id=user_id,
