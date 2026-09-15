@@ -49,10 +49,12 @@ export const notices = [
 ]
 
 // ============ 购物车状态（Demo：localStorage 持久化，刷新/跨页保留） ============
+// 联调说明：商品可能来自后端 /api/shop（B 数据 id 如 P0001，不在本地 products 内），
+// 因此购物车条目保存「商品快照」（name/price/category/bg），购物车页优先读快照展示。
 const CART_KEY = 'zhida_cart'
 const DEFAULT_CART = [
-  { id: 'wm01', qty: 1 },
-  { id: 'sam01', qty: 1 }
+  { id: 'wm01', qty: 1, name: '海尔滚筒洗衣机10KG 洗烘一体', price: 2799, category: '家用电器', bg: 'linear-gradient(135deg,#e8f2ff,#cfe3ff)' },
+  { id: 'sam01', qty: 1, name: '三星Galaxy S24 Ultra 512GB 星河黑', price: 9699, category: '手机数码', bg: 'linear-gradient(135deg,#f0f0f4,#d9dbe3)' }
 ]
 
 function loadCart() {
@@ -68,7 +70,10 @@ function loadCart() {
 
 function saveCart() {
   try {
-    localStorage.setItem(CART_KEY, JSON.stringify(cartItems.map((i) => ({ id: i.id, qty: i.qty }))))
+    // 持久化商品快照，保证刷新后购物车仍能正确展示（含后端商品）
+    localStorage.setItem(CART_KEY, JSON.stringify(cartItems.map((i) => ({
+      id: i.id, qty: i.qty, name: i.name, price: i.price, category: i.category, bg: i.bg
+    }))))
   } catch (e) { /* 忽略 */ }
 }
 
@@ -76,13 +81,27 @@ export const cartItems = reactive(loadCart())
 
 export const cartCount = computed(() => cartItems.reduce((s, i) => s + i.qty, 0))
 export const cartTotal = computed(() =>
-  cartItems.reduce((s, i) => s + (productsById[i.id] ? productsById[i.id].price * i.qty : 0), 0)
+  cartItems.reduce((s, i) => s + ((i.price != null ? i.price : (productsById[i.id]?.price || 0)) * i.qty), 0)
 )
 
-export function addToCart(id) {
-  const item = cartItems.find((i) => i.id === id)
-  if (item) item.qty += 1
-  else cartItems.push({ id, qty: 1 })
+/** 加购：传入商品对象（含快照字段）或商品 id（仅本地商品） */
+export function addToCart(item) {
+  const id = typeof item === 'string' ? item : item.id
+  const exist = cartItems.find((i) => i.id === id)
+  if (exist) {
+    exist.qty += 1
+    // 快照以最新商品信息为准
+    if (typeof item === 'object') {
+      if (item.name) exist.name = item.name
+      if (item.price != null) exist.price = item.price
+      if (item.category) exist.category = item.category
+      if (item.bg) exist.bg = item.bg
+    }
+  } else if (typeof item === 'object') {
+    cartItems.push({ id: item.id, qty: 1, name: item.name, price: item.price, category: item.category, bg: item.bg })
+  } else {
+    cartItems.push({ id: item, qty: 1 })
+  }
   saveCart()
 }
 

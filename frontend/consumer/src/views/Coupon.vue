@@ -3,39 +3,74 @@
     <SubPageHeader title="优惠券" />
 
     <div class="coupon-list">
-      <div v-for="c in coupons" :key="c.id" class="coupon-card" :style="{ borderColor: c.color }">
+      <div v-for="c in coupons" :key="c.coupon_id" class="coupon-card" :style="{ borderColor: c.color }">
         <div class="coupon-left" :style="{ background: c.color }">
-          <div class="amount">¥{{ c.amount }}</div>
+          <div class="amount">{{ c.amountText }}</div>
           <div class="condition">{{ c.condition }}</div>
         </div>
         <div class="coupon-right">
           <div class="scope">{{ c.scope }}</div>
-          <div class="desc">下单结算时自动抵扣</div>
+          <div class="desc">{{ c.desc }}</div>
           <button
             class="get-btn"
-            :style="{ background: claimed.has(c.id) ? '#c0c6d4' : c.color }"
-            :disabled="claimed.has(c.id)"
+            :style="{ background: claimed.has(c.coupon_id) ? '#c0c6d4' : c.color }"
+            :disabled="claimed.has(c.coupon_id)"
             @click="claim(c)"
-          >{{ claimed.has(c.id) ? '已领取' : '领取' }}</button>
+          >{{ claimed.has(c.coupon_id) ? '已领取' : '领取' }}</button>
         </div>
       </div>
     </div>
-    <p class="tip">演示数据：优惠券领取后仅前端标记，结算功能待接入支付流程。</p>
+    <p class="tip">券数据来自后端 /api/shop/coupon/list（B 的 data/raw，仅生效中）；领取后仅前端标记，结算待接入支付流程。</p>
   </div>
 </template>
 
 <script setup>
-// 优惠券页（演示数据）
-import { reactive } from 'vue'
+// 优惠券页：对接后端 /api/shop/coupon/list（B 的 data/raw 真实券批次，仅生效中）
+// 后端不可用时降级本地演示券
+import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
-import { coupons } from '../data/shop'
+import { fetchCoupons } from '../api/shop'
+import { coupons as localCoupons } from '../data/shop'
 
 const claimed = reactive(new Set())
+const coupons = ref([])
+
+// 券面配色（B 数据不含前端样式字段，按序号取色）
+const COUPON_COLOR = ['#1677ff', '#ff8a3d', '#1c9d55', '#7a5cff']
+
+function mapCoupons(list) {
+  return list.map((c, i) => {
+    const color = COUPON_COLOR[i % COUPON_COLOR.length]
+    const type = c.type === '免运费'
+    return {
+      ...c,
+      color,
+      amountText: type ? '免运费' : `¥${Math.round(c.discount)}`,
+      condition: type ? (c.threshold > 0 ? `满${c.threshold}可用` : '无门槛') : `满${c.threshold}减${Math.round(c.discount)}`,
+      scope: c.coupon_name || c.scope || '全场通用',
+      desc: type ? (c.scope || '下单免运费') : (c.stackable ? '可叠加使用' : '不可叠加'),
+    }
+  })
+}
+
+onMounted(async () => {
+  try {
+    const data = await fetchCoupons()
+    coupons.value = mapCoupons(data.items || [])
+  } catch (e) {
+    // 后端不可用 → 降级本地演示券（联调提示）
+    console.warn('优惠券接口不可用，降级本地演示数据:', e?.message || e)
+    coupons.value = localCoupons.map((c, i) => ({
+      coupon_id: c.id, color: c.color, amountText: `¥${c.amount}`,
+      condition: c.condition, scope: c.scope, desc: '下单结算时自动抵扣'
+    }))
+  }
+})
 
 function claim(c) {
-  claimed.add(c.id)
-  ElMessage.success(`已领取 ¥${c.amount} ${c.scope} 优惠券`)
+  claimed.add(c.coupon_id)
+  ElMessage.success(`已领取 ${c.scope}`)
 }
 </script>
 

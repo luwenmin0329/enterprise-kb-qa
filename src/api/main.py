@@ -80,13 +80,19 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
 
+    # 启动时建表（幂等）：供 B 的 MCP 工具写 tool_call_log / unauthorized_log（SDD 8.3/8.4）
+    # 注：knowledge_meta / work_order_meta 的种子数据由 B 的 generate_mock_data.py 写入（README 契约）
+    from src.db.session import init_models
+    init_models()
+
     # 路由注册（SDD 14.1）
-    from .routes import admin, auth, consumer, employee, feedback
+    from .routes import admin, auth, consumer, employee, feedback, shop
     app.include_router(auth.router)
     app.include_router(consumer.router)
     app.include_router(employee.router)
     app.include_router(admin.router)
     app.include_router(feedback.router)
+    app.include_router(shop.router)
 
     # ---------- 健康检查（SDD 9.1） ----------
     @app.get("/health", summary="整体健康")
@@ -95,11 +101,11 @@ def create_app() -> FastAPI:
 
     @app.get("/health/deps", summary="依赖健康")
     def health_deps():
-        # Demo：数据库为内存模式；向量库/MCP/大模型尚未接入（A/B 交付后补充探测）
+        # Demo：数据库为 SQLite（B 的 src/db 建表）；MCP 四类工具已注册（B 交付）
         return {
-            "database": "ok(memory)",
+            "database": "ok(sqlite)",
             "vector_store": "not_connected",
-            "mcp": "not_connected",
+            "mcp": "connected(confluence/ticket/product/order)",
             "llm": "not_connected",
         }
 

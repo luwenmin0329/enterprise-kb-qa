@@ -9,12 +9,12 @@
     <!-- 购物车列表 -->
     <div v-if="cartItems.length" class="cart-body">
       <div v-for="item in cartItems" :key="item.id" class="cart-item">
-        <div class="thumb" :style="{ background: productOf(item.id).bg }">{{ productOf(item.id).name.slice(0, 1) }}</div>
+        <div class="thumb" :style="{ background: productOf(item).bg }">{{ productOf(item).name.slice(0, 1) }}</div>
         <div class="info">
-          <div class="name">{{ productOf(item.id).name }}</div>
-          <div class="category">{{ productOf(item.id).category }}</div>
+          <div class="name">{{ productOf(item).name }}</div>
+          <div class="category">{{ productOf(item).category }}</div>
           <div class="foot">
-            <span class="price">¥{{ productOf(item.id).price.toLocaleString() }}</span>
+            <span class="price">¥{{ productOf(item).price.toLocaleString() }}</span>
             <div class="qty">
               <button class="qty-btn" @click="setQty(item.id, item.qty - 1)">−</button>
               <span class="qty-num">{{ item.qty }}</span>
@@ -41,13 +41,14 @@
 </template>
 
 <script setup>
-// 购物车页（演示数据，内存态）
+// 购物车页（Demo：localStorage 持久化；条目优先读快照，兼容后端 /api/shop 商品）
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
 import { cartCount, cartItems, cartTotal, productsById, setQty } from '../data/shop'
 
-function productOf(id) {
-  return productsById[id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
+function productOf(item) {
+  if (item.name) return item // 快照商品（含后端商品）
+  return productsById[item.id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
 }
 
 function clearCart() {

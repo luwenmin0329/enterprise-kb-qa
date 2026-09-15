@@ -97,20 +97,51 @@
 <script setup>
 // 商城首页（消费者端主页面）：参照「网上购物商城」风格设计稿实现
 // 顶部导航/搜索/分类/标签/右侧面板均已接通：搜索页 / 购物车 / 优惠券 / 消息
-import { ref } from 'vue'
+// 首页数据源：后端 /api/shop/home（B 的 data/raw 真实商品）；后端不可用时降级本地演示数据
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ShoppingCart, Location, List, Setting } from '@element-plus/icons-vue'
 import ChatBall from '../components/ChatBall.vue'
 import ChatWindow from '../components/ChatWindow.vue'
-import { cartCount, categories, hotTags, products } from '../data/shop'
+import { fetchHome } from '../api/shop'
+import { cartCount, categories as localCategories, hotTags as localHotTags, products as localProducts } from '../data/shop'
 
 const router = useRouter()
 const searchText = ref('')
 const chatVisible = ref(false)
 
-// 热卖商品：取商品库前 4 件
-const hotProducts = products.slice(0, 4)
+// 首页板块（后端数据；降级时用本地演示数据）
+const categories = ref([])
+const hotTags = ref([])
+const hotProducts = ref([])
+
+// 商品缩略图底色（后端数据不含前端样式字段，按序号取色）
+const THUMB_BG = [
+  'linear-gradient(135deg,#e8f2ff,#cfe3ff)',
+  'linear-gradient(135deg,#e6f7f0,#c6ecdd)',
+  'linear-gradient(135deg,#f0f0f4,#d9dbe3)',
+  'linear-gradient(135deg,#fff3e2,#ffe0bd)'
+]
+
+function applyHome(h) {
+  categories.value = h.categories || []
+  hotTags.value = h.hot_tags || []
+  hotProducts.value = (h.hot_goods || []).map((p, i) => ({ ...p, bg: THUMB_BG[i % THUMB_BG.length] }))
+}
+
+onMounted(async () => {
+  try {
+    const h = await fetchHome()
+    applyHome(h)
+  } catch (e) {
+    // 后端不可用 → 降级本地演示数据（联调提示）
+    console.warn('首页接口不可用，降级本地演示数据:', e?.message || e)
+    categories.value = [...localCategories]
+    hotTags.value = [...localHotTags]
+    hotProducts.value = localProducts.slice(0, 4).map((p, i) => ({ ...p, sales_text: `热销${i + 1}号` }))
+  }
+})
 
 function onSearch() {
   const kw = searchText.value.trim()
