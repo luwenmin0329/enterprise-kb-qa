@@ -24,7 +24,15 @@
         <router-link to="/coupon" class="nav-item" active-class="active">优惠券</router-link>
         <router-link to="/message" class="nav-item" active-class="active">消息</router-link>
       </nav>
-      <div class="user-entry">Hi,游客</div>
+      <!-- 登录态：未登录显示 游客+登录入口；已登录显示 用户名+退出 -->
+      <div v-if="loggedIn" class="user-entry">
+        <span class="user-name">Hi，{{ username }}</span>
+        <span class="user-action" @click="onLogout">退出</span>
+      </div>
+      <div v-else class="user-entry">
+        <span class="user-name">Hi，游客</span>
+        <router-link to="/login" class="user-action">登录/注册</router-link>
+      </div>
     </header>
 
     <!-- ===== 主体 ===== -->
@@ -79,9 +87,10 @@
         </section>
       </main>
 
-      <!-- 右侧：游客信息面板 -->
+      <!-- 右侧：游客/用户信息面板 -->
       <aside class="user-panel">
-        <div class="panel-user">Hi,游客</div>
+        <div v-if="loggedIn" class="panel-user">Hi，{{ username }}</div>
+        <div v-else class="panel-user">Hi，游客</div>
         <div class="panel-grid">
           <div class="panel-item" @click="$router.push('/cart')"><el-icon><ShoppingCart /></el-icon><span>购物车</span></div>
           <div class="panel-item" @click="placeholder"><el-icon><Location /></el-icon><span>我的地址</span></div>
@@ -110,10 +119,22 @@ import ChatBall from '../components/ChatBall.vue'
 import ChatWindow from '../components/ChatWindow.vue'
 import { fetchHome } from '../api/shop'
 import { cartCount, categories as localCategories, hotTags as localHotTags, products as localProducts } from '../data/shop'
+import { clearLogin, getLoginUsername, isLoggedIn } from '../api/auth'
 
 const router = useRouter()
 const searchText = ref('')
 const chatVisible = ref(false)
+
+// 登录态（游客可浏览；登录入口在顶部导航，详见 /login）
+const loggedIn = ref(isLoggedIn())
+const username = ref(getLoginUsername())
+
+/** 退出登录：清本地登录态并刷新当前展示 */
+function onLogout() {
+  clearLogin()
+  loggedIn.value = false
+  username.value = ''
+}
 
 // 首页板块（后端数据；降级时用本地演示数据）
 const categories = ref([])
@@ -231,7 +252,18 @@ function placeholder() {
 .nav-item:hover { color: #1677ff; }
 .nav-item.active { color: #1677ff; font-weight: 600; border-bottom: 2px solid #1677ff; }
 .cart-badge { margin-left: 4px; }
-.user-entry { font-size: 14px; color: #4b5565; flex-shrink: 0; }
+.user-entry { font-size: 14px; color: #4b5565; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.user-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-action {
+  font-size: 13px;
+  color: #1677ff;
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #eaf2ff;
+  white-space: nowrap;
+}
+.user-action:hover { background: #d3e7ff; }
 
 /* ---- 主体三栏 ---- */
 .mall-body {
