@@ -30,7 +30,8 @@
 | M1-5 | 写 `.env.example`（配置项清单）              | A      | —    | ⬜    |
 | M1-6 | 建前端 Vite 项目（消费者端 + 员工端）        | C      | M1-2 | ⬜    |
 | M1-7 | 把 SDD 转成 `SDD.md` 放进仓库                | A      | —    | ⬜    |
-| M1-8 | 写 `README.md`（启动说明 + 协作规范）        | C      | M1-3 | ⬜    |
+| M1-8 | 写 `
+`（启动说明 + 协作规范）        | C      | M1-3 | ⬜    |
 
 **验收**：`pip install -r requirements.txt` 成功；前端 `npm install` 成功；仓库结构清晰。
 

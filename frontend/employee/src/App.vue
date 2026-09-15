@@ -1,0 +1,37 @@
+<template>
+  <!-- 员工端根组件：根据路由展示登录页、员工对话页或管理后台 -->
+  <router-view />
+</template>
+
+<script setup>
+// App.vue 仅作为路由容器
+</script>
+
+<style>
+/* 全局基础样式：与商城首页统一品牌蓝（Element Plus 主色覆盖） */
+:root {
+  --el-color-primary: #1677ff;
+  --el-color-primary-light-3: #4e9bff;
+  --el-color-primary-light-5: #7ab8ff;
+  --el-color-primary-light-7: #b4d6ff;
+  --el-color-primary-light-8: #d3e7ff;
+  --el-color-primary-light-9: #eaf2ff;
+  --el-color-primary-dark-2: #0d63d9;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+</style>
