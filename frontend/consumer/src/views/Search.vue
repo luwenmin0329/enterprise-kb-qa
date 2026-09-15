@@ -31,7 +31,11 @@
     <!-- 结果列表 -->
     <div v-if="results.length" class="product-grid">
       <div v-for="p in results" :key="p.id" class="product-card">
-        <div class="product-thumb" :style="{ background: p.bg }">{{ p.name.slice(0, 1) }}</div>
+        <!-- 【修复】有主图则渲染真实图片；无图或加载失败时降级为首字占位 -->
+        <div class="product-thumb" :style="{ background: p.bg }">
+          <img v-if="p.image_url" :src="p.image_url" class="thumb-img" alt="" @error="p.image_url = ''" />
+          <template v-else>{{ p.name.slice(0, 1) }}</template>
+        </div>
         <div class="product-info">
           <div class="product-name">{{ p.name }}</div>
           <div class="product-meta">
@@ -191,6 +195,15 @@ function onAdd(p) {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+/* 【修复】商品主图撑满缩略图区域 */
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 .product-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .product-name {

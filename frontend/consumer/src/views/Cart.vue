@@ -9,7 +9,11 @@
     <!-- 购物车列表 -->
     <div v-if="cartItems.length" class="cart-body">
       <div v-for="item in cartItems" :key="item.id" class="cart-item">
-        <div class="thumb" :style="{ background: productOf(item).bg }">{{ productOf(item).name.slice(0, 1) }}</div>
+        <!-- 【修复】有主图则渲染真实图片；无图或加载失败时降级为首字占位 -->
+        <div class="thumb" :style="{ background: productOf(item).bg }">
+          <img v-if="productOf(item).image_url" :src="productOf(item).image_url" class="thumb-img" alt="" @error="productOf(item).image_url = ''" />
+          <template v-else>{{ productOf(item).name.slice(0, 1) }}</template>
+        </div>
         <div class="info">
           <div class="name">{{ productOf(item).name }}</div>
           <div class="category">{{ productOf(item).category }}</div>
@@ -87,6 +91,15 @@ function checkout() {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+/* 【修复】商品主图撑满缩略图区域 */
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .name { font-size: 14px; color: #2b3648; line-height: 1.5; }

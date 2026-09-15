@@ -67,7 +67,11 @@
           <div class="section-label">热卖商品</div>
           <div class="product-grid">
             <div v-for="(p, i) in hotProducts" :key="p.id" class="product-card" @click="goProduct(p)">
-              <div class="product-thumb" :style="{ background: p.bg }">{{ i + 1 }}</div>
+              <div class="product-thumb" :style="{ background: p.bg }">
+                <!-- 【修复】有主图则渲染真实图片；无图或加载失败时降级为序号占位 -->
+                <img v-if="p.image_url" :src="p.image_url" class="thumb-img" alt="" @error="p.image_url = ''" />
+                <template v-else>{{ i + 1 }}</template>
+              </div>
               <div class="product-no">热销{{ i + 1 }}号</div>
               <div class="product-name">{{ p.name }}</div>
             </div>
@@ -346,6 +350,15 @@ function placeholder() {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+/* 【修复】商品主图撑满缩略图区域 */
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 .product-no { font-size: 12px; color: #1677ff; margin-top: 10px; }
 .product-name {

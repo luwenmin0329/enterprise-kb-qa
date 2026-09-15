@@ -9,10 +9,10 @@
     GET /api/shop/home          首页聚合：分类 / 热门标签 / 热卖商品 / 公告（游客公开）
     GET /api/shop/goods/search  商品搜索：keyword / category / page / page_size（游客公开）
     GET /api/shop/coupon/list   优惠券列表（仅生效中；游客公开）
+    商品主图：main.py 挂载 /api/shop/images 静态服务，image_url 已转为可访问 URL
 
 后续待接（TODO(联调)）：
     - 购物车 / 消息：需要用户鉴权 + B 侧订单/通知数据，留待登录体系统一后接入
-    - 商品主图：B 已提供 data/raw/products/images/*.jpg，前端接入图片服务后展示
 """
 from __future__ import annotations
 
@@ -30,7 +30,26 @@ HOT_TAGS: List[str] = ["热销", "新品", "促销", "限时特惠", "品牌精�
                        "性价比", "时尚", "实用", "智能", "环保", "健康"]
 ANNOUNCEMENT: str = "公告：近期物流高峰期，请您耐心等待"
 
+# 【修复：消费者端商品图片不显示】商品主图 URL 前缀
+# data/raw/products/products.json 中 image_url 是相对路径（如 "images/P0001.jpg"，相对 products/ 目录）；
+# main.py 已把 data/raw/products/images 挂载为 /api/shop/images 静态服务，这里统一转成可访问 URL。
+IMAGE_BASE: str = "/api/shop/images"
+
 _HOT_TOP_N = 4  # 首页热卖商品条数（与设计稿一致：热销1~4号）
+
+
+def _abs_image_url(raw: str) -> str:
+    """商品主图相对路径 → 前端可访问 URL。
+
+    - 空值：原样返回空串（前端降级为渐变底色占位）
+    - 已是完整 URL（http/https）或以 / 开头的站点路径：原样返回
+    - 其余相对路径（如 images/P0001.jpg）：转成 /api/shop/images/<文件名>
+    """
+    if not raw:
+        return ""
+    if raw.startswith(("http://", "https://", "/")):
+        return raw
+    return f"{IMAGE_BASE}/{raw.rsplit('/', 1)[-1]}"
 
 
 def _to_goods_item(p: Dict[str, Any]) -> Dict[str, Any]:
@@ -41,7 +60,7 @@ def _to_goods_item(p: Dict[str, Any]) -> Dict[str, Any]:
         "price": p.get("price", 0),
         "category": p.get("category", ""),
         "spec": p.get("spec", ""),
-        "image_url": p.get("image_url", ""),
+        "image_url": _abs_image_url(p.get("image_url", "")),
         "stock": p.get("stock", 0),
         "params": p.get("params", {}),
     }
