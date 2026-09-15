@@ -1,0 +1,121 @@
+# -*- coding: utf-8 -*-
+"""
+商品&优惠券工具（M2-10）
+
+资源：product_data（运营/管理员）/ coupon_rules（客服/运营/新人/管理员）
+     / redemption_stats（运营/管理员）
+对应文档：SDD 6.3（运营规则 Agent）/ 3.5.2（资源权限）/ 14.3 演示案例1（消费者尺码咨询）
+
+设计要点：
+- 消费者尺码咨询（SDD 14.3 案例1）：get_product 对消费者开放，仅返回公开字段
+  （name/price/spec/params 含尺码表），不含 stock；
+- 客服/新人无商品资料权限 → get_product 1003（product_data）；
+- 券状态查询（SDD 3.5.1 客服可查）：get_coupon 按 coupon_rules 校验；
+- 核销统计：get_coupon_stats 按 redemption_stats 校验（运营/管理员）；
+- 权限判定用 A 的 check_access（fail-closed），与 rbac 单一事实来源一致。
+
+actions：
+    get_product(product_id)            商品详情（按角色裁剪字段）
+    get_coupon(coupon_id)              券批次状态（客服/运营/新人/管理员）
+    get_coupon_stats(coupon_id)        券核销统计（运营/管理员）
+"""
+from src.config.constants import RESOURCE_COUPON_RULES, RESOURCE_PRODUCT_DATA, RESOURCE_REDEMPTION_STATS
+from src.mcp_tools._data import load_coupons, load_products
+from src.mcp_tools.base_tool import BaseTool, NotFoundError, ParamError, PermissionDenied
+from src.permissions import check_access
+
+# 消费者可见的公开字段（尺码咨询演示案例，SDD 14.3 案例1）
+_CONSUMER_PUBLIC_FIELDS = ("product_id", "name", "category", "spec", "price", "params")
+
+
+class ProductTool(BaseTool):
+    """商品与优惠券工具。"""
+
+    tool_name = "product"
+    description = "查询商品资料 / 优惠券状态与核销统计"
+    input_schema = {
+        "type": "object",
+        "properties": {
+            "action": {"type": "string", "enum": ["get_product", "get_coupon", "get_coupon_stats"]},
+            "product_id": {"type": "string", "max_length": 50},
+            "coupon_id": {"type": "string", "max_length": 50},
+        },
+        "required": ["action"],
+    }
+    requires_role = True
+    resource_id = None  # 按 action 做资源级校验（见 _run）
+
+    async def _run(self, action: str, user_role: str = "", product_id: str | None = None,
+                   coupon_id: str | None = None, **kwargs) -> dict:
+        if action == "get_product":
+            if not product_id:
+                raise ParamError("参数错误：缺少必填参数 product_id")
+            return self._get_product(product_id, user_role)
+        if action == "get_coupon":
+            if not coupon_id:
+                raise ParamError("参数错误：缺少必填参数 coupon_id")
+            return self._get_coupon(coupon_id, user_role)
+        if action == "get_coupon_stats":
+            if not coupon_id:
+                raise ParamError("参数错误：缺少必填参数 coupon_id")
+            return self._get_coupon_stats(coupon_id, user_role)
+        raise ParamError(f"参数错误：不支持的 action {action}")
+
+    # ── actions ──
+
+    def _get_product(self, product_id: str, user_role: str) -> dict:
+        product = next((p for p in load_products() if p["product_id"] == product_id), None)
+        if product is None:
+            raise NotFoundError(f"商品不存在：{product_id}")
+
+        from src.config.constants import ROLE_CONSUMER
+
+        if user_role == ROLE_CONSUMER:
+            # 消费者尺码咨询：只返回公开字段（SDD 14.3 案例1）
+            return {k: product.get(k) for k in _CONSUMER_PUBLIC_FIELDS}
+
+        # 员工：商品资料 product_data（运营/管理员）
+        if not check_access(user_role, RESOURCE_PRODUCT_DATA):
+            raise PermissionDenied(f"无权访问商品资料（角色 {user_role}）")
+        return dict(product)
+
+    def _get_coupon(self, coupon_id: str, user_role: str) -> dict:
+        coupon = next((c for c in load_coupons() if c["coupon_id"] == coupon_id), None)
+        if coupon is None:
+            raise NotFoundError(f"券批次不存在：{coupon_id}")
+
+        # 券状态查询：coupon_rules（客服/运营/新人/管理员；消费者不在此列）
+        if not check_access(user_role, RESOURCE_COUPON_RULES):
+            raise PermissionDenied(f"无权访问券信息（角色 {user_role}）")
+        return {
+            "coupon_id": coupon["coupon_id"],
+            "coupon_name": coupon.get("coupon_name", ""),
+            "type": coupon.get("type", ""),
+            "threshold": coupon.get("threshold"),
+            "discount": coupon.get("discount"),
+            "status": coupon.get("status", ""),
+            "stackable": coupon.get("stackable", False),
+            "scope": coupon.get("scope", ""),
+            "valid_from": coupon.get("valid_from", ""),
+            "valid_to": coupon.get("valid_to", ""),
+        }
+
+    def _get_coupon_stats(self, coupon_id: str, user_role: str) -> dict:
+        coupon = next((c for c in load_coupons() if c["coupon_id"] == coupon_id), None)
+        if coupon is None:
+            raise NotFoundError(f"券批次不存在：{coupon_id}")
+
+        # 核销统计：redemption_stats（运营/管理员）
+        if not check_access(user_role, RESOURCE_REDEMPTION_STATS):
+            raise PermissionDenied(f"无权访问核销统计（角色 {user_role}）")
+        claimed = coupon.get("claimed", 0)
+        used = coupon.get("used", 0)
+        stock = coupon.get("stock", 0)
+        return {
+            "coupon_id": coupon["coupon_id"],
+            "coupon_name": coupon.get("coupon_name", ""),
+            "claimed": claimed,
+            "used": used,
+            "stock_left": max(stock - claimed, 0),
+            "redeem_rate": round(used / claimed * 100, 2) if claimed else 0.0,
+        }

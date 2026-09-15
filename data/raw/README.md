@@ -78,6 +78,7 @@ updated_at: "2026-08-05"
   "spec": "S/M/L/XL 四码",
   "price": 259.0,
   "stock": 320,
+  "image_url": "images/P0001.jpg",    // 商品主图（AI 生成），相对 products/ 目录
   "params": { "size_chart": {"M": {"身高cm": "160-165", "体重kg": "48-54"}}, "…": "…" }
 }
 ```

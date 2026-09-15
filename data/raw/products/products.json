@@ -38,7 +38,8 @@
       },
       "tips": "实拍存在轻微色差，以实物为准；建议手洗",
       "return_policy": "支持7天无理由（吊牌完整）"
-    }
+    },
+    "image_url": "images/P0001.jpg"
   },
   {
     "product_id": "P0002",
@@ -74,7 +75,8 @@
       },
       "tips": "首次洗涤建议单独冷水洗",
       "return_policy": "支持7天无理由"
-    }
+    },
+    "image_url": "images/P0002.jpg"
   },
   {
     "product_id": "P0003",
@@ -96,7 +98,8 @@
       },
       "tips": "按净脚长选码，脚背高建议大一码",
       "return_policy": "支持7天无理由"
-    }
+    },
+    "image_url": "images/P0003.jpg"
   },
   {
     "product_id": "P0004",
@@ -124,7 +127,8 @@
       },
       "tips": "起球属针织类正常现象，可用毛球修剪器处理；严重起球15天内可走质量问题售后",
       "return_policy": "支持7天无理由"
-    }
+    },
+    "image_url": "images/P0004.jpg"
   },
   {
     "product_id": "P0005",
@@ -139,7 +143,8 @@
       "battery_hours": 30,
       "bluetooth": "5.3",
       "warranty": "国家三包：7天退货/15天换货/1年保修；平台加保：签收7天内性能故障免费换新"
-    }
+    },
+    "image_url": "images/P0005.jpg"
   },
   {
     "product_id": "P0006",
@@ -153,7 +158,8 @@
       "ports": "2×USB-C + 1×USB-A",
       "ccc": true,
       "warranty": "1年保修"
-    }
+    },
+    "image_url": "images/P0006.jpg"
   },
   {
     "product_id": "P0007",
@@ -170,7 +176,8 @@
       "ccc": true,
       "warranty": "整机1年，主要部件2年；7天价保敏感商品",
       "tips": "笔记本类目退货率高，下单前建议确认配置需求"
-    }
+    },
+    "image_url": "images/P0007.jpg"
   },
   {
     "product_id": "P0008",
@@ -184,7 +191,8 @@
       "battery_days": 14,
       "waterproof": "5ATM",
       "warranty": "1年保修"
-    }
+    },
+    "image_url": "images/P0008.jpg"
   },
   {
     "product_id": "P0009",
@@ -199,7 +207,8 @@
       "fragile": true,
       "packaging": "珍珠棉+气柱双层防护",
       "tips": "易碎品，签收时建议当面开箱验货"
-    }
+    },
+    "image_url": "images/P0009.jpg"
   },
   {
     "product_id": "P0010",
@@ -214,7 +223,8 @@
       "fragile": true,
       "packaging": "泡沫箱+气柱",
       "tips": "易碎品，破损按《商品破损赔付SOP》分级处理"
-    }
+    },
+    "image_url": "images/P0010.jpg"
   },
   {
     "product_id": "P0011",
@@ -230,7 +240,8 @@
       "pieces": 20,
       "packaging": "分格泡沫箱",
       "tips": "多件易碎，整单破损适用 BP-04 条款"
-    }
+    },
+    "image_url": "images/P0011.jpg"
   },
   {
     "product_id": "P0012",
@@ -243,7 +254,8 @@
       "brand": "眠悦",
       "material": "慢回弹记忆棉",
       "washable": "枕套可拆洗，枕芯不可水洗"
-    }
+    },
+    "image_url": "images/P0012.jpg"
   },
   {
     "product_id": "P0013",
@@ -257,7 +269,8 @@
       "shelf_life_days": 7,
       "cold_chain": true,
       "tips": "生鲜不支持7天无理由；签收24小时内可发起售后，需开箱照片/视频"
-    }
+    },
+    "image_url": "images/P0013.jpg"
   },
   {
     "product_id": "P0014",
@@ -272,7 +285,8 @@
       "cold_chain": true,
       "storage": "-18℃冷冻",
       "tips": "化冻属运输责任，按全额退款处理（见生鲜售后规范）"
-    }
+    },
+    "image_url": "images/P0014.jpg"
   },
   {
     "product_id": "P0015",
@@ -286,7 +300,8 @@
       "shelf_life_days": 270,
       "production_date": "2026-07-01",
       "license": "SC10637xxxxxx"
-    }
+    },
+    "image_url": "images/P0015.jpg"
   },
   {
     "product_id": "P0016",
@@ -300,7 +315,8 @@
       "filing_no": "国妆网备字2026xxxx",
       "shelf_life_days": 1095,
       "tips": "已拆封贴身/美妆类不支持无理由退货；过敏可走质量问题售后（需凭证）"
-    }
+    },
+    "image_url": "images/P0016.jpg"
   },
   {
     "product_id": "P0017",
@@ -313,7 +329,8 @@
       "brand": "肌研社",
       "filing_no": "国妆网备字2026yyyy",
       "shelf_life_days": 1095
-    }
+    },
+    "image_url": "images/P0017.jpg"
   },
   {
     "product_id": "P0018",
@@ -327,7 +344,8 @@
       "battery_days": 30,
       "warranty": "1年保修",
       "tips": "刷头拆封后不支持无理由退货"
-    }
+    },
+    "image_url": "images/P0018.jpg"
   },
   {
     "product_id": "P0019",
@@ -340,7 +358,8 @@
       "brand": "暖芯",
       "material": "316不锈钢",
       "keep_warm_hours": 12
-    }
+    },
+    "image_url": "images/P0019.jpg"
   },
   {
     "product_id": "P0020",
@@ -353,6 +372,7 @@
       "brand": "行者无疆",
       "material": "防泼水尼龙",
       "capacity_L": 25
-    }
+    },
+    "image_url": "images/P0020.jpg"
   }
 ]
