@@ -15,6 +15,7 @@ load_dotenv()
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from .response import new_trace_id, ok, register_exception_handlers, set_trace_id, get_trace_id
 
@@ -93,6 +94,23 @@ def create_app() -> FastAPI:
     app.include_router(admin.router)
     app.include_router(feedback.router)
     app.include_router(shop.router)
+
+    # ---------- 商品主图静态服务（修复：消费者端商品图片不显示） ----------
+    # B 的 data/raw/products/products.json 中 image_url 为相对路径（如 images/P0001.jpg），
+    # 真实图片文件位于 data/raw/products/images/*.jpg。
+    # 挂载在 /api/shop/images 下：① 走 vite 开发代理 /api 自动转发到 8000，前端无需改代理配置；
+    # ② 与 /api/shop/* 业务路由前缀不同，互不冲突。
+    from src.config.settings import BASE_DIR
+    images_dir = BASE_DIR / "data" / "raw" / "products" / "images"
+    if images_dir.is_dir():
+        app.mount(
+            "/api/shop/images",
+            StaticFiles(directory=str(images_dir)),
+            name="shop_images",
+        )
+        logger.info("商品主图静态服务已挂载: %s -> /api/shop/images", images_dir)
+    else:
+        logger.warning("商品主图目录不存在，跳过挂载: %s", images_dir)
 
     # ---------- 健康检查（SDD 9.1） ----------
     @app.get("/health", summary="整体健康")
