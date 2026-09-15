@@ -1,0 +1,1954 @@
+[
+  {
+    "order_id": "O20260001",
+    "consumer_id": "C0001",
+    "product_id": "P0005",
+    "product_name": "蓝牙降噪耳机",
+    "quantity": 1,
+    "amount": 369.0,
+    "coupon_used": {
+      "coupon_id": "CP2026001",
+      "coupon_name": "618满199减30",
+      "discount": 30.0
+    },
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600019527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-11 16:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-12 04:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-12 20:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-11 14:00",
+    "price_protection": {
+      "eligible": true,
+      "paid_price": 399.0,
+      "current_price": 349.0
+    }
+  },
+  {
+    "order_id": "O20260002",
+    "consumer_id": "C0001",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 2,
+    "amount": 99.8,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600029527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-09 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-09 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-10 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-10 23:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-11 03:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-08 23:00",
+    "price_protection": {
+      "eligible": true,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  },
+  {
+    "order_id": "O20260003",
+    "consumer_id": "C0001",
+    "product_id": "P0001",
+    "product_name": "女士法式碎花连衣裙",
+    "quantity": 1,
+    "amount": 259.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600039527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-06 02:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-06 14:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-07 06:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-08 00:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-08 04:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退货申请中",
+    "created_at": "2026-09-06 00:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 259.0,
+      "current_price": 259.0
+    }
+  },
+  {
+    "order_id": "O20260004",
+    "consumer_id": "C0001",
+    "product_id": "P0013",
+    "product_name": "智利车厘子",
+    "quantity": 1,
+    "amount": 158.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "ZT202600049527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-13 15:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-14 03:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-14 19:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-13 13:00",
+    "price_protection": {
+      "eligible": true,
+      "paid_price": 158.0,
+      "current_price": 158.0
+    }
+  },
+  {
+    "order_id": "O20260005",
+    "consumer_id": "C0001",
+    "product_id": "P0019",
+    "product_name": "316不锈钢保温杯",
+    "quantity": 1,
+    "amount": 79.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-09-14 20:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 79.0,
+      "current_price": 79.0
+    }
+  },
+  {
+    "order_id": "O20260006",
+    "consumer_id": "C0002",
+    "product_id": "P0008",
+    "product_name": "智能手环8代",
+    "quantity": 1,
+    "amount": 249.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600069527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-07 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-07 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-08 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-06 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 249.0,
+      "current_price": 249.0
+    }
+  },
+  {
+    "order_id": "O20260007",
+    "consumer_id": "C0002",
+    "product_id": "P0019",
+    "product_name": "316不锈钢保温杯",
+    "quantity": 1,
+    "amount": 79.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600079527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-02 23:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-03 11:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-04 03:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-04 21:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-05 01:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-02 21:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 79.0,
+      "current_price": 79.0
+    }
+  },
+  {
+    "order_id": "O20260008",
+    "consumer_id": "C0002",
+    "product_id": "P0008",
+    "product_name": "智能手环8代",
+    "quantity": 1,
+    "amount": 249.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600089527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-04 23:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-05 11:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-06 03:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-06 21:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-07 01:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款审核中",
+    "created_at": "2026-07-04 21:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 249.0,
+      "current_price": 249.0
+    }
+  },
+  {
+    "order_id": "O20260009",
+    "consumer_id": "C0002",
+    "product_id": "P0018",
+    "product_name": "声波电动牙刷",
+    "quantity": 2,
+    "amount": 538.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600099527",
+    "logistics_trace": [
+      {
+        "time": "2026-06-30 22:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-01 10:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-02 02:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-02 20:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-03 00:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-06-30 20:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 269.0,
+      "current_price": 269.0
+    }
+  },
+  {
+    "order_id": "O20260010",
+    "consumer_id": "C0002",
+    "product_id": "P0001",
+    "product_name": "女士法式碎花连衣裙",
+    "quantity": 2,
+    "amount": 518.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600109527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-10 00:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-10 12:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-11 04:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-09 22:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 259.0,
+      "current_price": 259.0
+    }
+  },
+  {
+    "order_id": "O20260011",
+    "consumer_id": "C0003",
+    "product_id": "P0007",
+    "product_name": "14英寸轻薄笔记本",
+    "quantity": 1,
+    "amount": 4299.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600119527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-28 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-28 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-29 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-29 23:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-30 03:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-27 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 4299.0,
+      "current_price": 4299.0
+    }
+  },
+  {
+    "order_id": "O20260012",
+    "consumer_id": "C0003",
+    "product_id": "P0012",
+    "product_name": "记忆棉护颈枕",
+    "quantity": 2,
+    "amount": 398.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600129527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-08 15:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-09 03:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-09 19:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-10 13:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-10 17:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款审核中",
+    "created_at": "2026-09-08 13:00",
+    "price_protection": {
+      "eligible": true,
+      "paid_price": 199.0,
+      "current_price": 199.0
+    }
+  },
+  {
+    "order_id": "O20260013",
+    "consumer_id": "C0003",
+    "product_id": "P0015",
+    "product_name": "每日坚果礼盒",
+    "quantity": 2,
+    "amount": 179.8,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600139527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-03 18:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-04 06:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-04 22:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-05 16:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-05 20:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-03 16:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 89.9,
+      "current_price": 89.9
+    }
+  },
+  {
+    "order_id": "O20260014",
+    "consumer_id": "C0003",
+    "product_id": "P0010",
+    "product_name": "ins风玻璃花瓶",
+    "quantity": 1,
+    "amount": 89.0,
+    "coupon_used": null,
+    "logistics_status": "物流异常",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600149527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-06 02:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-06 14:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-07 06:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-12 12:00",
+        "status": "物流停滞",
+        "desc": "快件在 南京转运中心 停留超过48小时，平台已发起催办"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-09-06 00:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 89.0,
+      "current_price": 89.0
+    }
+  },
+  {
+    "order_id": "O20260015",
+    "consumer_id": "C0003",
+    "product_id": "P0008",
+    "product_name": "智能手环8代",
+    "quantity": 1,
+    "amount": 249.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600159527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-01 20:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-02 08:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-03 00:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-03 18:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-03 22:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-01 18:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 249.0,
+      "current_price": 249.0
+    }
+  },
+  {
+    "order_id": "O20260016",
+    "consumer_id": "C0004",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 2,
+    "amount": 99.8,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600169527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-24 21:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-25 09:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-26 01:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-26 19:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-26 23:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "已驳回",
+    "created_at": "2026-08-24 19:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  },
+  {
+    "order_id": "O20260017",
+    "consumer_id": "C0004",
+    "product_id": "P0012",
+    "product_name": "记忆棉护颈枕",
+    "quantity": 1,
+    "amount": 199.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600179527",
+    "logistics_trace": [
+      {
+        "time": "2026-06-28 16:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-06-29 04:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-06-29 20:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-06-28 14:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 199.0,
+      "current_price": 199.0
+    }
+  },
+  {
+    "order_id": "O20260018",
+    "consumer_id": "C0004",
+    "product_id": "P0006",
+    "product_name": "65W氮化镓充电器",
+    "quantity": 1,
+    "amount": 129.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600189527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-24 19:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-25 07:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-25 23:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-26 17:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-26 21:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "已驳回",
+    "created_at": "2026-08-24 17:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 129.0,
+      "current_price": 129.0
+    }
+  },
+  {
+    "order_id": "O20260019",
+    "consumer_id": "C0004",
+    "product_id": "P0013",
+    "product_name": "智利车厘子",
+    "quantity": 1,
+    "amount": 158.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "ZT202600199527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-03 14:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-04 02:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-04 18:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-05 12:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-05 16:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "已驳回",
+    "created_at": "2026-08-03 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 158.0,
+      "current_price": 158.0
+    }
+  },
+  {
+    "order_id": "O20260020",
+    "consumer_id": "C0004",
+    "product_id": "P0002",
+    "product_name": "男士休闲直筒牛仔裤",
+    "quantity": 2,
+    "amount": 378.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600209527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-24 22:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-25 10:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-26 02:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-24 20:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 189.0,
+      "current_price": 189.0
+    }
+  },
+  {
+    "order_id": "O20260021",
+    "consumer_id": "C0005",
+    "product_id": "P0003",
+    "product_name": "儿童轻便运动鞋",
+    "quantity": 1,
+    "amount": 129.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600219527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-12 20:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-13 08:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-14 00:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-12 18:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 129.0,
+      "current_price": 129.0
+    }
+  },
+  {
+    "order_id": "O20260022",
+    "consumer_id": "C0005",
+    "product_id": "P0015",
+    "product_name": "每日坚果礼盒",
+    "quantity": 1,
+    "amount": 89.9,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600229527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-13 15:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-14 03:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-14 19:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-13 13:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 89.9,
+      "current_price": 89.9
+    }
+  },
+  {
+    "order_id": "O20260023",
+    "consumer_id": "C0005",
+    "product_id": "P0018",
+    "product_name": "声波电动牙刷",
+    "quantity": 2,
+    "amount": 538.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600239527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-01 20:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-02 08:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-03 00:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-03 18:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-03 22:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "已退款",
+    "created_at": "2026-07-01 18:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 269.0,
+      "current_price": 269.0
+    }
+  },
+  {
+    "order_id": "O20260024",
+    "consumer_id": "C0005",
+    "product_id": "P0012",
+    "product_name": "记忆棉护颈枕",
+    "quantity": 2,
+    "amount": 398.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600249527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-02 14:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-03 02:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-03 18:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-02 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 199.0,
+      "current_price": 199.0
+    }
+  },
+  {
+    "order_id": "O20260025",
+    "consumer_id": "C0005",
+    "product_id": "P0002",
+    "product_name": "男士休闲直筒牛仔裤",
+    "quantity": 1,
+    "amount": 189.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-07-21 15:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 189.0,
+      "current_price": 189.0
+    }
+  },
+  {
+    "order_id": "O20260026",
+    "consumer_id": "C0006",
+    "product_id": "P0003",
+    "product_name": "儿童轻便运动鞋",
+    "quantity": 2,
+    "amount": 258.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600269527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-08 22:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-09 10:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-10 02:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-10 20:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-11 00:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-07-08 20:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 129.0,
+      "current_price": 129.0
+    }
+  },
+  {
+    "order_id": "O20260027",
+    "consumer_id": "C0006",
+    "product_id": "P0018",
+    "product_name": "声波电动牙刷",
+    "quantity": 2,
+    "amount": 538.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-08-01 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 269.0,
+      "current_price": 269.0
+    }
+  },
+  {
+    "order_id": "O20260028",
+    "consumer_id": "C0006",
+    "product_id": "P0010",
+    "product_name": "ins风玻璃花瓶",
+    "quantity": 2,
+    "amount": 178.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600289527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-13 15:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-14 03:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-14 19:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-15 13:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-15 17:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-09-13 13:00",
+    "price_protection": {
+      "eligible": true,
+      "paid_price": 89.0,
+      "current_price": 89.0
+    }
+  },
+  {
+    "order_id": "O20260029",
+    "consumer_id": "C0006",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 1,
+    "amount": 49.9,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600299527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-06 16:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-07 04:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-07 20:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-08 14:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-08 18:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-06 14:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  },
+  {
+    "order_id": "O20260030",
+    "consumer_id": "C0006",
+    "product_id": "P0017",
+    "product_name": "清爽防晒霜SPF50+",
+    "quantity": 1,
+    "amount": 99.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600309527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-28 14:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-29 02:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-29 18:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-30 12:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-30 16:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-28 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 99.0,
+      "current_price": 99.0
+    }
+  },
+  {
+    "order_id": "O20260031",
+    "consumer_id": "C0007",
+    "product_id": "P0006",
+    "product_name": "65W氮化镓充电器",
+    "quantity": 1,
+    "amount": 129.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600319527",
+    "logistics_trace": [
+      {
+        "time": "2026-06-29 21:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-06-30 09:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-01 01:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-01 19:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-01 23:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款审核中",
+    "created_at": "2026-06-29 19:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 129.0,
+      "current_price": 129.0
+    }
+  },
+  {
+    "order_id": "O20260032",
+    "consumer_id": "C0007",
+    "product_id": "P0016",
+    "product_name": "修护面部精华",
+    "quantity": 2,
+    "amount": 438.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-08-05 21:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 219.0,
+      "current_price": 219.0
+    }
+  },
+  {
+    "order_id": "O20260033",
+    "consumer_id": "C0007",
+    "product_id": "P0002",
+    "product_name": "男士休闲直筒牛仔裤",
+    "quantity": 1,
+    "amount": 189.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600339527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-14 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-14 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-15 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-13 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 189.0,
+      "current_price": 189.0
+    }
+  },
+  {
+    "order_id": "O20260034",
+    "consumer_id": "C0007",
+    "product_id": "P0018",
+    "product_name": "声波电动牙刷",
+    "quantity": 2,
+    "amount": 538.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600349527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-06 00:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-06 12:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-07 04:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-05 22:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 269.0,
+      "current_price": 269.0
+    }
+  },
+  {
+    "order_id": "O20260035",
+    "consumer_id": "C0007",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 2,
+    "amount": 99.8,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600359527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-17 18:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-18 06:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-18 22:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-19 16:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-19 20:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款审核中",
+    "created_at": "2026-08-17 16:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  },
+  {
+    "order_id": "O20260036",
+    "consumer_id": "C0008",
+    "product_id": "P0007",
+    "product_name": "14英寸轻薄笔记本",
+    "quantity": 2,
+    "amount": 8598.0,
+    "coupon_used": null,
+    "logistics_status": "物流异常",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600369527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-28 19:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-29 07:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-29 23:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-12 12:00",
+        "status": "物流停滞",
+        "desc": "快件在 南京转运中心 停留超过48小时，平台已发起催办"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-07-28 17:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 4299.0,
+      "current_price": 4299.0
+    }
+  },
+  {
+    "order_id": "O20260037",
+    "consumer_id": "C0008",
+    "product_id": "P0017",
+    "product_name": "清爽防晒霜SPF50+",
+    "quantity": 1,
+    "amount": 99.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600379527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-17 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-17 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-18 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-08-18 23:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-08-19 03:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-16 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 99.0,
+      "current_price": 99.0
+    }
+  },
+  {
+    "order_id": "O20260038",
+    "consumer_id": "C0008",
+    "product_id": "P0011",
+    "product_name": "骨瓷餐具20头套装",
+    "quantity": 1,
+    "amount": 299.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-09-13 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 299.0,
+      "current_price": 299.0
+    }
+  },
+  {
+    "order_id": "O20260039",
+    "consumer_id": "C0008",
+    "product_id": "P0002",
+    "product_name": "男士休闲直筒牛仔裤",
+    "quantity": 1,
+    "amount": 189.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600399527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-03 01:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-03 13:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-04 05:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-02 23:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 189.0,
+      "current_price": 189.0
+    }
+  },
+  {
+    "order_id": "O20260040",
+    "consumer_id": "C0008",
+    "product_id": "P0017",
+    "product_name": "清爽防晒霜SPF50+",
+    "quantity": 2,
+    "amount": 198.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600409527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-17 18:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-18 06:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-18 22:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-08-17 16:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 99.0,
+      "current_price": 99.0
+    }
+  },
+  {
+    "order_id": "O20260041",
+    "consumer_id": "C0009",
+    "product_id": "P0005",
+    "product_name": "蓝牙降噪耳机",
+    "quantity": 1,
+    "amount": 399.0,
+    "coupon_used": null,
+    "logistics_status": "物流异常",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600419527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-15 14:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-16 02:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-16 18:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-12 12:00",
+        "status": "物流停滞",
+        "desc": "快件在 南京转运中心 停留超过48小时，平台已发起催办"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-07-15 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 399.0,
+      "current_price": 399.0
+    }
+  },
+  {
+    "order_id": "O20260042",
+    "consumer_id": "C0009",
+    "product_id": "P0014",
+    "product_name": "冷冻黑虎虾",
+    "quantity": 1,
+    "amount": 99.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "ZT202600429527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-20 21:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-21 09:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-22 01:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-20 19:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 99.0,
+      "current_price": 99.0
+    }
+  },
+  {
+    "order_id": "O20260043",
+    "consumer_id": "C0009",
+    "product_id": "P0014",
+    "product_name": "冷冻黑虎虾",
+    "quantity": 1,
+    "amount": 99.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "ZT202600439527",
+    "logistics_trace": [
+      {
+        "time": "2026-09-02 02:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-09-02 14:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-09-03 06:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-04 00:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-09-04 04:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-09-02 00:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 99.0,
+      "current_price": 99.0
+    }
+  },
+  {
+    "order_id": "O20260044",
+    "consumer_id": "C0009",
+    "product_id": "P0013",
+    "product_name": "智利车厘子",
+    "quantity": 1,
+    "amount": 158.0,
+    "coupon_used": null,
+    "logistics_status": "物流异常",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "ZT202600449527",
+    "logistics_trace": [
+      {
+        "time": "2026-08-13 23:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-08-14 11:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-08-15 03:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-09-12 12:00",
+        "status": "物流停滞",
+        "desc": "快件在 南京转运中心 停留超过48小时，平台已发起催办"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-08-13 21:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 158.0,
+      "current_price": 158.0
+    }
+  },
+  {
+    "order_id": "O20260045",
+    "consumer_id": "C0009",
+    "product_id": "P0007",
+    "product_name": "14英寸轻薄笔记本",
+    "quantity": 1,
+    "amount": 4299.0,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600459527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-22 00:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-22 12:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-23 04:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-23 22:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-24 02:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "退款申请中",
+    "created_at": "2026-07-21 22:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 4299.0,
+      "current_price": 4299.0
+    }
+  },
+  {
+    "order_id": "O20260046",
+    "consumer_id": "C0010",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 1,
+    "amount": 49.9,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600469527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-19 14:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-20 02:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-20 18:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-21 12:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-21 16:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-19 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  },
+  {
+    "order_id": "O20260047",
+    "consumer_id": "C0010",
+    "product_id": "P0018",
+    "product_name": "声波电动牙刷",
+    "quantity": 1,
+    "amount": 269.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "中通快递",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-09-02 12:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 269.0,
+      "current_price": 269.0
+    }
+  },
+  {
+    "order_id": "O20260048",
+    "consumer_id": "C0010",
+    "product_id": "P0008",
+    "product_name": "智能手环8代",
+    "quantity": 2,
+    "amount": 498.0,
+    "coupon_used": null,
+    "logistics_status": "运输中",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600489527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-14 23:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-15 11:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-16 03:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      }
+    ],
+    "refund_status": "无退款",
+    "created_at": "2026-07-14 21:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 249.0,
+      "current_price": 249.0
+    }
+  },
+  {
+    "order_id": "O20260049",
+    "consumer_id": "C0010",
+    "product_id": "P0013",
+    "product_name": "智利车厘子",
+    "quantity": 2,
+    "amount": 316.0,
+    "coupon_used": null,
+    "logistics_status": "待发货",
+    "logistics_company": "顺丰速运",
+    "tracking_no": "",
+    "logistics_trace": [],
+    "refund_status": "无退款",
+    "created_at": "2026-09-13 18:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 158.0,
+      "current_price": 158.0
+    }
+  },
+  {
+    "order_id": "O20260050",
+    "consumer_id": "C0010",
+    "product_id": "P0009",
+    "product_name": "北欧陶瓷马克杯",
+    "quantity": 2,
+    "amount": 99.8,
+    "coupon_used": null,
+    "logistics_status": "已签收",
+    "logistics_company": "中通快递",
+    "tracking_no": "ZT202600509527",
+    "logistics_trace": [
+      {
+        "time": "2026-07-04 16:00",
+        "status": "已揽收",
+        "desc": "【杭州市】余杭仓已发出，揽收人：张师傅"
+      },
+      {
+        "time": "2026-07-05 04:00",
+        "status": "运输中",
+        "desc": "【杭州市】快件到达 杭州转运中心"
+      },
+      {
+        "time": "2026-07-05 20:00",
+        "status": "运输中",
+        "desc": "【南京市】快件已发往 南京分拨中心"
+      },
+      {
+        "time": "2026-07-06 14:00",
+        "status": "派送中",
+        "desc": "【上海市】快件到达 上海浦东网点，派送员：李工（13800000000）"
+      },
+      {
+        "time": "2026-07-06 18:00",
+        "status": "已签收",
+        "desc": "【上海市】已签收，签收人：本人。感谢使用"
+      }
+    ],
+    "refund_status": "已退款",
+    "created_at": "2026-07-04 14:00",
+    "price_protection": {
+      "eligible": false,
+      "paid_price": 49.9,
+      "current_price": 49.9
+    }
+  }
+]

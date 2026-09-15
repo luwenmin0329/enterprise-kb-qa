@@ -1,0 +1,2552 @@
+[
+  {
+    "ticket_id": "T20260001",
+    "dispute_type": "商品破损",
+    "description": "订单O20260032（修护面部精华）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-19 22:00"
+  },
+  {
+    "ticket_id": "T20260002",
+    "dispute_type": "物流延误",
+    "description": "订单O20260019物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-20 21:00"
+  },
+  {
+    "ticket_id": "T20260003",
+    "dispute_type": "商品破损",
+    "description": "订单O20260048（智能手环8代）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-21 16:00"
+  },
+  {
+    "ticket_id": "T20260004",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260048（智能手环8代）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-22 19:00"
+  },
+  {
+    "ticket_id": "T20260005",
+    "dispute_type": "发错货",
+    "description": "订单O20260004购买智利车厘子，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-22 15:00"
+  },
+  {
+    "ticket_id": "T20260006",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-23 23:00"
+  },
+  {
+    "ticket_id": "T20260007",
+    "dispute_type": "质量问题",
+    "description": "订单O20260005（316不锈钢保温杯）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-24 15:00"
+  },
+  {
+    "ticket_id": "T20260008",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-25 21:00"
+  },
+  {
+    "ticket_id": "T20260009",
+    "dispute_type": "质量问题",
+    "description": "订单O20260037（清爽防晒霜SPF50+）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-26 21:00"
+  },
+  {
+    "ticket_id": "T20260010",
+    "dispute_type": "物流延误",
+    "description": "订单O20260039显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-28 00:00"
+  },
+  {
+    "ticket_id": "T20260011",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260006（智能手环8代）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-28 18:00"
+  },
+  {
+    "ticket_id": "T20260012",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260014使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-29 14:00"
+  },
+  {
+    "ticket_id": "T20260013",
+    "dispute_type": "发错货",
+    "description": "订单O20260016（北欧陶瓷马克杯）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-30 20:00"
+  },
+  {
+    "ticket_id": "T20260014",
+    "dispute_type": "优惠券使用",
+    "description": "消费者反馈券在有效期内无法勾选使用，多账号同现象。",
+    "solution": "确认为券系统短时故障，故障期内到期券按《优惠券有效期与延期规则》统一延期3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-03-31 20:00"
+  },
+  {
+    "ticket_id": "T20260015",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-01 23:00"
+  },
+  {
+    "ticket_id": "T20260016",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-01 23:00"
+  },
+  {
+    "ticket_id": "T20260017",
+    "dispute_type": "商品破损",
+    "description": "订单O20260035（北欧陶瓷马克杯）签收时发现外包装破损，商品有裂纹，消费者已上传开箱照片。",
+    "solution": "举证有效，判定中度破损，按《商品破损赔付SOP》条款BP-02赔付实付金额30%现金。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-02 21:00"
+  },
+  {
+    "ticket_id": "T20260018",
+    "dispute_type": "发错货",
+    "description": "订单O20260023购买声波电动牙刷，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-03 23:00"
+  },
+  {
+    "ticket_id": "T20260019",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260024（记忆棉护颈枕）消费者签收第5天申请无理由退货，商品未拆封。",
+    "solution": "符合7天无理由条件，按《退换货SOP-退货流程》安排上门取件，验收后1~3个工作日退款。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-04 20:00"
+  },
+  {
+    "ticket_id": "T20260020",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260029（北欧陶瓷马克杯）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-05 16:00"
+  },
+  {
+    "ticket_id": "T20260021",
+    "dispute_type": "发错货",
+    "description": "订单O20260043购买冷冻黑虎虾，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-06 16:00"
+  },
+  {
+    "ticket_id": "T20260022",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260043使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-07 23:00"
+  },
+  {
+    "ticket_id": "T20260023",
+    "dispute_type": "质量问题",
+    "description": "订单O20260017（记忆棉护颈枕）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-08 23:00"
+  },
+  {
+    "ticket_id": "T20260024",
+    "dispute_type": "物流延误",
+    "description": "订单O20260036显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-09 22:00"
+  },
+  {
+    "ticket_id": "T20260025",
+    "dispute_type": "商品破损",
+    "description": "订单O20260019（智利车厘子）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-09 15:00"
+  },
+  {
+    "ticket_id": "T20260026",
+    "dispute_type": "物流延误",
+    "description": "订单O20260046物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-10 19:00"
+  },
+  {
+    "ticket_id": "T20260027",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260041支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-11 20:00"
+  },
+  {
+    "ticket_id": "T20260028",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260032支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-12 20:00"
+  },
+  {
+    "ticket_id": "T20260029",
+    "dispute_type": "发错货",
+    "description": "订单O20260006购买智能手环8代，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-13 14:00"
+  },
+  {
+    "ticket_id": "T20260030",
+    "dispute_type": "质量问题",
+    "description": "订单O20260003（女士法式碎花连衣裙）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-15 00:00"
+  },
+  {
+    "ticket_id": "T20260031",
+    "dispute_type": "质量问题",
+    "description": "订单O20260050（北欧陶瓷马克杯）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-15 22:00"
+  },
+  {
+    "ticket_id": "T20260032",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-16 16:00"
+  },
+  {
+    "ticket_id": "T20260033",
+    "dispute_type": "质量问题",
+    "description": "订单O20260001（蓝牙降噪耳机）消费者称有异味，凭证照片不足以判定。",
+    "solution": "举证不足，按《退款处理SOP》提醒48小时内补传开箱视频，超时按驳回处理。",
+    "result": "处理中",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-17 23:00"
+  },
+  {
+    "ticket_id": "T20260034",
+    "dispute_type": "物流延误",
+    "description": "订单O20260045物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-18 22:00"
+  },
+  {
+    "ticket_id": "T20260035",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260003（女士法式碎花连衣裙）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-19 19:00"
+  },
+  {
+    "ticket_id": "T20260036",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260009（声波电动牙刷）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-20 00:00"
+  },
+  {
+    "ticket_id": "T20260037",
+    "dispute_type": "发错货",
+    "description": "订单O20260024（记忆棉护颈枕）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-21 00:00"
+  },
+  {
+    "ticket_id": "T20260038",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260014使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-21 14:00"
+  },
+  {
+    "ticket_id": "T20260039",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260007支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-22 19:00"
+  },
+  {
+    "ticket_id": "T20260040",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-23 22:00"
+  },
+  {
+    "ticket_id": "T20260041",
+    "dispute_type": "商品破损",
+    "description": "订单O20260011（14英寸轻薄笔记本）签收时发现外包装破损，商品有裂纹，消费者已上传开箱照片。",
+    "solution": "举证有效，判定中度破损，按《商品破损赔付SOP》条款BP-02赔付实付金额30%现金。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-24 22:00"
+  },
+  {
+    "ticket_id": "T20260042",
+    "dispute_type": "质量问题",
+    "description": "订单O20260012（记忆棉护颈枕）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-25 19:00"
+  },
+  {
+    "ticket_id": "T20260043",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260043（冷冻黑虎虾）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-26 21:00"
+  },
+  {
+    "ticket_id": "T20260044",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260011申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-27 23:00"
+  },
+  {
+    "ticket_id": "T20260045",
+    "dispute_type": "质量问题",
+    "description": "订单O20260031（65W氮化镓充电器）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-27 21:00"
+  },
+  {
+    "ticket_id": "T20260046",
+    "dispute_type": "优惠券使用",
+    "description": "消费者领取的「不可叠加」专属券与满减券同时勾选失败，认为是系统故障。",
+    "solution": "券面标注不可叠加，按《优惠券使用异常处理指南》出示条款解释，引导单独使用。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-28 17:00"
+  },
+  {
+    "ticket_id": "T20260047",
+    "dispute_type": "质量问题",
+    "description": "订单O20260020（男士休闲直筒牛仔裤）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-29 21:00"
+  },
+  {
+    "ticket_id": "T20260048",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260043（冷冻黑虎虾）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-04-30 21:00"
+  },
+  {
+    "ticket_id": "T20260049",
+    "dispute_type": "商品破损",
+    "description": "订单O20260022（每日坚果礼盒）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-01 20:00"
+  },
+  {
+    "ticket_id": "T20260050",
+    "dispute_type": "物流延误",
+    "description": "订单O20260050物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-02 20:00"
+  },
+  {
+    "ticket_id": "T20260051",
+    "dispute_type": "优惠券使用",
+    "description": "消费者反馈券在有效期内无法勾选使用，多账号同现象。",
+    "solution": "确认为券系统短时故障，故障期内到期券按《优惠券有效期与延期规则》统一延期3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-03 16:00"
+  },
+  {
+    "ticket_id": "T20260052",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260002申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-04 23:00"
+  },
+  {
+    "ticket_id": "T20260053",
+    "dispute_type": "发错货",
+    "description": "订单O20260012（记忆棉护颈枕）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-05 15:00"
+  },
+  {
+    "ticket_id": "T20260054",
+    "dispute_type": "发错货",
+    "description": "订单O20260007购买316不锈钢保温杯，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-06 15:00"
+  },
+  {
+    "ticket_id": "T20260055",
+    "dispute_type": "质量问题",
+    "description": "订单O20260023（声波电动牙刷）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-07 19:00"
+  },
+  {
+    "ticket_id": "T20260056",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-07 16:00"
+  },
+  {
+    "ticket_id": "T20260057",
+    "dispute_type": "物流延误",
+    "description": "订单O20260037超过承诺时效5天未送达，消费者怀疑丢件。",
+    "solution": "发起丢件调查，消费者选择退款，按口径全额退款，平台向物流商追偿。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-08 21:00"
+  },
+  {
+    "ticket_id": "T20260058",
+    "dispute_type": "物流延误",
+    "description": "订单O20260003超过承诺时效5天未送达，消费者怀疑丢件。",
+    "solution": "发起丢件调查，消费者选择退款，按口径全额退款，平台向物流商追偿。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-09 18:00"
+  },
+  {
+    "ticket_id": "T20260059",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260034（声波电动牙刷）消费者签收第5天申请无理由退货，商品未拆封。",
+    "solution": "符合7天无理由条件，按《退换货SOP-退货流程》安排上门取件，验收后1~3个工作日退款。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-10 16:00"
+  },
+  {
+    "ticket_id": "T20260060",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260028申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-11 23:00"
+  },
+  {
+    "ticket_id": "T20260061",
+    "dispute_type": "发错货",
+    "description": "订单O20260040（清爽防晒霜SPF50+）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-12 19:00"
+  },
+  {
+    "ticket_id": "T20260062",
+    "dispute_type": "优惠券使用",
+    "description": "消费者反馈618满199减30券与店铺券叠加后店铺券不生效。",
+    "solution": "核查为店铺券门槛按平台券折后金额判定，引用《优惠券叠加规则》v3.0第3节解释，消费者认可。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-13 20:00"
+  },
+  {
+    "ticket_id": "T20260063",
+    "dispute_type": "发错货",
+    "description": "订单O20260021（儿童轻便运动鞋）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-14 18:00"
+  },
+  {
+    "ticket_id": "T20260064",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-15 21:00"
+  },
+  {
+    "ticket_id": "T20260065",
+    "dispute_type": "商品破损",
+    "description": "订单O20260043（冷冻黑虎虾）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-15 18:00"
+  },
+  {
+    "ticket_id": "T20260066",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260037（清爽防晒霜SPF50+）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-16 20:00"
+  },
+  {
+    "ticket_id": "T20260067",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260036（14英寸轻薄笔记本）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-18 00:00"
+  },
+  {
+    "ticket_id": "T20260068",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260019申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-18 21:00"
+  },
+  {
+    "ticket_id": "T20260069",
+    "dispute_type": "质量问题",
+    "description": "订单O20260039（男士休闲直筒牛仔裤）消费者称有异味，凭证照片不足以判定。",
+    "solution": "举证不足，按《退款处理SOP》提醒48小时内补传开箱视频，超时按驳回处理。",
+    "result": "处理中",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-19 14:00"
+  },
+  {
+    "ticket_id": "T20260070",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260030使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-20 17:00"
+  },
+  {
+    "ticket_id": "T20260071",
+    "dispute_type": "质量问题",
+    "description": "订单O20260044（智利车厘子）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-21 21:00"
+  },
+  {
+    "ticket_id": "T20260072",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-22 20:00"
+  },
+  {
+    "ticket_id": "T20260073",
+    "dispute_type": "商品破损",
+    "description": "订单O20260043（冷冻黑虎虾）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-23 14:00"
+  },
+  {
+    "ticket_id": "T20260074",
+    "dispute_type": "物流延误",
+    "description": "订单O20260022显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-24 23:00"
+  },
+  {
+    "ticket_id": "T20260075",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260020支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-25 21:00"
+  },
+  {
+    "ticket_id": "T20260076",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260010（女士法式碎花连衣裙）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-26 00:00"
+  },
+  {
+    "ticket_id": "T20260077",
+    "dispute_type": "发错货",
+    "description": "订单O20260016购买北欧陶瓷马克杯，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-26 17:00"
+  },
+  {
+    "ticket_id": "T20260078",
+    "dispute_type": "物流延误",
+    "description": "订单O20260027超过承诺时效5天未送达，消费者怀疑丢件。",
+    "solution": "发起丢件调查，消费者选择退款，按口径全额退款，平台向物流商追偿。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-27 14:00"
+  },
+  {
+    "ticket_id": "T20260079",
+    "dispute_type": "质量问题",
+    "description": "订单O20260013（每日坚果礼盒）消费者称有异味，凭证照片不足以判定。",
+    "solution": "举证不足，按《退款处理SOP》提醒48小时内补传开箱视频，超时按驳回处理。",
+    "result": "处理中",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-28 18:00"
+  },
+  {
+    "ticket_id": "T20260080",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-29 14:00"
+  },
+  {
+    "ticket_id": "T20260081",
+    "dispute_type": "商品破损",
+    "description": "订单O20260050（北欧陶瓷马克杯）签收时发现外包装破损，商品有裂纹，消费者已上传开箱照片。",
+    "solution": "举证有效，判定中度破损，按《商品破损赔付SOP》条款BP-02赔付实付金额30%现金。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-30 18:00"
+  },
+  {
+    "ticket_id": "T20260082",
+    "dispute_type": "物流延误",
+    "description": "订单O20260012物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-05-31 16:00"
+  },
+  {
+    "ticket_id": "T20260083",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260004（智利车厘子）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-01 16:00"
+  },
+  {
+    "ticket_id": "T20260084",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260030（清爽防晒霜SPF50+）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-02 22:00"
+  },
+  {
+    "ticket_id": "T20260085",
+    "dispute_type": "发错货",
+    "description": "订单O20260043（冷冻黑虎虾）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-03 16:00"
+  },
+  {
+    "ticket_id": "T20260086",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260049使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-03 17:00"
+  },
+  {
+    "ticket_id": "T20260087",
+    "dispute_type": "质量问题",
+    "description": "订单O20260029（北欧陶瓷马克杯）消费者称有异味，凭证照片不足以判定。",
+    "solution": "举证不足，按《退款处理SOP》提醒48小时内补传开箱视频，超时按驳回处理。",
+    "result": "处理中",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-04 22:00"
+  },
+  {
+    "ticket_id": "T20260088",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-05 21:00"
+  },
+  {
+    "ticket_id": "T20260089",
+    "dispute_type": "商品破损",
+    "description": "订单O20260018（65W氮化镓充电器）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-06 16:00"
+  },
+  {
+    "ticket_id": "T20260090",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-07 20:00"
+  },
+  {
+    "ticket_id": "T20260091",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260018（65W氮化镓充电器）消费者签收第5天申请无理由退货，商品未拆封。",
+    "solution": "符合7天无理由条件，按《退换货SOP-退货流程》安排上门取件，验收后1~3个工作日退款。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-08 19:00"
+  },
+  {
+    "ticket_id": "T20260092",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260035申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-09 23:00"
+  },
+  {
+    "ticket_id": "T20260093",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260015（智能手环8代）消费者签收第5天申请无理由退货，商品未拆封。",
+    "solution": "符合7天无理由条件，按《退换货SOP-退货流程》安排上门取件，验收后1~3个工作日退款。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-10 18:00"
+  },
+  {
+    "ticket_id": "T20260094",
+    "dispute_type": "优惠券使用",
+    "description": "消费者领取的「不可叠加」专属券与满减券同时勾选失败，认为是系统故障。",
+    "solution": "券面标注不可叠加，按《优惠券使用异常处理指南》出示条款解释，引导单独使用。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-11 23:00"
+  },
+  {
+    "ticket_id": "T20260095",
+    "dispute_type": "质量问题",
+    "description": "订单O20260027（声波电动牙刷）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-12 19:00"
+  },
+  {
+    "ticket_id": "T20260096",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-12 18:00"
+  },
+  {
+    "ticket_id": "T20260097",
+    "dispute_type": "商品破损",
+    "description": "订单O20260045（14英寸轻薄笔记本）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-14 00:00"
+  },
+  {
+    "ticket_id": "T20260098",
+    "dispute_type": "物流延误",
+    "description": "订单O20260025显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-14 17:00"
+  },
+  {
+    "ticket_id": "T20260099",
+    "dispute_type": "商品破损",
+    "description": "订单O20260020（男士休闲直筒牛仔裤）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-15 18:00"
+  },
+  {
+    "ticket_id": "T20260100",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260035申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-16 16:00"
+  },
+  {
+    "ticket_id": "T20260101",
+    "dispute_type": "发错货",
+    "description": "订单O20260032购买修护面部精华，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-17 21:00"
+  },
+  {
+    "ticket_id": "T20260102",
+    "dispute_type": "发错货",
+    "description": "订单O20260032（修护面部精华）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-19 00:00"
+  },
+  {
+    "ticket_id": "T20260103",
+    "dispute_type": "质量问题",
+    "description": "订单O20260022（每日坚果礼盒）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-19 14:00"
+  },
+  {
+    "ticket_id": "T20260104",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-20 17:00"
+  },
+  {
+    "ticket_id": "T20260105",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260035（北欧陶瓷马克杯）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-21 00:00"
+  },
+  {
+    "ticket_id": "T20260106",
+    "dispute_type": "物流延误",
+    "description": "订单O20260038超过承诺时效5天未送达，消费者怀疑丢件。",
+    "solution": "发起丢件调查，消费者选择退款，按口径全额退款，平台向物流商追偿。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-21 15:00"
+  },
+  {
+    "ticket_id": "T20260107",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260002（北欧陶瓷马克杯）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-22 23:00"
+  },
+  {
+    "ticket_id": "T20260108",
+    "dispute_type": "质量问题",
+    "description": "订单O20260030（清爽防晒霜SPF50+）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-23 22:00"
+  },
+  {
+    "ticket_id": "T20260109",
+    "dispute_type": "发错货",
+    "description": "订单O20260017购买记忆棉护颈枕，实收为其他款式，消费者已上传实物照片。",
+    "solution": "确认发错货，消费者选方案A：补发正确商品+原商品免费退回，按SOP补偿5元券致歉。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-24 18:00"
+  },
+  {
+    "ticket_id": "T20260110",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260014使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-25 17:00"
+  },
+  {
+    "ticket_id": "T20260111",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260049使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-26 18:00"
+  },
+  {
+    "ticket_id": "T20260112",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-27 18:00"
+  },
+  {
+    "ticket_id": "T20260113",
+    "dispute_type": "商品破损",
+    "description": "订单O20260006（智能手环8代）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-28 17:00"
+  },
+  {
+    "ticket_id": "T20260114",
+    "dispute_type": "商品破损",
+    "description": "订单O20260035（北欧陶瓷马克杯）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-30 00:00"
+  },
+  {
+    "ticket_id": "T20260115",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260015（智能手环8代）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-29 14:00"
+  },
+  {
+    "ticket_id": "T20260116",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260050（北欧陶瓷马克杯）支付后第3天商品降价40元，消费者申请价保。",
+    "solution": "在价保期内且非个人优惠差价，按《价保处理SOP-内部》复核通过，差价原路退回。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-06-30 14:00"
+  },
+  {
+    "ticket_id": "T20260117",
+    "dispute_type": "商品破损",
+    "description": "订单O20260016（北欧陶瓷马克杯）签收时发现外包装破损，商品有裂纹，消费者已上传开箱照片。",
+    "solution": "举证有效，判定中度破损，按《商品破损赔付SOP》条款BP-02赔付实付金额30%现金。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-01 21:00"
+  },
+  {
+    "ticket_id": "T20260118",
+    "dispute_type": "优惠券使用",
+    "description": "消费者反馈618满199减30券与店铺券叠加后店铺券不生效。",
+    "solution": "核查为店铺券门槛按平台券折后金额判定，引用《优惠券叠加规则》v3.0第3节解释，消费者认可。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-02 21:00"
+  },
+  {
+    "ticket_id": "T20260119",
+    "dispute_type": "质量问题",
+    "description": "订单O20260031（65W氮化镓充电器）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-03 14:00"
+  },
+  {
+    "ticket_id": "T20260120",
+    "dispute_type": "物流延误",
+    "description": "订单O20260014显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-04 17:00"
+  },
+  {
+    "ticket_id": "T20260121",
+    "dispute_type": "商品破损",
+    "description": "订单O20260017（记忆棉护颈枕）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-05 19:00"
+  },
+  {
+    "ticket_id": "T20260122",
+    "dispute_type": "物流延误",
+    "description": "订单O20260039物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-06 15:00"
+  },
+  {
+    "ticket_id": "T20260123",
+    "dispute_type": "物流延误",
+    "description": "订单O20260020物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-07 23:00"
+  },
+  {
+    "ticket_id": "T20260124",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260002支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-08 20:00"
+  },
+  {
+    "ticket_id": "T20260125",
+    "dispute_type": "发错货",
+    "description": "订单O20260026（儿童轻便运动鞋）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-08 21:00"
+  },
+  {
+    "ticket_id": "T20260126",
+    "dispute_type": "物流延误",
+    "description": "订单O20260045显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-09 14:00"
+  },
+  {
+    "ticket_id": "T20260127",
+    "dispute_type": "质量问题",
+    "description": "订单O20260007（316不锈钢保温杯）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-10 20:00"
+  },
+  {
+    "ticket_id": "T20260128",
+    "dispute_type": "服务投诉",
+    "description": "消费者投诉前序客服答复敷衍，多次咨询未解决同一问题。",
+    "solution": "按《客诉处理规范》一般客诉处理：24小时内响应，专员回访致歉并跟进原问题至闭环。",
+    "result": "转专员",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-11 15:00"
+  },
+  {
+    "ticket_id": "T20260129",
+    "dispute_type": "商品破损",
+    "description": "订单O20260035（北欧陶瓷马克杯）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-12 18:00"
+  },
+  {
+    "ticket_id": "T20260130",
+    "dispute_type": "物流延误",
+    "description": "订单O20260024显示已签收但消费者未收到，疑似签收异常。",
+    "solution": "核实为门卫代收，联系物流商拍照确认，48小时内向消费者反馈签收凭证。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-13 23:00"
+  },
+  {
+    "ticket_id": "T20260131",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260042（冷冻黑虎虾）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-14 19:00"
+  },
+  {
+    "ticket_id": "T20260132",
+    "dispute_type": "商品破损",
+    "description": "订单O20260032（修护面部精华）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-15 23:00"
+  },
+  {
+    "ticket_id": "T20260133",
+    "dispute_type": "发错货",
+    "description": "订单O20260024（记忆棉护颈枕）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-16 14:00"
+  },
+  {
+    "ticket_id": "T20260134",
+    "dispute_type": "优惠券使用",
+    "description": "消费者反馈券在有效期内无法勾选使用，多账号同现象。",
+    "solution": "确认为券系统短时故障，故障期内到期券按《优惠券有效期与延期规则》统一延期3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-17 18:00"
+  },
+  {
+    "ticket_id": "T20260135",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260034（声波电动牙刷）尺码不合适申请换货，同款有库存。",
+    "solution": "按《退换货SOP-换货流程》审核通过，寄回验收后48小时内发出换货商品。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-18 14:00"
+  },
+  {
+    "ticket_id": "T20260136",
+    "dispute_type": "服务投诉",
+    "description": "消费者不满退款到账慢于承诺时效，情绪激动。",
+    "solution": "核实银行渠道延迟1~2工作日属正常，先行安抚解释；同步财务加急对账。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-18 16:00"
+  },
+  {
+    "ticket_id": "T20260137",
+    "dispute_type": "商品破损",
+    "description": "订单O20260030（清爽防晒霜SPF50+）外箱凹陷但商品完好，消费者担心后续问题。",
+    "solution": "对照条款BP-01轻微破损，补偿10元无门槛券，消费者接受。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-19 18:00"
+  },
+  {
+    "ticket_id": "T20260138",
+    "dispute_type": "发错货",
+    "description": "订单O20260016（北欧陶瓷马克杯）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-20 23:00"
+  },
+  {
+    "ticket_id": "T20260139",
+    "dispute_type": "退换货纠纷",
+    "description": "订单O20260029（北欧陶瓷马克杯）申请无理由退货但已拆封使用，吊牌剪除。",
+    "solution": "不影响二次销售条件不满足，引用SOP第2节驳回，说明可走质量问题通道复核。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-21 21:00"
+  },
+  {
+    "ticket_id": "T20260140",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260037申请价保，差价由消费者个人领取的店铺券造成。",
+    "solution": "个人优惠券导致的差价不支持价保，引用SOP第2节条款驳回并解释口径。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-22 15:00"
+  },
+  {
+    "ticket_id": "T20260141",
+    "dispute_type": "质量问题",
+    "description": "订单O20260002（北欧陶瓷马克杯）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-23 17:00"
+  },
+  {
+    "ticket_id": "T20260142",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260012使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-24 17:00"
+  },
+  {
+    "ticket_id": "T20260143",
+    "dispute_type": "质量问题",
+    "description": "订单O20260023（声波电动牙刷）签收10天内出现性能故障，消费者要求退货。",
+    "solution": "在15天质量问题期内，凭证有效，按质量问题退货处理，来回运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-25 20:00"
+  },
+  {
+    "ticket_id": "T20260144",
+    "dispute_type": "优惠券使用",
+    "description": "订单O20260039使用满199减30券未生效，消费者称适用商品已满199。",
+    "solution": "排查发现订单含不适用类目商品，适用小计未达门槛，解释计算口径并登记反馈运营。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-26 20:00"
+  },
+  {
+    "ticket_id": "T20260145",
+    "dispute_type": "商品破损",
+    "description": "订单O20260001（蓝牙降噪耳机）签收时整箱碎裂，无法使用，缺件2只。",
+    "solution": "判定严重破损，按条款BP-03全额退款+免费退货，运费平台承担。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-26 16:00"
+  },
+  {
+    "ticket_id": "T20260146",
+    "dispute_type": "物流延误",
+    "description": "订单O20260006物流在南京转运中心停留超72小时无更新，消费者催促。",
+    "solution": "按《物流异常处理SOP》向物流商发起催办，延误超72小时补偿5元无门槛券。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-27 21:00"
+  },
+  {
+    "ticket_id": "T20260147",
+    "dispute_type": "质量问题",
+    "description": "订单O20260036（14英寸轻薄笔记本）服装严重起球，消费者上传对比照片。",
+    "solution": "判定与描述不符的质量问题，按退货流程处理；同批次反馈运营抽检。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-28 21:00"
+  },
+  {
+    "ticket_id": "T20260148",
+    "dispute_type": "价保纠纷",
+    "description": "订单O20260031支付第9天申请价保，非大促订单。",
+    "solution": "已超过7天价保期，引用SOP条款驳回；安抚发放5元无门槛券。",
+    "result": "已驳回",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-29 14:00"
+  },
+  {
+    "ticket_id": "T20260149",
+    "dispute_type": "发错货",
+    "description": "订单O20260029（北欧陶瓷马克杯）数量短缺1件，实收与订单不符。",
+    "solution": "核实仓库拣货记录确认漏发，48小时内补发，商家按《商家违规处罚规则》记一般违规。",
+    "result": "已解决",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-31 00:00"
+  },
+  {
+    "ticket_id": "T20260150",
+    "dispute_type": "物流延误",
+    "description": "订单O20260015超过承诺时效5天未送达，消费者怀疑丢件。",
+    "solution": "发起丢件调查，消费者选择退款，按口径全额退款，平台向物流商追偿。",
+    "result": "已退款",
+    "allowed_roles": [
+      "客服",
+      "管理员"
+    ],
+    "is_sensitive": false,
+    "created_at": "2026-07-31 18:00"
+  },
+  {
+    "ticket_id": "T20260151",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260020（男士休闲直筒牛仔裤）运输整单报废，多件同时严重破损，赔付金额超500元。",
+    "solution": "按条款BP-04全额退款+实付20%额外补偿，超500元升级主管审批，转敏感工单。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-01 14:00"
+  },
+  {
+    "ticket_id": "T20260152",
+    "dispute_type": "疑似恶意报损",
+    "description": "账号关联多设备批量下单易碎品并申报破损，风控命中。",
+    "solution": "按《券风控与冻结处理规范》同源流程转风控专项，赔付暂停待核查结论。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-02 19:00"
+  },
+  {
+    "ticket_id": "T20260153",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260048（智能手环8代）拆封发现异物，消费者要求十倍赔偿并威胁曝光。",
+    "solution": "品控介入留样送检，按食品安全流程全额退款+补偿，赔偿诉求转法务，舆情预案报备。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-03 16:00"
+  },
+  {
+    "ticket_id": "T20260154",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-04 20:00"
+  },
+  {
+    "ticket_id": "T20260155",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者称已向12315提交投诉，涉及订单O20260017退款争议。",
+    "solution": "升级紧急客诉并报备法务，复核原处理流程无瑕疵后按监管流程提交说明材料。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-05 21:00"
+  },
+  {
+    "ticket_id": "T20260156",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260047（声波电动牙刷）运输整单报废，多件同时严重破损，赔付金额超500元。",
+    "solution": "按条款BP-04全额退款+实付20%额外补偿，超500元升级主管审批，转敏感工单。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-05 21:00"
+  },
+  {
+    "ticket_id": "T20260157",
+    "dispute_type": "疑似恶意报损",
+    "description": "账号关联多设备批量下单易碎品并申报破损，风控命中。",
+    "solution": "按《券风控与冻结处理规范》同源流程转风控专项，赔付暂停待核查结论。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-06 22:00"
+  },
+  {
+    "ticket_id": "T20260158",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260014（ins风玻璃花瓶）消费者反馈食用后腹泻就医，附就诊记录。",
+    "solution": "按生鲜售后规范：全额退款+100元补偿，升级敏感工单并上报品控，48小时内专项回复。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-07 17:00"
+  },
+  {
+    "ticket_id": "T20260159",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-08 16:00"
+  },
+  {
+    "ticket_id": "T20260160",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者称已向12315提交投诉，涉及订单O20260007退款争议。",
+    "solution": "升级紧急客诉并报备法务，复核原处理流程无瑕疵后按监管流程提交说明材料。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-09 21:00"
+  },
+  {
+    "ticket_id": "T20260161",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260015高价商品运输损坏，消费者主张全额赔付并保留追诉权利。",
+    "solution": "法务口径介入，按BP-03全额退款+免费退货，赔付协议双方确认后执行。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-10 19:00"
+  },
+  {
+    "ticket_id": "T20260162",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-11 16:00"
+  },
+  {
+    "ticket_id": "T20260163",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260018（65W氮化镓充电器）消费者反馈食用后腹泻就医，附就诊记录。",
+    "solution": "按生鲜售后规范：全额退款+100元补偿，升级敏感工单并上报品控，48小时内专项回复。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-13 00:00"
+  },
+  {
+    "ticket_id": "T20260164",
+    "dispute_type": "商家责任认定",
+    "description": "商家{product}批次描述不符投诉集中，需认定商家责任并触发处罚。",
+    "solution": "取证认定描述不符成立，按《商家违规处罚规则》WG-01记一般违规，降权3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-13 22:00"
+  },
+  {
+    "ticket_id": "T20260165",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者称已向12315提交投诉，涉及订单O20260007退款争议。",
+    "solution": "升级紧急客诉并报备法务，复核原处理流程无瑕疵后按监管流程提交说明材料。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-14 00:00"
+  },
+  {
+    "ticket_id": "T20260166",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260031高价商品运输损坏，消费者主张全额赔付并保留追诉权利。",
+    "solution": "法务口径介入，按BP-03全额退款+免费退货，赔付协议双方确认后执行。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-14 17:00"
+  },
+  {
+    "ticket_id": "T20260167",
+    "dispute_type": "疑似恶意报损",
+    "description": "账号关联多设备批量下单易碎品并申报破损，风控命中。",
+    "solution": "按《券风控与冻结处理规范》同源流程转风控专项，赔付暂停待核查结论。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-15 20:00"
+  },
+  {
+    "ticket_id": "T20260168",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260008（智能手环8代）拆封发现异物，消费者要求十倍赔偿并威胁曝光。",
+    "solution": "品控介入留样送检，按食品安全流程全额退款+补偿，赔偿诉求转法务，舆情预案报备。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-16 23:00"
+  },
+  {
+    "ticket_id": "T20260169",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-17 14:00"
+  },
+  {
+    "ticket_id": "T20260170",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者在社交平台发布破损视频并@平台官方账号，声称将联系媒体曝光。",
+    "solution": "紧急客诉2小时响应，专员一对一处理，按BP条款顶格赔付方案沟通，舆情组持续监测。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-18 20:00"
+  },
+  {
+    "ticket_id": "T20260171",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260016（北欧陶瓷马克杯）运输整单报废，多件同时严重破损，赔付金额超500元。",
+    "solution": "按条款BP-04全额退款+实付20%额外补偿，超500元升级主管审批，转敏感工单。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-19 23:00"
+  },
+  {
+    "ticket_id": "T20260172",
+    "dispute_type": "疑似恶意报损",
+    "description": "账号关联多设备批量下单易碎品并申报破损，风控命中。",
+    "solution": "按《券风控与冻结处理规范》同源流程转风控专项，赔付暂停待核查结论。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-20 15:00"
+  },
+  {
+    "ticket_id": "T20260173",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260050（北欧陶瓷马克杯）消费者反馈食用后腹泻就医，附就诊记录。",
+    "solution": "按生鲜售后规范：全额退款+100元补偿，升级敏感工单并上报品控，48小时内专项回复。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-21 16:00"
+  },
+  {
+    "ticket_id": "T20260174",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-22 20:00"
+  },
+  {
+    "ticket_id": "T20260175",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者称已向12315提交投诉，涉及订单O20260020退款争议。",
+    "solution": "升级紧急客诉并报备法务，复核原处理流程无瑕疵后按监管流程提交说明材料。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-23 15:00"
+  },
+  {
+    "ticket_id": "T20260176",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260040（清爽防晒霜SPF50+）运输整单报废，多件同时严重破损，赔付金额超500元。",
+    "solution": "按条款BP-04全额退款+实付20%额外补偿，超500元升级主管审批，转敏感工单。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-23 23:00"
+  },
+  {
+    "ticket_id": "T20260177",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-24 20:00"
+  },
+  {
+    "ticket_id": "T20260178",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260011（14英寸轻薄笔记本）消费者反馈食用后腹泻就医，附就诊记录。",
+    "solution": "按生鲜售后规范：全额退款+100元补偿，升级敏感工单并上报品控，48小时内专项回复。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-25 21:00"
+  },
+  {
+    "ticket_id": "T20260179",
+    "dispute_type": "商家责任认定",
+    "description": "商家{product}批次描述不符投诉集中，需认定商家责任并触发处罚。",
+    "solution": "取证认定描述不符成立，按《商家违规处罚规则》WG-01记一般违规，降权3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-26 22:00"
+  },
+  {
+    "ticket_id": "T20260180",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者在社交平台发布破损视频并@平台官方账号，声称将联系媒体曝光。",
+    "solution": "紧急客诉2小时响应，专员一对一处理，按BP条款顶格赔付方案沟通，舆情组持续监测。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-27 15:00"
+  },
+  {
+    "ticket_id": "T20260181",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260019高价商品运输损坏，消费者主张全额赔付并保留追诉权利。",
+    "solution": "法务口径介入，按BP-03全额退款+免费退货，赔付协议双方确认后执行。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-29 00:00"
+  },
+  {
+    "ticket_id": "T20260182",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-29 17:00"
+  },
+  {
+    "ticket_id": "T20260183",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260044（智利车厘子）消费者反馈食用后腹泻就医，附就诊记录。",
+    "solution": "按生鲜售后规范：全额退款+100元补偿，升级敏感工单并上报品控，48小时内专项回复。",
+    "result": "已补偿",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-30 21:00"
+  },
+  {
+    "ticket_id": "T20260184",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-08-31 14:00"
+  },
+  {
+    "ticket_id": "T20260185",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者在社交平台发布破损视频并@平台官方账号，声称将联系媒体曝光。",
+    "solution": "紧急客诉2小时响应，专员一对一处理，按BP条款顶格赔付方案沟通，舆情组持续监测。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-01 21:00"
+  },
+  {
+    "ticket_id": "T20260186",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260018（65W氮化镓充电器）运输整单报废，多件同时严重破损，赔付金额超500元。",
+    "solution": "按条款BP-04全额退款+实付20%额外补偿，超500元升级主管审批，转敏感工单。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-01 22:00"
+  },
+  {
+    "ticket_id": "T20260187",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-02 15:00"
+  },
+  {
+    "ticket_id": "T20260188",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260029（北欧陶瓷马克杯）拆封发现异物，消费者要求十倍赔偿并威胁曝光。",
+    "solution": "品控介入留样送检，按食品安全流程全额退款+补偿，赔偿诉求转法务，舆情预案报备。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-03 23:00"
+  },
+  {
+    "ticket_id": "T20260189",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-04 18:00"
+  },
+  {
+    "ticket_id": "T20260190",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者称已向12315提交投诉，涉及订单O20260033退款争议。",
+    "solution": "升级紧急客诉并报备法务，复核原处理流程无瑕疵后按监管流程提交说明材料。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-05 16:00"
+  },
+  {
+    "ticket_id": "T20260191",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260029高价商品运输损坏，消费者主张全额赔付并保留追诉权利。",
+    "solution": "法务口径介入，按BP-03全额退款+免费退货，赔付协议双方确认后执行。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-06 23:00"
+  },
+  {
+    "ticket_id": "T20260192",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-07 19:00"
+  },
+  {
+    "ticket_id": "T20260193",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260002（北欧陶瓷马克杯）拆封发现异物，消费者要求十倍赔偿并威胁曝光。",
+    "solution": "品控介入留样送检，按食品安全流程全额退款+补偿，赔偿诉求转法务，舆情预案报备。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-08 23:00"
+  },
+  {
+    "ticket_id": "T20260194",
+    "dispute_type": "商家责任认定",
+    "description": "商家{product}批次描述不符投诉集中，需认定商家责任并触发处罚。",
+    "solution": "取证认定描述不符成立，按《商家违规处罚规则》WG-01记一般违规，降权3天。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-09 15:00"
+  },
+  {
+    "ticket_id": "T20260195",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者在社交平台发布破损视频并@平台官方账号，声称将联系媒体曝光。",
+    "solution": "紧急客诉2小时响应，专员一对一处理，按BP条款顶格赔付方案沟通，舆情组持续监测。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-09 14:00"
+  },
+  {
+    "ticket_id": "T20260196",
+    "dispute_type": "大额赔付纠纷",
+    "description": "订单O20260037高价商品运输损坏，消费者主张全额赔付并保留追诉权利。",
+    "solution": "法务口径介入，按BP-03全额退款+免费退货，赔付协议双方确认后执行。",
+    "result": "已退款",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-11 00:00"
+  },
+  {
+    "ticket_id": "T20260197",
+    "dispute_type": "疑似恶意报损",
+    "description": "同一消费者30天内第4次申报运输破损，物流记录显示同线路无批量破损报告。",
+    "solution": "核对物流记录，命中疑似恶意报损规则，冻结后续赔付走专项核查流程。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-11 17:00"
+  },
+  {
+    "ticket_id": "T20260198",
+    "dispute_type": "食品安全问题",
+    "description": "订单O20260012（记忆棉护颈枕）拆封发现异物，消费者要求十倍赔偿并威胁曝光。",
+    "solution": "品控介入留样送检，按食品安全流程全额退款+补偿，赔偿诉求转法务，舆情预案报备。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-12 15:00"
+  },
+  {
+    "ticket_id": "T20260199",
+    "dispute_type": "商家责任认定",
+    "description": "商家大促期间私自提价，命中价格监测PJ-01，涉及活动资格取消。",
+    "solution": "按《平台价格管理规范》取消活动资格+全店降权3天，商家申诉期内处罚不停止。",
+    "result": "已解决",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-13 17:00"
+  },
+  {
+    "ticket_id": "T20260200",
+    "dispute_type": "舆情风险投诉",
+    "description": "消费者在社交平台发布破损视频并@平台官方账号，声称将联系媒体曝光。",
+    "solution": "紧急客诉2小时响应，专员一对一处理，按BP条款顶格赔付方案沟通，舆情组持续监测。",
+    "result": "转专员",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "is_sensitive": true,
+    "created_at": "2026-09-14 19:00"
+  }
+]
