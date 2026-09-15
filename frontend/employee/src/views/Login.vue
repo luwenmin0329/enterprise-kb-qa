@@ -70,7 +70,13 @@ function fill(acc) {
 }
 
 async function onLogin() {
-  if (!(await formRef.value.validate()).valid) return
+  // Element Plus 2.x：validate() 无回调时通过返回 Promise<true>、失败直接 reject
+  // 不能用旧版写法 (await validate()).valid —— 那会恒为 undefined 导致"校验通过也 return、请求永不发出"
+  try {
+    await formRef.value.validate()
+  } catch {
+    return // 校验未通过（组件内已展示错误提示）
+  }
   loading.value = true
   try {
     const res = await login(form.username, form.password)

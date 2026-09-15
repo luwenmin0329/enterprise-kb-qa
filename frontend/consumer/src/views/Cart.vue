@@ -46,9 +46,12 @@
 
 <script setup>
 // 购物车页（Demo：localStorage 持久化；条目优先读快照，兼容后端 /api/shop 商品）
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
 import { cartCount, cartItems, cartTotal, productsById, setQty } from '../data/shop'
+
+const $router = useRouter()
 
 function productOf(item) {
   if (item.name) return item // 快照商品（含后端商品）
@@ -61,7 +64,8 @@ function clearCart() {
 }
 
 function checkout() {
-  ElMessage.info('演示：结算功能待接入支付流程')
+  // 结算链路（C 侧 Demo，2026-09-15）：跳确认订单页 → 选地址 → 创建订单 → 模拟支付
+  $router.push('/checkout')
 }
 </script>
 

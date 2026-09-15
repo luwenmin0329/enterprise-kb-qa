@@ -93,9 +93,9 @@
         <div v-else class="panel-user">Hi，游客</div>
         <div class="panel-grid">
           <div class="panel-item" @click="$router.push('/cart')"><el-icon><ShoppingCart /></el-icon><span>购物车</span></div>
-          <div class="panel-item" @click="placeholder"><el-icon><Location /></el-icon><span>我的地址</span></div>
-          <div class="panel-item" @click="placeholder"><el-icon><List /></el-icon><span>我的订单</span></div>
-          <div class="panel-item" @click="placeholder"><el-icon><Setting /></el-icon><span>个人设置</span></div>
+          <div class="panel-item" @click="$router.push('/address')"><el-icon><Location /></el-icon><span>我的地址</span></div>
+          <div class="panel-item" @click="$router.push('/orders')"><el-icon><List /></el-icon><span>我的订单</span></div>
+          <div class="panel-item" @click="$router.push('/profile')"><el-icon><Setting /></el-icon><span>个人设置</span></div>
         </div>
         <div class="panel-notice">公告：近期物流高峰期，请您耐心等待</div>
       </aside>
@@ -113,7 +113,6 @@
 // 首页数据源：后端 /api/shop/home（B 的 data/raw 真实商品）；后端不可用时降级本地演示数据
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 import { ShoppingCart, Location, List, Setting } from '@element-plus/icons-vue'
 import ChatBall from '../components/ChatBall.vue'
 import ChatWindow from '../components/ChatWindow.vue'
@@ -183,10 +182,6 @@ function goTag(t) {
 
 function goProduct(p) {
   router.push({ path: '/search', query: { kw: p.name } })
-}
-
-function placeholder() {
-  ElMessage.info('演示占位：该功能开发中，敬请期待')
 }
 </script>
 

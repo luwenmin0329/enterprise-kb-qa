@@ -120,7 +120,13 @@ function fillDemo() {
 
 /** 登录：成功后跳首页（或 redirect 指定页） */
 async function onLogin() {
-  if (!(await loginFormRef.value.validate()).valid) return
+  // Element Plus 2.x：validate() 无回调时通过返回 Promise<true>、失败直接 reject
+  // 不能用旧版写法 (await validate()).valid —— 那会恒为 undefined 导致"校验通过也 return、请求永不发出"
+  try {
+    await loginFormRef.value.validate()
+  } catch {
+    return // 校验未通过（组件内已展示错误提示）
+  }
   loading.value = true
   try {
     const data = await login(loginForm.username.trim(), loginForm.password)
@@ -136,7 +142,11 @@ async function onLogin() {
 
 /** 注册：成功后自动登录并跳首页 */
 async function onRegister() {
-  if (!(await regFormRef.value.validate()).valid) return
+  try {
+    await regFormRef.value.validate()
+  } catch {
+    return // 校验未通过（组件内已展示错误提示）
+  }
   loading.value = true
   try {
     const data = await register(regForm.username.trim(), regForm.password)
