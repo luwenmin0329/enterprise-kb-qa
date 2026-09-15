@@ -1,0 +1,358 @@
+[
+  {
+    "product_id": "P0001",
+    "name": "女士法式碎花连衣裙",
+    "category": "服饰鞋包",
+    "spec": "S/M/L/XL 四码",
+    "price": 259.0,
+    "stock": 320,
+    "params": {
+      "brand": "花漾集",
+      "material": "聚酯纤维100%",
+      "colors": [
+        "碎花蓝",
+        "碎花粉",
+        "米白"
+      ],
+      "size_chart": {
+        "S": {
+          "身高cm": "155-160",
+          "体重kg": "42-48",
+          "胸围cm": "82"
+        },
+        "M": {
+          "身高cm": "160-165",
+          "体重kg": "48-54",
+          "胸围cm": "86"
+        },
+        "L": {
+          "身高cm": "165-170",
+          "体重kg": "54-61",
+          "胸围cm": "90"
+        },
+        "XL": {
+          "身高cm": "168-173",
+          "体重kg": "61-68",
+          "胸围cm": "94"
+        }
+      },
+      "tips": "实拍存在轻微色差，以实物为准；建议手洗",
+      "return_policy": "支持7天无理由（吊牌完整）"
+    }
+  },
+  {
+    "product_id": "P0002",
+    "name": "男士休闲直筒牛仔裤",
+    "category": "服饰鞋包",
+    "spec": "30/32/34/36/38 码",
+    "price": 189.0,
+    "stock": 260,
+    "params": {
+      "brand": "蓝格工坊",
+      "material": "棉98% 氨纶2%",
+      "size_chart": {
+        "30": {
+          "腰围cm": "76",
+          "体重kg": "55-62"
+        },
+        "32": {
+          "腰围cm": "81",
+          "体重kg": "62-70"
+        },
+        "34": {
+          "腰围cm": "86",
+          "体重kg": "70-78"
+        },
+        "36": {
+          "腰围cm": "91",
+          "体重kg": "78-86"
+        },
+        "38": {
+          "腰围cm": "96",
+          "体重kg": "86-95"
+        }
+      },
+      "tips": "首次洗涤建议单独冷水洗",
+      "return_policy": "支持7天无理由"
+    }
+  },
+  {
+    "product_id": "P0003",
+    "name": "儿童轻便运动鞋",
+    "category": "服饰鞋包",
+    "spec": "脚长 17~22cm",
+    "price": 129.0,
+    "stock": 180,
+    "params": {
+      "brand": "跃步童鞋",
+      "material": "飞织鞋面+EVA底",
+      "size_chart": {
+        "17cm": "28码",
+        "18cm": "29码",
+        "19cm": "30码",
+        "20cm": "31码",
+        "21cm": "32码",
+        "22cm": "33码"
+      },
+      "tips": "按净脚长选码，脚背高建议大一码",
+      "return_policy": "支持7天无理由"
+    }
+  },
+  {
+    "product_id": "P0004",
+    "name": "慵懒风针织开衫",
+    "category": "服饰鞋包",
+    "spec": "M/L/XL",
+    "price": 159.0,
+    "stock": 90,
+    "params": {
+      "brand": "花漾集",
+      "material": "腈纶60% 尼龙40%",
+      "size_chart": {
+        "M": {
+          "身高cm": "158-163",
+          "体重kg": "45-52"
+        },
+        "L": {
+          "身高cm": "163-168",
+          "体重kg": "52-60"
+        },
+        "XL": {
+          "身高cm": "168-173",
+          "体重kg": "60-68"
+        }
+      },
+      "tips": "起球属针织类正常现象，可用毛球修剪器处理；严重起球15天内可走质量问题售后",
+      "return_policy": "支持7天无理由"
+    }
+  },
+  {
+    "product_id": "P0005",
+    "name": "蓝牙降噪耳机",
+    "category": "3C数码",
+    "spec": "标准版/曜石黑",
+    "price": 399.0,
+    "stock": 450,
+    "params": {
+      "brand": "声阔SoundCore",
+      "anc_db": 38,
+      "battery_hours": 30,
+      "bluetooth": "5.3",
+      "warranty": "国家三包：7天退货/15天换货/1年保修；平台加保：签收7天内性能故障免费换新"
+    }
+  },
+  {
+    "product_id": "P0006",
+    "name": "65W氮化镓充电器",
+    "category": "3C数码",
+    "spec": "2C1A 三口",
+    "price": 129.0,
+    "stock": 800,
+    "params": {
+      "brand": "闪极",
+      "ports": "2×USB-C + 1×USB-A",
+      "ccc": true,
+      "warranty": "1年保修"
+    }
+  },
+  {
+    "product_id": "P0007",
+    "name": "14英寸轻薄笔记本",
+    "category": "3C数码",
+    "spec": "16G+512G/雾银",
+    "price": 4299.0,
+    "stock": 60,
+    "params": {
+      "brand": "星辰Book",
+      "cpu": "R7-7735H",
+      "screen": "14英寸 2.8K 90Hz",
+      "weight_kg": 1.4,
+      "ccc": true,
+      "warranty": "整机1年，主要部件2年；7天价保敏感商品",
+      "tips": "笔记本类目退货率高，下单前建议确认配置需求"
+    }
+  },
+  {
+    "product_id": "P0008",
+    "name": "智能手环8代",
+    "category": "3C数码",
+    "spec": "标准版",
+    "price": 249.0,
+    "stock": 380,
+    "params": {
+      "brand": "跃动",
+      "battery_days": 14,
+      "waterproof": "5ATM",
+      "warranty": "1年保修"
+    }
+  },
+  {
+    "product_id": "P0009",
+    "name": "北欧陶瓷马克杯",
+    "category": "家居生活",
+    "spec": "400ml/釉下彩白",
+    "price": 49.9,
+    "stock": 500,
+    "params": {
+      "brand": "禾田陶瓷",
+      "material": "高温陶瓷",
+      "fragile": true,
+      "packaging": "珍珠棉+气柱双层防护",
+      "tips": "易碎品，签收时建议当面开箱验货"
+    }
+  },
+  {
+    "product_id": "P0010",
+    "name": "ins风玻璃花瓶",
+    "category": "家居生活",
+    "spec": "高25cm/透明",
+    "price": 89.0,
+    "stock": 220,
+    "params": {
+      "brand": "璃光",
+      "material": "高硼硅玻璃",
+      "fragile": true,
+      "packaging": "泡沫箱+气柱",
+      "tips": "易碎品，破损按《商品破损赔付SOP》分级处理"
+    }
+  },
+  {
+    "product_id": "P0011",
+    "name": "骨瓷餐具20头套装",
+    "category": "家居生活",
+    "spec": "4人食/釉中彩",
+    "price": 299.0,
+    "stock": 150,
+    "params": {
+      "brand": "禾田陶瓷",
+      "material": "骨瓷",
+      "fragile": true,
+      "pieces": 20,
+      "packaging": "分格泡沫箱",
+      "tips": "多件易碎，整单破损适用 BP-04 条款"
+    }
+  },
+  {
+    "product_id": "P0012",
+    "name": "记忆棉护颈枕",
+    "category": "家居生活",
+    "spec": "单只/50×30cm",
+    "price": 199.0,
+    "stock": 130,
+    "params": {
+      "brand": "眠悦",
+      "material": "慢回弹记忆棉",
+      "washable": "枕套可拆洗，枕芯不可水洗"
+    }
+  },
+  {
+    "product_id": "P0013",
+    "name": "智利车厘子",
+    "category": "食品生鲜",
+    "spec": "J级/2kg装",
+    "price": 158.0,
+    "stock": 90,
+    "params": {
+      "brand": "果链直采",
+      "shelf_life_days": 7,
+      "cold_chain": true,
+      "tips": "生鲜不支持7天无理由；签收24小时内可发起售后，需开箱照片/视频"
+    }
+  },
+  {
+    "product_id": "P0014",
+    "name": "冷冻黑虎虾",
+    "category": "食品生鲜",
+    "spec": "净重1.5kg/30-40只",
+    "price": 99.0,
+    "stock": 120,
+    "params": {
+      "brand": "海名威",
+      "shelf_life_days": 180,
+      "cold_chain": true,
+      "storage": "-18℃冷冻",
+      "tips": "化冻属运输责任，按全额退款处理（见生鲜售后规范）"
+    }
+  },
+  {
+    "product_id": "P0015",
+    "name": "每日坚果礼盒",
+    "category": "食品生鲜",
+    "spec": "1530g/30包",
+    "price": 89.9,
+    "stock": 400,
+    "params": {
+      "brand": "果然好",
+      "shelf_life_days": 270,
+      "production_date": "2026-07-01",
+      "license": "SC10637xxxxxx"
+    }
+  },
+  {
+    "product_id": "P0016",
+    "name": "修护面部精华",
+    "category": "美妆个护",
+    "spec": "30ml",
+    "price": 219.0,
+    "stock": 260,
+    "params": {
+      "brand": "肌研社",
+      "filing_no": "国妆网备字2026xxxx",
+      "shelf_life_days": 1095,
+      "tips": "已拆封贴身/美妆类不支持无理由退货；过敏可走质量问题售后（需凭证）"
+    }
+  },
+  {
+    "product_id": "P0017",
+    "name": "清爽防晒霜SPF50+",
+    "category": "美妆个护",
+    "spec": "50ml",
+    "price": 99.0,
+    "stock": 340,
+    "params": {
+      "brand": "肌研社",
+      "filing_no": "国妆网备字2026yyyy",
+      "shelf_life_days": 1095
+    }
+  },
+  {
+    "product_id": "P0018",
+    "name": "声波电动牙刷",
+    "category": "美妆个护",
+    "spec": "含3刷头/白",
+    "price": 269.0,
+    "stock": 210,
+    "params": {
+      "brand": "皓齿",
+      "battery_days": 30,
+      "warranty": "1年保修",
+      "tips": "刷头拆封后不支持无理由退货"
+    }
+  },
+  {
+    "product_id": "P0019",
+    "name": "316不锈钢保温杯",
+    "category": "家居生活",
+    "spec": "500ml/雾灰",
+    "price": 79.0,
+    "stock": 600,
+    "params": {
+      "brand": "暖芯",
+      "material": "316不锈钢",
+      "keep_warm_hours": 12
+    }
+  },
+  {
+    "product_id": "P0020",
+    "name": "多功能电脑双肩包",
+    "category": "服饰鞋包",
+    "spec": "25L/可装14寸",
+    "price": 139.0,
+    "stock": 275,
+    "params": {
+      "brand": "行者无疆",
+      "material": "防泼水尼龙",
+      "capacity_L": 25
+    }
+  }
+]
