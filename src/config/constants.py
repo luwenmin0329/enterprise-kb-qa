@@ -90,6 +90,10 @@ WEIGHT_CONSISTENCY = 0.3
 # ── 检索候选参数（SDD 3.4.3 + 已确认参数）──
 CANDIDATE_TOP_N = 20       # 向量 / BM25 各自召回 Top-20
 CONSISTENCY_TOP_N = 3      # consistency_score 取 Top-3 片段（已确认：两两 Jaccard 平均）
+# 检索相似度下限（SDD 13.2「检索相似度过低 → 4002」，2026-09-15 三方确认）：
+# 稠密向量对无关 query 也有 0.2~0.4 正相似度，不设下限「检索为空」永不成立；
+# 实测相关 query 0.70+、无关 0.25~0.44，取 0.5
+RETRIEVAL_SIM_FLOOR = 0.5
 
 # ── 全局错误码（SDD 5.3，统一由 API 层返回；模块内部异常使用同一套码）──
 CODE_SUCCESS = 0

@@ -15,6 +15,7 @@ import logging
 import os
 from datetime import datetime
 
+from src.config.constants import CODE_DB_ERROR
 from src.config.settings import BASE_DIR, settings
 
 _LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s - %(message)s"
@@ -102,3 +103,51 @@ def log_error(error_code: int, message: str, module: str = "") -> None:
     """记录一次模块级错误（带错误码，SDD 5.3 全局错误码）。"""
     logger = get_logger(module or "error")
     logger.error("error_code=%s message=%s", error_code, message)
+
+
+def _to_int_or_none(user_id: str | int | None) -> int | None:
+    """user_id 转 int（表列是 BIGINT）；无法转换返回 None（列可空）。"""
+    if user_id is None:
+        return None
+    try:
+        return int(user_id)
+    except (TypeError, ValueError):
+        return None
+
+
+def log_unauthorized(
+    user_id: str | int | None,
+    user_role: str,
+    chunk_id: str,
+    allowed_roles: list[str],
+    endpoint: str,
+    resource_id: str = "",
+    tool_name: str = "hybrid_retrieve",
+) -> None:
+    """越权日志（SDD 8.4）：落文件（zhida.security）+ 写 SQLite unauthorized_log 表。
+
+    参数映射（表结构见 src/db/models.py 的 UnauthorizedLog）：
+    - resource_id：资源标识；RAG 侧用 chunk 的来源标识（如 after_sales_sop）
+    - tool_name：默认 hybrid_retrieve，与 B 的 MCP 侧越权日志区分
+    入库失败只记 ERROR 日志、不抛异常（与 B 的 base_tool 约定一致：日志不影响业务）。
+    """
+    logger = get_logger("security")
+    logger.warning(
+        "unauthorized user_id=%s user_role=%s chunk_id=%s allowed_roles=%s endpoint=%s resource_id=%s",
+        user_id, user_role, chunk_id, allowed_roles, endpoint, resource_id,
+    )
+    try:
+        # 延迟导入：utils 被全项目引用，避免 import 期引入 db 依赖（B 的 session 懒加载同理）
+        from src.db.models import UnauthorizedLog
+        from src.db.session import get_db
+
+        with get_db() as session:
+            session.add(UnauthorizedLog(
+                user_id=_to_int_or_none(user_id),
+                user_role=str(user_role),
+                resource_id=str(resource_id),
+                endpoint=str(endpoint),
+                tool_name=tool_name,
+            ))
+    except Exception as e:
+        log_error(CODE_DB_ERROR, f"unauthorized_log 入库失败（不影响业务）: {e}")
