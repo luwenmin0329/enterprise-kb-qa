@@ -24,7 +24,7 @@
      （格式已对齐 src/permissions/README.md §6，verify_order_ownership 按此校验）
 
 数据库写入：knowledge_meta（50 行）+ work_order_meta（200 行），按主键 upsert，幂等。
-对话历史（1000 条，统计面板用）不在本脚本，M5-7 演示数据阶段单独生成。
+对话历史/反馈（统计面板用）由 scripts/generate_demo_data.py 生成（M5-7 已完成：chat_history 216 条 + user_feedback 20 条）。
 
 可复现性：random.seed(42) + 固定锚点日期（DATA_ANCHOR），同版本脚本生成同数据。
 confluence 四个目录由本脚本完全接管（每次先清空其中 .md），请勿在目录里放其他文件。
