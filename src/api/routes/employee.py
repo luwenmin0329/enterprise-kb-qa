@@ -13,6 +13,7 @@ from .. import demo_engine
 from ..response import ApiException, ok
 from ..schemas.chat import EmployeeChatRequest, EmployeeChatResult, HistoryItem
 from .auth import get_current_user, get_current_user_optional
+from src.agents.employee_agent.handler import run_employee_agent
 
 router = APIRouter(prefix="/api/employee", tags=["员工端"])
 
@@ -24,16 +25,39 @@ class HumanReplyRequest(BaseModel):
 
 
 @router.post("/chat", summary="员工问答")
-def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_current_user_optional)):
-    """员工问答：返回 answer / reference_list / confidence / tools_called（SDD 5.2.3）
+async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_current_user_optional)):
+    """员工问答：A 的总调度 Agent（run_employee_agent）→ answer/reference_list/confidence/tools_called/chat_id
 
     权限：user_role 以 body 为准（SDD 契约），若有 token 则用 token 中的 username 记录日志。
     TODO(联调)：真实实现应强制校验 token 角色与 body 角色一致（A 的权限模块）。
     """
     # 日志身份统一用 username（token 存于 payload.sub；与种子历史数据一致，保证历史按员工隔离可匹配）
     user_id = str(user.get("sub")) if user else f"demo_{req.user_role}"
-    result = demo_engine.employee_chat(req.query, req.user_role, req.session_id, user_id=user_id)
-    return ok(EmployeeChatResult(**result).model_dump())
+    if req.user_role not in ("客服", "运营", "新人", "管理员"):
+        raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
+
+    final = await run_employee_agent(
+        req.query, session_id=req.session_id, user_role=req.user_role,
+    )
+    answer = str(final.get("answer") or "未能识别问题类型，请选择：售后纠纷 / 运营规则 / 新人培训。")
+    reference_list = final.get("reference_list") or []
+    confidence = float(final.get("confidence") or 0.0)
+    # A 的 agent tools_called 为结构化记录（6 字段 + result）；SDD 契约 / 前端 Logs 渲染
+    # 期望 List[str]，此处转为 "tool:action" 字符串列表（完整记录保留在 agent 日志）
+    tools_called = final.get("tools_called") or []
+    tools_called = [
+        f"{t.get('tool')}:{t.get('args', {}).get('action', '')}" if isinstance(t, dict) else str(t)
+        for t in tools_called
+    ]
+    # 保持 chat_id / 历史记录契约（原 demo_engine.employee_chat 落库职责保留在路由层）
+    chat_id = demo_engine._log_chat(
+        user_id, req.user_role, "employee", req.session_id,
+        req.query, answer, confidence, reference_list, tools_called,
+    )
+    return ok(EmployeeChatResult(
+        answer=answer, reference_list=reference_list,
+        confidence=confidence, tools_called=tools_called, chat_id=chat_id,
+    ).model_dump())
 
 
 @router.get("/history", summary="员工历史")
