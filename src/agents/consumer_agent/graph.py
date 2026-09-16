@@ -25,7 +25,9 @@ from langchain_core.runnables import RunnableConfig
 from src.agents.consumer_agent import prompts, tools
 from src.agents.state import AgentState
 from src.config.constants import (
+    CODE_NOT_FOUND,
     CODE_PARAM_ERROR,
+    CODE_PERMISSION_DENIED,
     CONSUMER_INTENT_COMPLAINT,
     CONSUMER_INTENT_LOGISTICS,
     CONSUMER_INTENT_PRESALE,
@@ -194,7 +196,14 @@ async def logistics_node(state: AgentState, config: RunnableConfig) -> dict:
     entry = _build_tool_record("order", args, result, start)
     if result["code"] != 0:
         if result["code"] == CODE_PARAM_ERROR:
+            # 缺订单号 → 反问补充信息（conf 由置信度节点给 0.3，不转人工）
             return {"tools_called": [entry], "answer": "亲，方便提供一下订单号吗？我帮您查物流～"}
+        if result["code"] == CODE_NOT_FOUND:
+            # 订单不存在 → 反问核对（conf 0.3，不转人工）
+            return {"tools_called": [entry], "answer": "亲，没有查到这笔订单，请核对订单号后再试～"}
+        if result["code"] == CODE_PERMISSION_DENIED:
+            # 越权（订单不属于该消费者）→ 提示确认账号 + 转人工（conf 0.2）
+            return {"tools_called": [entry], "answer": "暂时无法查询该订单，请确认账号信息后重试。", "need_human": True}
         return {"tools_called": [entry], "answer": "数据源暂时无法访问，为您转接人工客服～", "need_human": True}
     if _is_empty_result(result.get("data")):
         # 成功但查无数据 → 「没找到」话术，不转人工
@@ -261,10 +270,12 @@ async def confidence_node(state: AgentState) -> dict:
     """置信度（SDD 3.4.5）。
 
     - 工具路径（售前/物流）：SDD 置信度公式是检索语义的，未定义工具路径置信度，
-      以下为 Demo 约定（2026-09-16 确认）：
-        成功 + result_count > 0 → 0.9（数据来自 MCP 事实数据）
-        成功 + result_count = 0 → 0.3（「没找到」话术，不转人工）
-        失败                    → 0.2（已转人工）
+      以下为 Demo 约定（2026-09-16 确认，按 error_code 细分）：
+        成功 + result_count > 0     → 0.9（数据来自 MCP 事实数据）
+        成功 + result_count = 0     → 0.3（「没找到」话术，不转人工）
+        1001 缺参数（反问补充信息） → 0.3（反问≠低置信，不转人工）
+        5002 数据不存在（反问核对） → 0.3（不转人工）
+        1003 越权 / 其他失败        → 0.2（转人工）
     - RAG 路径：evaluate() 三分量公式，<0.4 → need_human=True（转人工）
     - 投诉 / 身份失败：跳过（保持 0.0）
     """
@@ -272,7 +283,7 @@ async def confidence_node(state: AgentState) -> dict:
         last = state["tools_called"][-1]
         if last.get("success") and last.get("result_count", 0) > 0:
             return {"confidence": 0.9}
-        if last.get("success"):
+        if last.get("success") or last.get("error_code") in (CODE_PARAM_ERROR, CODE_NOT_FOUND):
             return {"confidence": 0.3}
         return {"confidence": 0.2}
     if state.get("need_human"):
