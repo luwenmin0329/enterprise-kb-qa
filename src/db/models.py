@@ -203,3 +203,97 @@ class UnauthorizedLog(Base):
     endpoint: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="所属端")
     tool_name: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="越权时的工具名")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="越权时间")
+
+
+# ================= 商城 C 侧 Demo 表（2026-09-15，负责人 C） =================
+# 说明：SDD 4.1 未定义购物车/收货地址/消费者资料/订单模型，B 的 data/raw 也无对应数据；
+# 本批 4 张表为 C 侧「订单+模拟支付+个人设置+地址管理」功能的 Demo 落库实现，
+# 挂在与 B 相同的 SQLite（settings.db_path），复用 init_models() 幂等建表。
+# 待 B 侧订单/会员体系就绪后，可将数据源切换为 B 的正式模型（见 docs/成员C-完成报告.md 待办）。
+
+
+class ShopUserProfile(Base):
+    """消费者个人资料表（C 侧 Demo，2026-09-15）。
+
+    user_id 与 sys_user 对齐（登录 token 的 user_id）；仅消费者端使用。
+    """
+
+    __tablename__ = "shop_user_profile"
+
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, comment="用户ID（=sys_user.user_id，登录 token 解析）")
+    nickname: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="昵称")
+    avatar_color: Mapped[str] = mapped_column(String(20), nullable=False, default="#1677ff", comment="头像底色（色值）")
+    gender: Mapped[str] = mapped_column(String(10), nullable=False, default="保密", comment="性别：男/女/保密")
+    birthday: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="生日（YYYY-MM-DD，可空）")
+    bio: Mapped[str] = mapped_column(String(200), nullable=False, default="", comment="个人简介")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="创建时间")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, onupdate=datetime.now, comment="更新时间")
+
+
+class ShopAddress(Base):
+    """收货地址表（C 侧 Demo，2026-09-15）。"""
+
+    __tablename__ = "shop_address"
+    __table_args__ = (
+        Index("ix_shop_address_user_id", "user_id"),
+    )
+
+    address_id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, autoincrement=True, comment="主键，自增")
+    user_id: Mapped[int] = mapped_column(BigInteger, nullable=False, comment="所属用户ID")
+    receiver: Mapped[str] = mapped_column(String(50), nullable=False, comment="收货人")
+    phone: Mapped[str] = mapped_column(String(20), nullable=False, comment="手机号")
+    province: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="省份")
+    city: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="城市")
+    district: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="区县")
+    detail: Mapped[str] = mapped_column(String(255), nullable=False, comment="详细地址")
+    tag: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="标签（家/公司/学校）")
+    is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, comment="是否默认地址")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="创建时间")
+
+
+class ShopOrder(Base):
+    """订单主表（C 侧 Demo，2026-09-15）。
+
+    状态机：pending（待支付）→ paid（已支付/待发货）；pending → cancelled（已取消）。
+    收货信息为下单时地址快照（避免地址后续修改影响历史订单）。
+    """
+
+    __tablename__ = "shop_order"
+    __table_args__ = (
+        Index("ix_shop_order_user_id", "user_id"),
+        Index("ix_shop_order_created_at", "created_at"),
+    )
+
+    order_id: Mapped[str] = mapped_column(String(32), primary_key=True, comment="业务单号（O+时间戳+随机）")
+    user_id: Mapped[int] = mapped_column(BigInteger, nullable=False, comment="下单用户ID")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", comment="状态：pending/paid/cancelled")
+    total_amount: Mapped[float] = mapped_column(Float, nullable=False, default=0, comment="订单总额（元）")
+    item_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, comment="商品总件数")
+    receiver: Mapped[str] = mapped_column(String(50), nullable=False, default="", comment="收货人（下单时快照）")
+    phone: Mapped[str] = mapped_column(String(20), nullable=False, default="", comment="收货手机号（快照）")
+    address_text: Mapped[str] = mapped_column(String(255), nullable=False, default="", comment="完整收货地址（快照）")
+    remark: Mapped[str] = mapped_column(String(255), nullable=False, default="", comment="买家备注")
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="下单时间")
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, comment="支付时间（模拟支付）")
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, comment="取消时间")
+
+
+class ShopOrderItem(Base):
+    """订单明细表（C 侧 Demo，2026-09-15）。
+
+    商品为下单时快照（名称/单价/主图/规格），防止 B 侧商品数据后续调整影响历史订单。
+    """
+
+    __tablename__ = "shop_order_item"
+    __table_args__ = (
+        Index("ix_shop_order_item_order_id", "order_id"),
+    )
+
+    item_id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, autoincrement=True, comment="主键，自增")
+    order_id: Mapped[str] = mapped_column(String(32), nullable=False, comment="所属订单号")
+    goods_id: Mapped[str] = mapped_column(String(50), nullable=False, comment="商品ID（B 的 product_id，如 P0001）")
+    name: Mapped[str] = mapped_column(String(255), nullable=False, comment="商品名称（快照）")
+    price: Mapped[float] = mapped_column(Float, nullable=False, default=0, comment="下单单价（元，快照）")
+    qty: Mapped[int] = mapped_column(Integer, nullable=False, default=1, comment="数量")
+    spec: Mapped[str] = mapped_column(String(100), nullable=False, default="", comment="规格（快照）")
+    image_url: Mapped[str] = mapped_column(String(255), nullable=False, default="", comment="主图相对路径（快照，如 images/P0001.jpg）")

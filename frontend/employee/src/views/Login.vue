@@ -9,11 +9,11 @@
         </div>
       </div>
       <p class="slogan">电商企业双端智能问答 Agent 系统</p>
-      <el-form :model="form" size="large" @submit.prevent="onLogin">
-        <el-form-item>
-          <el-input v-model="form.username" placeholder="账号" :prefix-icon="User" />
+      <el-form ref="formRef" :model="form" :rules="rules" size="large" @submit.prevent="onLogin">
+        <el-form-item prop="username">
+          <el-input v-model="form.username" placeholder="账号" :prefix-icon="User" clearable />
         </el-form-item>
-        <el-form-item>
+        <el-form-item prop="password">
           <el-input v-model="form.password" type="password" placeholder="密码" show-password
                     :prefix-icon="Lock" @keyup.enter="onLogin" />
         </el-form-item>
@@ -27,6 +27,11 @@
         <el-tag v-for="acc in accounts" :key="acc.username" class="acc"
                 :type="acc.role === '管理员' ? 'danger' : (acc.role === '客服' ? 'primary' : 'info')"
                 @click="fill(acc)">{{ acc.role }}：{{ acc.username }}</el-tag>
+      </div>
+
+      <div class="foot">
+        <span class="tip">员工账号由管理员分配，可联系管理员开通</span>
+        <a class="back-home" href="http://localhost:5173" target="_blank" rel="noopener">去消费者商城 →</a>
       </div>
     </div>
   </div>
@@ -45,6 +50,13 @@ const route = useRoute()
 const form = reactive({ username: 'kefu_001', password: '123456' })
 const loading = ref(false)
 
+// 表单校验：账号/密码必填（与消费者端登录页规则一致）
+const formRef = ref()
+const rules = {
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+}
+
 const accounts = [
   { role: '客服', username: 'kefu_001' },
   { role: '运营', username: 'yunying_001' },
@@ -58,7 +70,13 @@ function fill(acc) {
 }
 
 async function onLogin() {
-  if (!form.username || !form.password) return
+  // Element Plus 2.x：validate() 无回调时通过返回 Promise<true>、失败直接 reject
+  // 不能用旧版写法 (await validate()).valid —— 那会恒为 undefined 导致"校验通过也 return、请求永不发出"
+  try {
+    await formRef.value.validate()
+  } catch {
+    return // 校验未通过（组件内已展示错误提示）
+  }
   loading.value = true
   try {
     const res = await login(form.username, form.password)
@@ -132,4 +150,8 @@ async function onLogin() {
 .submit { width: 100%; }
 .quick-accounts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .acc { cursor: pointer; }
+.foot { margin-top: 16px; text-align: center; }
+.tip { display: block; font-size: 12px; color: #b0b8c6; margin-bottom: 6px; }
+.back-home { font-size: 13px; color: #1677ff; }
+.back-home:hover { text-decoration: underline; }
 </style>

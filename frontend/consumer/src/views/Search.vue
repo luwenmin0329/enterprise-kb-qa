@@ -26,17 +26,21 @@
       >{{ t }}</span>
     </div>
 
-    <div class="result-meta">共 {{ filtered.length }} 件商品</div>
+    <div class="result-meta">共 {{ total }} 件商品</div>
 
     <!-- 结果列表 -->
-    <div v-if="filtered.length" class="product-grid">
-      <div v-for="p in filtered" :key="p.id" class="product-card">
-        <div class="product-thumb" :style="{ background: p.bg }">{{ p.name.slice(0, 1) }}</div>
+    <div v-if="results.length" class="product-grid">
+      <div v-for="p in results" :key="p.id" class="product-card">
+        <!-- 【修复】有主图则渲染真实图片；无图或加载失败时降级为首字占位 -->
+        <div class="product-thumb" :style="{ background: p.bg }">
+          <img v-if="p.image_url" :src="p.image_url" class="thumb-img" alt="" @error="p.image_url = ''" />
+          <template v-else>{{ p.name.slice(0, 1) }}</template>
+        </div>
         <div class="product-info">
           <div class="product-name">{{ p.name }}</div>
           <div class="product-meta">
             <el-tag size="small" type="info">{{ p.category }}</el-tag>
-            <el-tag size="small" type="danger">{{ p.tag }}</el-tag>
+            <el-tag v-if="p.tag" size="small" type="danger">{{ p.tag }}</el-tag>
           </div>
           <div class="product-foot">
             <span class="price">¥{{ p.price.toLocaleString() }}</span>
@@ -55,34 +59,57 @@
 </template>
 
 <script setup>
-// 搜索结果页：按关键词 / 分类 / 热门标签筛选商品（演示数据）
-import { computed, ref } from 'vue'
+// 搜索结果页：对接后端 /api/shop/goods/search（B 的 data/raw 真实商品）
+// 关键词匹配名称/分类/规格/参数；后端不可用时降级本地演示数据
+import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
-import { addToCart, hotTags, products } from '../data/shop'
+import { searchGoods } from '../api/shop'
+import { addToCart, hotTags, products as localProducts } from '../data/shop'
 
 const route = useRoute()
 const router = useRouter()
 
 const kw = ref((route.query.kw || '').toString())
+const results = ref([])
+const total = ref(0)
 
-const filtered = computed(() => {
+// 商品缩略图底色（后端数据不含前端样式字段，按序号取色）
+const THUMB_BG = [
+  'linear-gradient(135deg,#e8f2ff,#cfe3ff)',
+  'linear-gradient(135deg,#e6f7f0,#c6ecdd)',
+  'linear-gradient(135deg,#f0f0f4,#d9dbe3)',
+  'linear-gradient(135deg,#fff3e2,#ffe0bd)'
+]
+
+function applyLocal() {
   const q = kw.value.trim().toLowerCase()
-  if (!q) return products
-  return products.filter((p) =>
-    p.name.toLowerCase().includes(q) ||
-    p.category.includes(q) ||
-    p.tag.includes(q)
-  )
-})
-
-function doSearch() {
-  router.replace({ path: '/search', query: { kw: kw.value.trim() } })
+  const list = q
+    ? localProducts.filter((p) => p.name.toLowerCase().includes(q) || p.category.includes(q) || p.tag.includes(q))
+    : localProducts
+  results.value = list
+  total.value = list.length
 }
 
+async function doSearch() {
+  router.replace({ path: '/search', query: { kw: kw.value.trim() } })
+  const q = kw.value.trim()
+  try {
+    const data = await searchGoods({ keyword: q, page: 1, page_size: 100 })
+    results.value = (data.items || []).map((p, i) => ({ ...p, bg: THUMB_BG[i % THUMB_BG.length] }))
+    total.value = data.total || 0
+  } catch (e) {
+    // 后端不可用 → 降级本地演示数据（联调提示）
+    console.warn('搜索接口不可用，降级本地演示数据:', e?.message || e)
+    applyLocal()
+  }
+}
+
+onMounted(doSearch)
+
 function onAdd(p) {
-  addToCart(p.id)
+  addToCart(p)
   ElMessage.success(`已加入购物车：${p.name}`)
 }
 </script>
@@ -168,6 +195,15 @@ function onAdd(p) {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+/* 【修复】商品主图撑满缩略图区域 */
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 .product-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .product-name {

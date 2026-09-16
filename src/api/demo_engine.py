@@ -10,14 +10,40 @@
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any, Dict, List, Optional
 
 from . import demo_data as dd
 from .response import ApiException
+from src.mcp_tools._data import load_confluence_docs, load_coupons, load_orders, load_products, load_tickets
+from src.mcp_tools.registry import call_tool
 
 logger = logging.getLogger("zhida.api.demo_engine")
+
+# 文档检索最低相关分（校准 2026-09-15）：真实命中 ≥0.185，噪声 ≤0.148（如运营误命中商品资料库）
+_DOC_MIN_SCORE = 0.16
+
+
+def _call_tool_sync(tool_name: str, **params) -> Dict[str, Any]:
+    """同步包装 B 的 MCP 工具统一入口（registry.call_tool 为 async）。
+
+    说明：FastAPI 同步路由在 threadpool 中执行（本文件被同步路由调用），
+    线程内无运行中的事件循环，asyncio.run 安全；pytest 同步用例同理。
+    TODO(联调): A 的 Agent 层接入后改 await call_tool，移除本包装。
+    """
+    return asyncio.run(call_tool(tool_name, **params))
+
+
+def _b_consumer_id(consumer_id: str) -> str:
+    """消费者ID → B 订单数据格式（cons_00X → C000X）。
+
+    TODO(联调): 登录体系统一为 B 的 consumer01→C0001 后移除本映射。
+    """
+    if consumer_id.startswith("cons_0") and len(consumer_id) == 8:
+        return "C000" + consumer_id[-1]
+    return consumer_id
 
 # ---------- 通用 ----------
 
@@ -50,29 +76,114 @@ def log_unauthorized(user_id: str, user_role: str, resource: str,
                    user_id, user_role, resource, chunk_id)
 
 
-# ---------- 消费者端（替代品：A 的 ConsumerAgent，M3-8） ----------
+# ---------- 消费者端（替代品：A 的 ConsumerAgent，M3-8；本轮已接入 B 的 MCP 工具数据） ----------
 
 _CONSUMER_INTENTS: List[Dict[str, Any]] = [
     {"intent": "售前咨询", "keywords": ["尺码", "大小", "码", "适合", "材质", "颜色", "多少钱", "价格", "有货"],
-     "answer": "您好～这款商品支持 M/L 码，黑色和白色都有现货，材质为纯棉，可以放心下单哦。",
-     "confidence": 0.88, "tools": ["get_product"], "need_human": False},
+     "base_confidence": 0.88, "need_human": False},
     {"intent": "物流查询", "keywords": ["物流", "快递", "发货", "到货", "什么时候到", "配送", "到哪"],
-     "answer": "您的订单已发货，预计明天下午送达，请留意物流更新～",
-     "confidence": 0.85, "tools": ["get_logistics"], "need_human": False},
+     "base_confidence": 0.85, "need_human": False},
     {"intent": "退换货", "keywords": ["退货", "换货", "退款", "退换", "不喜欢"],
-     "answer": "亲，商品支持 7 天无理由退换货。您可以在订单页发起申请，审核通过后寄回即可，运费按政策承担。",
-     "confidence": 0.78, "tools": ["search_document"], "need_human": False},
+     "base_confidence": 0.78, "need_human": False},
     {"intent": "价保", "keywords": ["价保", "保价", "降价", "差价", "退差价"],
-     "answer": "本店支持 15 天价保，若商品降价，您可凭订单申请差价退还。",
-     "confidence": 0.74, "tools": ["search_document"], "need_human": False},
+     "base_confidence": 0.74, "need_human": False},
     {"intent": "优惠券", "keywords": ["优惠券", "券", "满减", "折扣券", "用不了"],
-     "answer": "正在为您转接人工客服，请稍候～",
-     "confidence": 0.35, "tools": [], "need_human": True},
+     "base_confidence": 0.35, "need_human": True},
 ]
 
 
+def _match_product(query: str) -> Optional[Dict[str, Any]]:
+    """按查询文本匹配 B 商品库：名称子串（≥2 字）/ 名称包含 / 尺码命中 加权打分。"""
+    products = load_products()
+    best, best_score = None, 0
+    q = query.strip()
+    for p in products:
+        name = p.get("name", "")
+        score = 0
+        if name:
+            if name in q:
+                score += 10
+            for i in range(len(q) - 1):
+                if q[i:i + 2] in name:
+                    score += 1
+        sizes = (p.get("params") or {}).get("size_chart") or {}
+        for size in sizes:
+            if isinstance(size, str) and size and size in q:
+                score += 5
+        if score > best_score:
+            best, best_score = p, score
+    return best if best_score >= 2 else None
+
+
+def _consumer_presale(query: str) -> tuple:
+    """售前咨询：调 B 的 product.get_product，返回真实商品/尺码信息（SDD 14.3 案例1）。"""
+    p = _match_product(query)
+    if p is None:
+        # 未匹配到具体商品 → 查消费者公开文档（尺码指南等）
+        doc = _call_tool_sync("confluence", user_role="消费者", endpoint="consumer",
+                              action="search_document", query=query, top_k=1)
+        if doc["code"] == 0 and doc["data"]["total"] > 0 \
+                and doc["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+            d = doc["data"]["items"][0]
+            return (f"根据《{d['title']} {d['version']}》：{d['snippet']}。"
+                    "如需进一步了解具体商品，请告诉我商品名称～", ["search_document"])
+        return "您好，这款商品支持多尺码可选，材质与颜色详情可在商品页查看，可以放心下单哦～", []
+
+    r = _call_tool_sync("product", user_role="消费者", endpoint="consumer",
+                        action="get_product", product_id=p["product_id"])
+    if r["code"] != 0:
+        return "您好，商品信息暂时无法获取，请稍后再试～", ["get_product"]
+    d = r["data"]
+    params = d.get("params") or {}
+    chart = params.get("size_chart") or {}
+    wanted = next((k for k in chart if isinstance(k, str) and k in query), None)
+    if wanted and isinstance(chart.get(wanted), dict):
+        row = "、".join(f"{kk}{vv}" for kk, vv in chart[wanted].items())
+        size_desc = f"，{wanted} 码参考 {row}"
+    elif chart:
+        size_desc = "，尺码 " + "、".join(str(k) for k in chart.keys()) + " 可选"
+    else:
+        size_desc = ""
+    price = d.get("price", 0)
+    return (f"「{d.get('name', '')}」（{d.get('spec', '')}）售价 ¥{price}，"
+            f"材质 {params.get('material', '详情页查看')}，{params.get('color', '多色可选')}"
+            f"{size_desc}，当前有货可下单～", ["get_product"])
+
+
+def _consumer_logistics(query: str, consumer_id: str) -> tuple:
+    """物流查询：调 B 的 order.get_logistics（消费者仅本人订单，SDD 14.3 案例5）。"""
+    b_cid = _b_consumer_id(consumer_id)
+    orders = [o for o in load_orders() if o.get("consumer_id") == b_cid]
+    if not orders:
+        return "您的账号暂无订单，如有疑问请联系客服～", []
+    # 优先「运输中」的最新订单（演示锚点单 O20260001 蓝牙降噪耳机）
+    moving = [o for o in orders if o.get("logistics_status") == "运输中"]
+    order = moving[0] if moving else orders[0]
+    r = _call_tool_sync("order", user_role="消费者", endpoint="consumer", consumer_id=b_cid,
+                        action="get_logistics", order_id=order["order_id"])
+    if r["code"] != 0:
+        return "订单信息暂时无法获取，请稍后再试～", ["get_logistics"]
+    d = r["data"]
+    trace = d.get("logistics_trace") or []
+    last = trace[-1].get("status", "暂无轨迹") if trace else "暂无轨迹"
+    company = d.get("logistics_company") or "平台配送"
+    return (f"您的订单 {d.get('order_id')}（{order.get('product_name', '')}）当前{d.get('logistics_status', '')}，"
+            f"{company} 运单号 {d.get('tracking_no', '—')}；最新轨迹：{last}。", ["get_logistics"])
+
+
+def _consumer_doc_answer(query: str) -> tuple:
+    """退换货/价保：查 B 消费者公开文档（confluence.search_document，过相关分阈值）"""
+    r = _call_tool_sync("confluence", user_role="消费者", endpoint="consumer",
+                        action="search_document", query=query, top_k=1)
+    if r["code"] == 0 and r["data"]["total"] > 0 \
+            and r["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+        d = r["data"]["items"][0]
+        return f"根据《{d['title']} {d['version']}》：{d['snippet']}", ["search_document"]
+    return "该问题已为您转接人工客服，请稍候～", []
+
+
 def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, Any]:
-    """消费者问答（Demo 规则版；TODO(联调): 调用 A 的 consumer_agent，入参含 query/session_id/consumer_id/context）"""
+    """消费者问答（规则意图识别 + B 的 MCP 工具真实数据；TODO(联调): A 的 consumer_agent 交付后整体替换）"""
     q = query.strip()
     # 投诉/纠纷 → 直接转人工（SDD 3.2.1 分支逻辑）
     complaint_words = ["投诉", "差评", "举报", "欺诈", "假货", "维权"]
@@ -81,20 +192,24 @@ def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, An
         _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.2, [], [])
         return {"answer": answer, "confidence": 0.2, "need_human": True}
 
-    hit = None
+    handlers = {
+        "售前咨询": lambda: _consumer_presale(q),
+        "物流查询": lambda: _consumer_logistics(q, consumer_id),
+        "退换货": lambda: _consumer_doc_answer("退换货政策"),
+        "价保": lambda: _consumer_doc_answer("价保规则"),
+        "优惠券": lambda: ("正在为您转接人工客服，请稍候～", []),
+    }
     for item in _CONSUMER_INTENTS:
         if any(kw in q for kw in item["keywords"]):
-            hit = item
-            break
-    if hit is None:
-        # 未识别意图：低置信度转人工（SDD 3.1.1）
-        answer = "正在为您转接人工客服，请稍候～"
-        _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.2, [], [])
-        return {"answer": answer, "confidence": 0.2, "need_human": True}
+            answer, tools = handlers[item["intent"]]()
+            confidence = item["base_confidence"]
+            _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, confidence, [], tools)
+            return {"answer": answer, "confidence": confidence, "need_human": item["need_human"]}
 
-    answer, confidence, need_human = hit["answer"], hit["confidence"], hit["need_human"]
-    _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, confidence, [], hit["tools"])
-    return {"answer": answer, "confidence": confidence, "need_human": need_human}
+    # 未识别意图：低置信度转人工（SDD 3.1.1）
+    answer = "正在为您转接人工客服，请稍候～"
+    _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.2, [], [])
+    return {"answer": answer, "confidence": 0.2, "need_human": True}
 
 
 def consumer_history(consumer_id: str, session_id: str) -> List[Dict[str, Any]]:
@@ -120,44 +235,101 @@ def consumer_can_access_order(consumer_id: str, order_id: str) -> bool:
 _EMPLOYEE_ROUTING: List[Dict[str, Any]] = [
     {"intent": "售后纠纷", "target_agent": "售后纠纷Agent",
      "keywords": ["破损", "赔付", "赔偿", "工单", "纠纷", "客诉", "退款", "退货", "补发"],
-     "answer": "根据《商品破损赔付处理SOP v3.2》，客户收到破损商品应核对订单后全额赔付并补发。同类工单 ticket_1001 处理结果为已解决。",
-     "reference_list": [{"doc_id": "doc_001", "source": "confluence://after_sales_sop", "version": "v3.2"},
-                        {"ticket_id": "ticket_1001", "solution": "全额赔付并补发"}],
-     "tools": ["search_document", "search_ticket", "get_product"],
-     "resources": ["after_sales_sop", "ticket_public"], "confidence": 0.82},
+     "tools": ["search_document", "search_ticket"], "base_confidence": 0.82},
     {"intent": "运营规则", "target_agent": "运营规则Agent",
      "keywords": ["活动", "报名", "上架", "违规", "处罚", "优惠券配置", "叠加", "券配置"],
-     "answer": "根据《优惠券叠加使用规则 v2.1》，满减券与折扣券可叠加，但叠加上限以券模板配置为准；活动报名规则见《平台活动报名规则 v1.4》。",
-     "reference_list": [{"doc_id": "doc_002", "source": "confluence://coupon_rules", "version": "v2.1"},
-                        {"doc_id": "doc_003", "source": "confluence://platform_rules", "version": "v1.4"}],
-     "tools": ["search_document", "get_coupon"],
-     "resources": ["coupon_rules", "platform_rules", "coupon_config"], "confidence": 0.86},
+     "tools": ["search_document", "get_coupon"], "base_confidence": 0.86},
     {"intent": "新人培训", "target_agent": "新人培训Agent",
      "keywords": ["培训", "怎么操作", "学习", "流程", "手册", "入职", "不会"],
-     "answer": "建议先学习《新人培训手册·售后基础 v1.0》，从退款处理流程开始，再结合售后SOP逐步上手。",
-     "reference_list": [{"doc_id": "doc_004", "source": "confluence://training_manual", "version": "v1.0"}],
-     "tools": ["search_document"],
-     "resources": ["training_manual", "after_sales_sop"], "confidence": 0.76},
+     "tools": ["search_document"], "base_confidence": 0.76},
 ]
 
 
+def _employee_dispute(query: str, user_role: str) -> tuple:
+    """售后纠纷：检索 B 的售后文档 + 历史工单（真实案例与方案）"""
+    doc = _call_tool_sync("confluence", user_role=user_role, endpoint="employee",
+                          action="search_document", query=query, top_k=3)
+    tic = _call_tool_sync("ticket", user_role=user_role, endpoint="employee",
+                          action="search_ticket", query=query, top_k=3)
+    parts: List[str] = []
+    refs: List[Dict[str, Any]] = []
+    # 文档需过相关分阈值（防弱相关检索污染答案，如运营误命中商品资料库 0.148）
+    if doc["code"] == 0 and doc["data"]["total"] > 0 \
+            and doc["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+        d = doc["data"]["items"][0]
+        parts.append(f"根据《{d['title']} {d['version']}》：{d['snippet']}")
+        refs.append({"doc_id": d["doc_id"], "source": d["source"], "version": d["version"]})
+    if tic["code"] == 0 and tic["data"]["total"] > 0:
+        t = tic["data"]["items"][0]
+        parts.append(f"同类工单 {t['ticket_id']}（{t['dispute_type']}）处理结果：{t['result']}（{t['solution']}）")
+        refs.append({"ticket_id": t["ticket_id"], "solution": t["solution"]})
+    return "；".join(parts), refs, ["search_document", "search_ticket"]
+
+
+def _employee_operation(query: str, user_role: str) -> tuple:
+    """运营规则：检索运营/券规则文档 + 生效中券批次（含叠加口径）"""
+    doc = _call_tool_sync("confluence", user_role=user_role, endpoint="employee",
+                          action="search_document", query=query, top_k=3)
+    parts: List[str] = []
+    refs: List[Dict[str, Any]] = []
+    tools: List[str] = ["search_document"]
+    if doc["code"] == 0 and doc["data"]["total"] > 0 \
+            and doc["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+        d = doc["data"]["items"][0]
+        parts.append(f"根据《{d['title']} {d['version']}》：{d['snippet']}")
+        refs.append({"doc_id": d["doc_id"], "source": d["source"], "version": d["version"]})
+    if "券" in query:
+        coupon = next((c for c in load_coupons() if c.get("status") == "生效中"), None)
+        if coupon:
+            r = _call_tool_sync("product", user_role=user_role, endpoint="employee",
+                                action="get_coupon", coupon_id=coupon["coupon_id"])
+            if r["code"] == 0:
+                cd = r["data"]
+                parts.append(f"当前生效券：{cd['coupon_name']}（满{cd['threshold']}减{cd['discount']}，"
+                             f"{'可叠加' if cd['stackable'] else '不可叠加'}）")
+                refs.append({"coupon_id": cd["coupon_id"], "coupon_name": cd["coupon_name"]})
+                tools.append("get_coupon")
+    return "；".join(parts), refs, tools
+
+
+def _employee_training(query: str, user_role: str) -> tuple:
+    """新人培训：检索培训手册文档"""
+    doc = _call_tool_sync("confluence", user_role=user_role, endpoint="employee",
+                          action="search_document", query=query, top_k=3)
+    parts: List[str] = []
+    refs: List[Dict[str, Any]] = []
+    if doc["code"] == 0 and doc["data"]["total"] > 0 \
+            and doc["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+        d = doc["data"]["items"][0]
+        parts.append(f"建议先学习《{d['title']} {d['version']}》：{d['snippet']}")
+        refs.append({"doc_id": d["doc_id"], "source": d["source"], "version": d["version"]})
+    return "；".join(parts), refs, ["search_document"]
+
+
 def _filter_references(reference_list: List[Dict], user_role: str, user_id: str) -> List[Dict]:
-    """按角色过滤引用（模拟 RAG 前置过滤；TODO(联调): 改调 A 的 retriever.hybrid_retrieve）"""
+    """按角色过滤引用（RAG 前置过滤的防御层；数据源改为 B 的文档/工单加载器）。
+
+    注：无 doc_id/ticket_id 的引用（券/商品）已在工具层按角色校验过，此处直接放行。
+    """
+    docs = {d["doc_id"]: d for d in load_confluence_docs()}
+    tickets = {t["ticket_id"]: t for t in load_tickets()}
     allowed = []
     for ref in reference_list:
-        doc_id = ref.get("doc_id") or ref.get("ticket_id", "")
-        doc = next((d for d in dd.DOCS if d["doc_id"] == doc_id), None)
-        ticket = next((t for t in dd.TICKETS if t["ticket_id"] == doc_id), None)
-        roles = (doc or ticket or {}).get("allowed_roles", [])
+        key = ref.get("doc_id") or ref.get("ticket_id")
+        if not key:
+            allowed.append(ref)
+            continue
+        src = docs.get(key) or tickets.get(key)
+        roles = (src or {}).get("allowed_roles", [])
         if user_role in roles:
             allowed.append(ref)
         else:
-            log_unauthorized(user_id, user_role, doc_id, chunk_id=f"{doc_id}_chunk_0", allowed_roles=roles)
+            log_unauthorized(user_id, user_role, key, chunk_id=f"{key}_chunk_0", allowed_roles=roles)
     return allowed
 
 
 def employee_chat(query: str, user_role: str, session_id: str, user_id: str = "employee") -> Dict[str, Any]:
-    """员工问答（Demo 规则版；TODO(联调): 调用 A 的 employee 总调度 + 业务 Agent，入参含 query/user_role/session_id/context）"""
+    """员工问答（规则意图识别 + B 的 MCP 工具真实数据；TODO(联调): A 的 employee 总调度 + 业务 Agent 交付后整体替换）"""
     if user_role not in ("客服", "运营", "新人", "管理员"):
         raise ApiException(code=1001, message=f"未知角色：{user_role}", http_status=400)
 
@@ -174,16 +346,24 @@ def employee_chat(query: str, user_role: str, session_id: str, user_id: str = "e
         return {"answer": answer, "reference_list": [], "confidence": 0.25, "tools_called": [],
                 "chat_id": chat_id}
 
-    # 权限前置过滤：按角色过滤引用（越权引用剔除并记日志）
-    reference_list = _filter_references(hit["reference_list"], user_role, user_id)
+    if hit["intent"] == "售后纠纷":
+        answer_raw, refs, tools = _employee_dispute(q, user_role)
+    elif hit["intent"] == "运营规则":
+        answer_raw, refs, tools = _employee_operation(q, user_role)
+    else:
+        answer_raw, refs, tools = _employee_training(q, user_role)
+
+    # 权限前置过滤：按角色过滤引用（越权引用剔除并记日志，SDD-SUPPLEMENT 3.4）
+    reference_list = _filter_references(refs, user_role, user_id)
     if not reference_list:
-        # 过滤后为空 → 无权限（SDD-SUPPLEMENT 3.4：错误码 1003 而非 4002）
+        # 过滤后为空 → 无权限（错误码 1003 而非 4002）
         raise ApiException(code=1003, message="无权限访问相关内容", http_status=403)
 
-    chat_id = _log_chat(user_id, user_role, "employee", session_id, query, hit["answer"],
-                        hit["confidence"], reference_list, hit["tools"])
-    return {"answer": hit["answer"], "reference_list": reference_list,
-            "confidence": hit["confidence"], "tools_called": hit["tools"], "chat_id": chat_id}
+    answer = answer_raw or "未能识别问题类型，请选择：售后纠纷 / 运营规则 / 新人培训。"
+    chat_id = _log_chat(user_id, user_role, "employee", session_id, query, answer,
+                        hit["base_confidence"], reference_list, tools)
+    return {"answer": answer, "reference_list": reference_list,
+            "confidence": hit["base_confidence"], "tools_called": tools, "chat_id": chat_id}
 
 
 def employee_history(user_id: str, session_id: str) -> List[Dict[str, Any]]:

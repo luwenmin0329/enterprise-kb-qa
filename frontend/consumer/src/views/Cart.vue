@@ -9,12 +9,16 @@
     <!-- 购物车列表 -->
     <div v-if="cartItems.length" class="cart-body">
       <div v-for="item in cartItems" :key="item.id" class="cart-item">
-        <div class="thumb" :style="{ background: productOf(item.id).bg }">{{ productOf(item.id).name.slice(0, 1) }}</div>
+        <!-- 【修复】有主图则渲染真实图片；无图或加载失败时降级为首字占位 -->
+        <div class="thumb" :style="{ background: productOf(item).bg }">
+          <img v-if="productOf(item).image_url" :src="productOf(item).image_url" class="thumb-img" alt="" @error="productOf(item).image_url = ''" />
+          <template v-else>{{ productOf(item).name.slice(0, 1) }}</template>
+        </div>
         <div class="info">
-          <div class="name">{{ productOf(item.id).name }}</div>
-          <div class="category">{{ productOf(item.id).category }}</div>
+          <div class="name">{{ productOf(item).name }}</div>
+          <div class="category">{{ productOf(item).category }}</div>
           <div class="foot">
-            <span class="price">¥{{ productOf(item.id).price.toLocaleString() }}</span>
+            <span class="price">¥{{ productOf(item).price.toLocaleString() }}</span>
             <div class="qty">
               <button class="qty-btn" @click="setQty(item.id, item.qty - 1)">−</button>
               <span class="qty-num">{{ item.qty }}</span>
@@ -41,13 +45,17 @@
 </template>
 
 <script setup>
-// 购物车页（演示数据，内存态）
+// 购物车页（Demo：localStorage 持久化；条目优先读快照，兼容后端 /api/shop 商品）
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
 import { cartCount, cartItems, cartTotal, productsById, setQty } from '../data/shop'
 
-function productOf(id) {
-  return productsById[id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
+const $router = useRouter()
+
+function productOf(item) {
+  if (item.name) return item // 快照商品（含后端商品）
+  return productsById[item.id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
 }
 
 function clearCart() {
@@ -56,7 +64,8 @@ function clearCart() {
 }
 
 function checkout() {
-  ElMessage.info('演示：结算功能待接入支付流程')
+  // 结算链路（C 侧 Demo，2026-09-15）：跳确认订单页 → 选地址 → 创建订单 → 模拟支付
+  $router.push('/checkout')
 }
 </script>
 
@@ -86,6 +95,15 @@ function checkout() {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+/* 【修复】商品主图撑满缩略图区域 */
+.thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .name { font-size: 14px; color: #2b3648; line-height: 1.5; }

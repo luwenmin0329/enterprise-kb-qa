@@ -11,14 +11,24 @@
 - 返回含 solution（处理方案），供售后纠纷 Agent 引用（SDD 6.2）；
 - 空结果返回 {"total": 0, "message": "未找到同类案例"}（SDD 12.4）。
 
+[SDD 8.4 补丁 2026-09-15，C 侧联调确认后落地] search 场景对每条被 _ticket_visible
+剔除的工单写 unauthorized_log + logger.warning（保留静默过滤、不中断查询）；
+get_ticket 越权走基类 PermissionDenied + 审计日志（已有）。补丁待 B 复核。
+
 actions：
     search_ticket(dispute_type=None, query=None, top_k=5)
     get_ticket(ticket_id)
 """
-from src.config.constants import ROLE_ADMIN
+import logging
+
+from src.config.constants import RESOURCE_TICKET_PUBLIC, RESOURCE_TICKET_SENSITIVE, ROLE_ADMIN
+from src.db.models import UnauthorizedLog
+from src.db.session import get_db
 from src.mcp_tools._data import load_tickets
 from src.mcp_tools.base_tool import BaseTool, NotFoundError, ParamError, PermissionDenied
 from src.mcp_tools.confluence_tool import _bigrams
+
+logger = logging.getLogger("zhida.mcp.ticket")
 
 
 def _score_text(query: str, *parts: str) -> float:
@@ -71,7 +81,13 @@ class TicketTool(BaseTool):
     # ── actions ──
 
     def _search(self, dispute_type: str | None, query: str | None, top_k: int, user_role: str) -> dict:
-        visible = [t for t in load_tickets() if _ticket_visible(t, user_role)]
+        visible = []
+        for t in load_tickets():
+            if _ticket_visible(t, user_role):
+                visible.append(t)
+            else:
+                # SDD 8.4 补丁：越权工单静默过滤 + 逐条审计日志（不抛异常，不中断查询）
+                self._log_filtered_unauthorized(t, user_role)
         if dispute_type:
             visible = [t for t in visible if t.get("dispute_type") == dispute_type]
 
@@ -92,6 +108,26 @@ class TicketTool(BaseTool):
         if not items:
             return {"total": 0, "items": [], "message": "未找到同类案例"}
         return {"total": len(items), "items": items, "message": "ok"}
+
+    def _log_filtered_unauthorized(self, ticket: dict, user_role: str) -> None:
+        """SDD 8.4 越权审计：search 场景对每个被剔除的工单记 unauthorized_log + warning。
+
+        说明：保持「静默过滤、不抛异常」的既有行为；user_id 由 Agent 层经 _run 透传后填入（当前为空）。
+        """
+        resource = RESOURCE_TICKET_SENSITIVE if ticket.get("is_sensitive") else RESOURCE_TICKET_PUBLIC
+        logger.warning("search_ticket 越权工单被静默过滤: user_role=%s ticket=%s resource=%s",
+                       user_role, ticket["ticket_id"], resource)
+        try:
+            with get_db() as db:
+                db.add(UnauthorizedLog(
+                    user_id=None,
+                    user_role=user_role,
+                    resource_id=resource,
+                    endpoint="employee",
+                    tool_name="ticket",
+                ))
+        except Exception as e:
+            logger.warning("unauthorized_log 入库失败（不影响业务）: %s", e)
 
     def _get(self, ticket_id: str, user_role: str) -> dict:
         ticket = next((t for t in load_tickets() if t["ticket_id"] == ticket_id), None)
