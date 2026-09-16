@@ -50,7 +50,9 @@ async def recognize_intent(state: AgentState) -> dict:
     TODO(生产)：context 需限制最大轮数（如保留最近 10 条），Demo 阶段不裁剪。
     """
     content, err = chat_completion(
-        [{"role": "user", "content": PROMPT_INTENT_DISPATCHER.format(query=state["user_query"])}],
+        [{"role": "user", "content": PROMPT_INTENT_DISPATCHER.format(
+            query=state["user_query"], user_role=state["user_role"],
+        )}],
         json_mode=True,
         temperature=0.1,
     )
