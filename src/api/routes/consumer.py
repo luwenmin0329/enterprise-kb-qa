@@ -31,3 +31,18 @@ def history(
     """消费者历史（SDD 5.2.2）"""
     data = demo_engine.consumer_history(consumer_id, session_id)
     return ok({"history_list": [HistoryItem(**c).model_dump() for c in data]})
+
+
+@router.get("/human-replies", summary="消费者查询人工客服回复")
+def human_replies(
+    session_id: str = Query(..., description="会话ID"),
+    consumer_id: str = Query(..., description="消费者ID"),
+):
+    """转人工后轮询取人工客服新回复（2026-09-16：人工客服接入闭环）。
+
+    会话不存在或非本人会话 → 返回空列表（不泄漏他人会话内容）。
+    """
+    replies = demo_engine.consumer_human_replies(session_id, consumer_id)
+    if replies is None:
+        return ok({"replies": [], "serving": False})
+    return ok({"replies": replies, "serving": True})

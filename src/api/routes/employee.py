@@ -6,33 +6,71 @@ TODO(联调)：chat 改调 A 的 src/agents/employee_agent；history 改查 B �
 """
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Header, Query
+from pydantic import BaseModel, Field
 
 from .. import demo_engine
-from ..response import ok
+from ..response import ApiException, ok
 from ..schemas.chat import EmployeeChatRequest, EmployeeChatResult, HistoryItem
-from .auth import get_current_user_optional
+from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/api/employee", tags=["员工端"])
+
+
+class HumanReplyRequest(BaseModel):
+    """员工回复消费者（转人工会话）"""
+    session_id: str = Field(..., min_length=1, max_length=64)
+    text: str = Field(..., min_length=1, max_length=500)
 
 
 @router.post("/chat", summary="员工问答")
 def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_current_user_optional)):
     """员工问答：返回 answer / reference_list / confidence / tools_called（SDD 5.2.3）
 
-    权限：user_role 以 body 为准（SDD 契约），若有 token 则用 token 中的 user_id 记录日志。
+    权限：user_role 以 body 为准（SDD 契约），若有 token 则用 token 中的 username 记录日志。
     TODO(联调)：真实实现应强制校验 token 角色与 body 角色一致（A 的权限模块）。
     """
-    user_id = str(user.get("user_id")) if user else f"demo_{req.user_role}"
+    # 日志身份统一用 username（token 存于 payload.sub；与种子历史数据一致，保证历史按员工隔离可匹配）
+    user_id = str(user.get("sub")) if user else f"demo_{req.user_role}"
     result = demo_engine.employee_chat(req.query, req.user_role, req.session_id, user_id=user_id)
     return ok(EmployeeChatResult(**result).model_dump())
 
 
 @router.get("/history", summary="员工历史")
 def history(
-    user_id: str = Query("", description="用户ID，可空"),
+    user: dict = Depends(get_current_user),
     session_id: str = Query("", description="会话ID，可空"),
+    user_id: str = Query("", description="忽略：仅按登录 token 的员工本人过滤，防越权互访"),
 ):
-    """员工历史（SDD 5.2.3）"""
-    data = demo_engine.employee_history(user_id, session_id)
+    """员工历史（SDD 5.2.3）：仅返回当前登录员工本人的会话，员工间不可互访。
+
+    强制鉴权：query 传入的 user_id 一律忽略，以 token 中的 username 为准，
+    避免任意员工伪造 user_id 查看他人历史（用户反馈修复）。
+    TODO(联调)：改查 B 的 chat_history 表（同样按当前用户过滤）。
+    """
+    data = demo_engine.employee_history(user.get("sub", ""), session_id)
     return ok({"history_list": [HistoryItem(**c).model_dump() for c in data]})
+
+
+@router.get("/human-sessions", summary="转人工会话列表")
+def human_sessions(user: dict = Depends(get_current_user)):
+    """消费者转人工接入的会话列表（2026-09-16：员工端人工客服工作台）"""
+    return ok({"items": demo_engine.human_sessions_list()})
+
+
+@router.get("/human-session", summary="转人工会话消息明细")
+def human_session(session_id: str = Query(...), user: dict = Depends(get_current_user)):
+    """单个转人工会话的消息明细（消费者消息 + 员工回复）"""
+    data = demo_engine.human_session_messages(session_id)
+    if data is None:
+        raise ApiException(code=1004, message="会话不存在或已关闭", http_status=404)
+    return ok(data)
+
+
+@router.post("/human-reply", summary="员工回复转人工会话")
+def human_reply(req: HumanReplyRequest, user: dict = Depends(get_current_user)):
+    """员工回复消费者（人工客服接入闭环：消费者端轮询可见）"""
+    staff_name = str(user.get("sub", "客服"))
+    if not demo_engine.staff_reply(req.session_id, staff_name, req.text):
+        raise ApiException(code=1004, message="会话不存在或已关闭", http_status=404)
+    return ok({"saved": True, "staff": staff_name})
