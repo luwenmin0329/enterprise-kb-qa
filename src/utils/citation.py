@@ -44,11 +44,18 @@ def _source_id(source: str) -> str:
 
 
 def source_label(chunk: dict) -> str:
-    """「中文标签 v版本」的人读标签，如「售后SOP v4.1」。"""
+    """「中文标签 v版本」的人读标签，如「售后SOP v4.1」。
+
+    version 已带 v/V 前缀（如 "v4.1"）时不再加前缀，避免出现 "vv4.1"。
+    """
     source_id = _source_id(str(chunk.get("source", "")))
     label = SOURCE_LABELS.get(source_id, source_id)
     version = str(chunk.get("version", ""))
-    return f"{label} v{version}" if version else label
+    if not version:
+        return label
+    if version[0] in ("v", "V"):
+        return f"{label} {version}"
+    return f"{label} v{version}"
 
 
 def build_references(results: list[dict], max_refs: int = 3) -> list[dict]:
