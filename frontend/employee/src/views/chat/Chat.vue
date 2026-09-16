@@ -15,31 +15,67 @@
     </header>
 
     <div class="emp-body">
-      <!-- 历史会话侧边栏（SDD 3.1.2 页面元素） -->
+      <!-- 侧边栏：历史会话 / 转人工会话 切换（转人工 = 消费者接入的人工客服会话） -->
       <aside class="history">
-        <div class="h-title">历史会话</div>
-        <div v-if="history.length === 0" class="h-empty">暂无记录</div>
-        <div v-for="(h, i) in history" :key="h.chat_id" class="h-item" @click="applyHistory(i)">
-          <div class="h-q">{{ h.query }}</div>
-          <div class="h-meta">{{ h.created_at }} · {{ h.confidence.toFixed(2) }}</div>
+        <div class="h-tabs">
+          <div class="h-tab" :class="{ on: panel === 'history' }" @click="switchPanel('history')">
+            历史会话
+          </div>
+          <div class="h-tab" :class="{ on: panel === 'human' }" @click="switchPanel('human')">
+            人工会话
+            <span v-if="humanList.length" class="badge">{{ humanList.length }}</span>
+          </div>
         </div>
+
+        <!-- 历史会话列表 -->
+        <template v-if="panel === 'history'">
+          <div v-if="history.length === 0" class="h-empty">暂无记录</div>
+          <div v-for="(h, i) in history" :key="h.chat_id" class="h-item" @click="applyHistory(i)">
+            <div class="h-q">{{ h.query }}</div>
+            <div class="h-meta">{{ h.created_at }} · {{ h.confidence.toFixed(2) }}</div>
+          </div>
+        </template>
+
+        <!-- 转人工会话列表 -->
+        <template v-else>
+          <div v-if="humanList.length === 0" class="h-empty">暂无转人工会话</div>
+          <div v-for="s in humanList" :key="s.session_id"
+               class="h-item" :class="{ on: activeSession === s.session_id }"
+               @click="openHumanSession(s)">
+            <div class="h-q">{{ s.consumer_name || s.consumer_id }} · {{ s.status === 'serving' ? '服务中' : '待接入' }}</div>
+            <div class="h-meta">{{ s.last_message }}（{{ s.message_count }} 条）</div>
+          </div>
+        </template>
       </aside>
 
       <!-- 对话区 -->
       <main ref="msgBox" class="msg-area">
         <div v-if="messages.length === 0" class="empty-tip">
-          <p>您好，我是员工端知识助手</p>
-          <p class="muted">支持：售后纠纷 / 运营规则 / 新人培训，回答附引用来源与置信度</p>
+          <template v-if="panel === 'human' && activeSession">
+            <p>正在服务消费者「{{ activeSession }}」</p>
+            <p class="muted">下方输入框回复将直接发送给消费者（人工客服接入）</p>
+          </template>
+          <template v-else>
+            <p>您好，我是员工端知识助手</p>
+            <p class="muted">支持：售后纠纷 / 运营规则 / 新人培训，回答附引用来源与置信度</p>
+          </template>
         </div>
         <template v-for="(m, i) in messages" :key="i">
-          <MessageBubble :content="m.query" role="user" />
-          <MessageBubble :content="m.answer" role="ai">
-            <template #extra>
-              <CitationCard v-if="m.reference_list && m.reference_list.length" :references="m.reference_list" />
-              <ConfidenceTag :confidence="m.confidence" />
-              <FeedbackButtons :chat-id="m.chat_id" :disabled="m.fromHistory" />
-            </template>
-          </MessageBubble>
+          <!-- 人工会话消息 -->
+          <template v-if="panel === 'human'">
+            <MessageBubble :content="m.content" :role="m.role" />
+          </template>
+          <!-- 历史/AI 会话消息 -->
+          <template v-else>
+            <MessageBubble :content="m.query" role="user" />
+            <MessageBubble :content="m.answer" role="ai">
+              <template #extra>
+                <CitationCard v-if="m.reference_list && m.reference_list.length" :references="m.reference_list" />
+                <ConfidenceTag :confidence="m.confidence" />
+                <FeedbackButtons :chat-id="m.chat_id" :disabled="m.fromHistory" />
+              </template>
+            </MessageBubble>
+          </template>
         </template>
         <div v-if="loading" class="loading">AI 正在检索并生成回答…</div>
       </main>
@@ -48,21 +84,23 @@
     <!-- 输入区 -->
     <footer class="emp-input">
       <el-input v-model="input" type="textarea" :rows="2" resize="none"
-                placeholder="请输入问题，回车发送（例如：客户收到商品破损怎么赔付）"
+                :placeholder="inputPlaceholder"
                 :disabled="loading" @keydown.enter.exact.prevent="send" />
-      <el-button type="primary" :loading="loading" :disabled="!input.trim()" @click="send">发送</el-button>
+      <el-button type="primary" :loading="loading" :disabled="!input.trim()" @click="send">
+        {{ panel === 'human' && activeSession ? '回复消费者' : '发送' }}
+      </el-button>
     </footer>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import MessageBubble from '../../components/MessageBubble.vue'
 import CitationCard from '../../components/CitationCard.vue'
 import ConfidenceTag from '../../components/ConfidenceTag.vue'
 import FeedbackButtons from '../../components/FeedbackButtons.vue'
-import { fetchHistory, sendChat } from '../../api/chat'
+import { fetchHistory, sendChat, fetchHumanSessions, fetchHumanSession, sendHumanReply } from '../../api/chat'
 import { logout } from '../../api/auth'
 
 const router = useRouter()
@@ -77,13 +115,33 @@ const input = ref('')
 const loading = ref(false)
 const msgBox = ref(null)
 
+// 转人工会话（人工客服工作台）
+const panel = ref('history') // history / human
+const humanList = ref([])
+const activeSession = ref('')
+let humanTimer = null
+
+const inputPlaceholder = computed(() =>
+  panel.value === 'human' && activeSession.value
+    ? '回复消费者（发送后消费者端可实时看到）'
+    : '请输入问题，回车发送（例如：客户收到商品破损怎么赔付）'
+)
+
 function scrollBottom() {
   nextTick(() => { if (msgBox.value) msgBox.value.scrollTop = msgBox.value.scrollHeight })
 }
 
+function switchPanel(p) {
+  panel.value = p
+  messages.value = []
+  activeSession.value = ''
+  if (p === 'human') refreshHumanList()
+}
+
 async function loadHistory() {
   try {
-    const res = await fetchHistory({ userId: '', sessionId: '' })
+    // 只请求当前登录员工本人的历史；后端以 token 为准，忽略任意 userId（防互访）
+    const res = await fetchHistory({ userId: localStorage.getItem('zhida_username') || '', sessionId: '' })
     if (res.code === 0) history.value = res.data.history_list || []
   } catch (e) { /* 忽略 */ }
 }
@@ -99,9 +157,55 @@ function applyHistory(i) {
   scrollBottom()
 }
 
+// ---------- 转人工会话 ----------
+async function refreshHumanList() {
+  try {
+    const res = await fetchHumanSessions()
+    if (res.code === 0) humanList.value = res.data.items || []
+  } catch (e) { /* 忽略 */ }
+}
+
+async function openHumanSession(s) {
+  activeSession.value = s.session_id
+  try {
+    const res = await fetchHumanSession(s.session_id)
+    if (res.code === 0) {
+      messages.value = (res.data.messages || []).map((m) => ({
+        role: m.from === 'consumer' ? 'user' : 'staff',
+        content: m.text,
+        ts: m.ts
+      }))
+      scrollBottom()
+    }
+  } catch (e) { /* 忽略 */ }
+}
+
+async function sendHumanReplyText() {
+  const text = input.value.trim()
+  if (!text || !activeSession.value) return
+  loading.value = true
+  try {
+    const res = await sendHumanReply({ sessionId: activeSession.value, text })
+    if (res.code === 0) {
+      messages.value.push({ role: 'staff', content: text })
+      input.value = ''
+      refreshHumanList()
+      scrollBottom()
+    }
+  } catch (e) { /* 拦截器已提示 */ } finally {
+    loading.value = false
+  }
+}
+
+// ---------- 发送 ----------
 async function send() {
   const query = input.value.trim()
   if (!query || loading.value) return
+  // 人工会话面板：走员工回复消费者
+  if (panel.value === 'human' && activeSession.value) {
+    await sendHumanReplyText()
+    return
+  }
   loading.value = true
   input.value = ''
   try {
@@ -136,7 +240,13 @@ async function doLogout() {
 onMounted(() => {
   localStorage.setItem('zhida_emp_session', sessionId.value)
   loadHistory()
+  // 人工会话列表 5 秒轮询（新转人工会话及时出现）
+  humanTimer = setInterval(() => {
+    if (panel.value === 'human') refreshHumanList()
+  }, 5000)
 })
+
+onUnmounted(() => { if (humanTimer) clearInterval(humanTimer) })
 </script>
 
 <style scoped>
@@ -163,15 +273,27 @@ onMounted(() => {
 .admin-link { font-size: 13px; color: #1677ff; }
 .emp-body { flex: 1; display: flex; min-height: 0; }
 .history {
-  width: 240px; flex-shrink: 0; background: #fff; border-right: 1px solid #eef0f5;
+  width: 260px; flex-shrink: 0; background: #fff; border-right: 1px solid #eef0f5;
   overflow-y: auto; padding: 12px;
 }
-.h-title { font-size: 13px; color: #8a93a6; margin-bottom: 10px; padding-left: 4px; }
+.h-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.h-tab {
+  flex: 1; text-align: center; font-size: 13px; color: #8a93a6;
+  padding: 6px 0; border-radius: 6px; cursor: pointer; background: #f5f6fa;
+  position: relative;
+}
+.h-tab.on { background: #1677ff; color: #fff; font-weight: 600; }
+.badge {
+  position: absolute; top: -4px; right: 6px;
+  min-width: 16px; height: 16px; line-height: 16px; border-radius: 8px;
+  background: #ff4d4f; color: #fff; font-size: 11px; padding: 0 4px;
+}
 .h-empty { font-size: 13px; color: #c0c6d4; text-align: center; margin-top: 30px; }
 .h-item { padding: 10px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; }
 .h-item:hover { background: #f0f6ff; }
+.h-item.on { background: #e6f4ff; }
 .h-q { font-size: 13px; color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.h-meta { font-size: 12px; color: #9aa3b5; margin-top: 4px; }
+.h-meta { font-size: 12px; color: #9aa3b5; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg-area { flex: 1; overflow-y: auto; padding: 16px 24px; }
 .empty-tip { text-align: center; margin-top: 80px; color: #333; font-size: 15px; }
 .empty-tip .muted { color: #9aa3b5; font-size: 13px; margin-top: 8px; }

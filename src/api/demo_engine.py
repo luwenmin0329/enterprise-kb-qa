@@ -25,6 +25,13 @@ logger = logging.getLogger("zhida.api.demo_engine")
 # 文档检索最低相关分（校准 2026-09-15）：真实命中 ≥0.185，噪声 ≤0.148（如运营误命中商品资料库）
 _DOC_MIN_SCORE = 0.16
 
+# ---------- 转人工会话（Demo 内存；2026-09-16：员工端可查看并回复，形成人工客服接入闭环） ----------
+# key: session_id；value: {session_id, consumer_id, consumer_name, status, staff, staff_id, messages[]}
+HUMAN_SESSIONS: Dict[str, Dict[str, Any]] = {}
+_HUMAN_STAFF = "小安"
+_HUMAN_STAFF_ID = "K001"
+_HUMAN_KEYWORDS = ["转人工", "人工客服", "找人工", "接人工", "人工服务", "人工坐席", "人工服务"]
+
 
 def _call_tool_sync(tool_name: str, **params) -> Dict[str, Any]:
     """同步包装 B 的 MCP 工具统一入口（registry.call_tool 为 async）。
@@ -88,7 +95,7 @@ _CONSUMER_INTENTS: List[Dict[str, Any]] = [
     {"intent": "价保", "keywords": ["价保", "保价", "降价", "差价", "退差价"],
      "base_confidence": 0.74, "need_human": False},
     {"intent": "优惠券", "keywords": ["优惠券", "券", "满减", "折扣券", "用不了"],
-     "base_confidence": 0.35, "need_human": True},
+     "base_confidence": 0.7, "need_human": False},
 ]
 
 
@@ -182,6 +189,122 @@ def _consumer_doc_answer(query: str) -> tuple:
     return "该问题已为您转接人工客服，请稍候～", []
 
 
+def _consumer_coupon(query: str) -> tuple:
+    """优惠券：检索消费者可见规则文档 + 列出当前生效券（B 真实数据），不再一律转人工。
+
+    修复：此前优惠券意图被写死返回「转接人工客服」，导致券类问题全部人工。
+    现在组合：① 消费者可见文档（平台活动规则-消费者须知等）；② 当前生效券清单（load_coupons）。
+    """
+    parts: List[str] = []
+    tools: List[str] = []
+
+    # ① 消费者可见文档检索（过相关分阈值）
+    r = _call_tool_sync("confluence", user_role="消费者", endpoint="consumer",
+                        action="search_document", query=query, top_k=1)
+    if r["code"] == 0 and r["data"]["total"] > 0 \
+            and r["data"]["items"][0].get("score", 0) >= _DOC_MIN_SCORE:
+        d = r["data"]["items"][0]
+        parts.append(f"根据《{d['title']} {d['version']}》：{d['snippet']}")
+        tools.append("search_document")
+
+    # ② 当前生效券清单（B 的 coupons.json，状态=生效中）
+    active = [c for c in load_coupons() if c.get("status") == "生效中"]
+    if active:
+        lines = []
+        for c in active[:5]:
+            name = c.get("coupon_name") or c.get("coupon_id", "")
+            if c.get("type") == "满减" and c.get("threshold"):
+                name = f"{name}（满{c['threshold']:g}减{c.get('discount', 0):g}）"
+            if not c.get("stackable"):
+                name += "，不可叠加"
+            lines.append(name)
+        parts.append("当前生效的优惠券：" + "；".join(lines))
+        tools.append("list_coupons")
+
+    if parts:
+        return "，".join(parts) + "。若仍未解决您的问题，可回复“转人工”联系客服～", tools
+    return "优惠券相关问题已为您转接人工客服，请稍候～", []
+
+
+def _consumer_display_name(consumer_id: str) -> str:
+    """消费者ID → 展示名（反查 demo 用户表；未命中原样返回）"""
+    for u in dd.USERS:
+        if u.get("consumer_id") == consumer_id:
+            return u.get("username", consumer_id)
+    return consumer_id
+
+
+def _enter_human(session_id: str, consumer_id: str, query: str) -> Dict[str, Any]:
+    """消费者转人工：创建/续接人工会话，返回人工客服接入提示或客服最近回复。"""
+    sess = HUMAN_SESSIONS.get(session_id)
+    now = _now()
+    if sess is None:
+        HUMAN_SESSIONS[session_id] = {
+            "session_id": session_id,
+            "consumer_id": consumer_id,
+            "consumer_name": _consumer_display_name(consumer_id),
+            "status": "waiting",
+            "staff": _HUMAN_STAFF,
+            "staff_id": _HUMAN_STAFF_ID,
+            "messages": [{"from": "consumer", "text": query, "ts": now}],
+        }
+        answer = (f"已为您接入人工客服 {_HUMAN_STAFF}（工号 {_HUMAN_STAFF_ID}），"
+                  f"请描述您的问题，我会尽快为您跟进～")
+    else:
+        sess["messages"].append({"from": "consumer", "text": query, "ts": now})
+        last_staff = next((m for m in reversed(sess["messages"]) if m["from"] == "staff"), None)
+        if last_staff:
+            answer = f"客服{_HUMAN_STAFF}：{last_staff['text']}"
+        else:
+            answer = f"客服{_HUMAN_STAFF}：正在为您跟进，请稍候～"
+    return {"answer": answer, "confidence": 0.5, "need_human": True}
+
+
+def human_sessions_list() -> List[Dict[str, Any]]:
+    """转人工会话列表（员工端工作台）：按最后消息时间倒序"""
+    items: List[Dict[str, Any]] = []
+    for s in HUMAN_SESSIONS.values():
+        msgs = s["messages"]
+        items.append({
+            "session_id": s["session_id"],
+            "consumer_id": s["consumer_id"],
+            "consumer_name": s["consumer_name"],
+            "status": s["status"],
+            "staff": s.get("staff", ""),
+            "message_count": len(msgs),
+            "last_message": msgs[-1]["text"] if msgs else "",
+            "last_ts": msgs[-1]["ts"] if msgs else "",
+        })
+    items.sort(key=lambda x: x["last_ts"], reverse=True)
+    return items
+
+
+def human_session_messages(session_id: str) -> Optional[Dict[str, Any]]:
+    """员工端查看单个转人工会话的消息明细"""
+    s = HUMAN_SESSIONS.get(session_id)
+    if s is None:
+        return None
+    return {k: s.get(k) for k in ("session_id", "consumer_id", "consumer_name", "status", "staff", "messages")}
+
+
+def staff_reply(session_id: str, staff_name: str, text: str) -> bool:
+    """员工回复消费者（转人工会话）；成功返回 True"""
+    s = HUMAN_SESSIONS.get(session_id)
+    if s is None:
+        return False
+    s["messages"].append({"from": "staff", "text": text, "ts": _now(), "staff": staff_name})
+    s["status"] = "serving"
+    return True
+
+
+def consumer_human_replies(session_id: str, consumer_id: str) -> Optional[List[Dict[str, Any]]]:
+    """消费者轮询取人工客服新回复；会话不存在或非本人返回 None"""
+    s = HUMAN_SESSIONS.get(session_id)
+    if s is None or s["consumer_id"] != consumer_id:
+        return None
+    return [m for m in s["messages"] if m["from"] == "staff"]
+
+
 def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, Any]:
     """消费者问答（规则意图识别 + B 的 MCP 工具真实数据；TODO(联调): A 的 consumer_agent 交付后整体替换）"""
     q = query.strip()
@@ -192,12 +315,20 @@ def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, An
         _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.2, [], [])
         return {"answer": answer, "confidence": 0.2, "need_human": True}
 
+    # 转人工接入（2026-09-16）：命中转人工关键词 或 会话已处于人工服务中 → 走人工客服通道
+    # 员工端工作台可查看转人工会话并回复（/api/employee/human-sessions、/human-reply）
+    if any(w in q for w in _HUMAN_KEYWORDS) or session_id in HUMAN_SESSIONS:
+        result = _enter_human(session_id, consumer_id, q)
+        _log_chat(consumer_id, "消费者", "consumer", session_id, query,
+                  result["answer"], result["confidence"], [], [])
+        return result
+
     handlers = {
         "售前咨询": lambda: _consumer_presale(q),
         "物流查询": lambda: _consumer_logistics(q, consumer_id),
         "退换货": lambda: _consumer_doc_answer("退换货政策"),
         "价保": lambda: _consumer_doc_answer("价保规则"),
-        "优惠券": lambda: ("正在为您转接人工客服，请稍候～", []),
+        "优惠券": lambda: _consumer_coupon(q),
     }
     for item in _CONSUMER_INTENTS:
         if any(kw in q for kw in item["keywords"]):
@@ -206,10 +337,11 @@ def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, An
             _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, confidence, [], tools)
             return {"answer": answer, "confidence": confidence, "need_human": item["need_human"]}
 
-    # 未识别意图：低置信度转人工（SDD 3.1.1）
-    answer = "正在为您转接人工客服，请稍候～"
-    _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.2, [], [])
-    return {"answer": answer, "confidence": 0.2, "need_human": True}
+    # 未识别意图：给出可咨询范围引导（不直接甩「转接人工」，减少无效人工转接）
+    answer = ("抱歉，我暂时没有理解您的问题～您可以咨询：商品尺码/价格、物流配送、"
+              "退换货、价保、优惠券等；如需人工客服请回复“转人工”。")
+    _log_chat(consumer_id, "消费者", "consumer", session_id, query, answer, 0.3, [], [])
+    return {"answer": answer, "confidence": 0.3, "need_human": True}
 
 
 def consumer_history(consumer_id: str, session_id: str) -> List[Dict[str, Any]]:

@@ -14,3 +14,16 @@ export function fetchHistory({ userId, sessionId }) {
     params: { user_id: userId, session_id: sessionId }
   })
 }
+
+// ---------- 转人工会话（人工客服工作台，2026-09-16） ----------
+export function fetchHumanSessions() {
+  return http.get('/employee/human-sessions')
+}
+
+export function fetchHumanSession(sessionId) {
+  return http.get('/employee/human-session', { params: { session_id: sessionId } })
+}
+
+export function sendHumanReply({ sessionId, text }) {
+  return http.post('/employee/human-reply', { session_id: sessionId, text })
+}

@@ -60,6 +60,8 @@ def create_app() -> FastAPI:
         allow_origins=[
             "http://localhost:5173", "http://127.0.0.1:5173",
             "http://localhost:5174", "http://127.0.0.1:5174",
+            # 局域网访问（vite --host 后手机/局域网设备访问；2026-09-16 补充，本机真实 IP 192.168.10.40）
+            "http://192.168.10.9:5173", "http://192.168.10.9:5174",
         ],
         allow_credentials=True,
         allow_methods=["*"],

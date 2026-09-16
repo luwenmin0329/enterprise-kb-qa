@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 // 员工端路由（SDD 3.1.4 路由表 + 8.2 页面清单）
 const routes = [
-  { path: '/', redirect: '/employee/chat' },
+  { path: '/', redirect: '/login' },
   { path: '/login', name: 'login', component: () => import('../views/Login.vue'), meta: { public: true } },
   { path: '/employee/chat', name: 'employee-chat', component: () => import('../views/chat/Chat.vue'), meta: { title: '员工对话' } },
   { path: '/admin/dashboard', name: 'dashboard', component: () => import('../views/admin/Dashboard.vue'), meta: { title: '统计面板', admin: true } },
