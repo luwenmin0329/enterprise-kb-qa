@@ -22,7 +22,7 @@
 
       <template v-for="(m, i) in messages" :key="i">
         <MessageBubble :content="m.content" :role="m.role" />
-        <TransferTip v-if="m.needHuman" />
+        <TransferTip v-if="m.needHuman" :done="m.human" />
       </template>
 
       <div v-if="loading" class="loading">AI 正在思考…</div>
@@ -61,11 +61,11 @@
 
 <script setup>
 // AI 智能客服对话窗（消费者端）：参照「网上购物商城」AI 客服弹窗样式
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { Service, Refresh } from '@element-plus/icons-vue'
 import MessageBubble from './MessageBubble.vue'
 import TransferTip from './TransferTip.vue'
-import { fetchHistory, sendChat } from '../api/chat'
+import { fetchHistory, sendChat, fetchHumanReplies } from '../api/chat'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
@@ -82,15 +82,50 @@ const input = ref('')
 const loading = ref(false)
 const msgBox = ref(null)
 
+// 转人工：人工客服接入后轮询员工端回复（2026-09-16）
+const humanMode = ref(false)
+let pollTimer = null
+
 function resetSession() {
   sessionId.value = 'sess_' + Date.now().toString(36)
   localStorage.setItem('zhida_consumer_id', consumerId.value)
   localStorage.setItem('zhida_session_id', sessionId.value)
+  stopPolling()
+  humanMode.value = false
   loadHistory()
 }
 
 function clearAll() {
   messages.value = []
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null }
+}
+
+// 转人工后：每 4 秒拉取人工客服新回复（员工端工作台回复后此处可见）
+async function pollHumanReplies() {
+  if (!humanMode.value) return
+  try {
+    const res = await fetchHumanReplies({ sessionId: sessionId.value, consumerId: consumerId.value })
+    if (res.code === 0 && res.data.serving) {
+      const seen = new Set(messages.value.map((m) => m.key || ''))
+      for (const r of res.data.replies || []) {
+        const key = `staff_${r.ts}`
+        if (!seen.has(key)) {
+          messages.value.push({ role: 'staff', content: r.text, key })
+          scrollBottom()
+        }
+      }
+    }
+  } catch (e) { /* 轮询失败忽略 */ }
+}
+
+function startPolling() {
+  stopPolling()
+  humanMode.value = true
+  pollHumanReplies()
+  pollTimer = setInterval(pollHumanReplies, 4000)
 }
 
 async function refreshHistory() {
@@ -107,11 +142,18 @@ async function loadHistory() {
   try {
     const res = await fetchHistory({ consumerId: consumerId.value, sessionId: '' })
     if (res.code === 0) {
-      messages.value = (res.data.history_list || []).map((c) => ({
+      const list = res.data.history_list || []
+      messages.value = list.map((c) => ({
         role: 'user', content: c.query
-      })).concat((res.data.history_list || []).map((c) => ({
-        role: 'ai', content: c.answer, needHuman: c.confidence < 0.4
+      })).concat(list.map((c) => ({
+        role: 'ai', content: c.answer, needHuman: c.confidence < 0.4,
+        human: (c.answer || '').includes('已为您接入人工客服')
       })))
+      // 会话已转人工：拉取已有客服回复并启动轮询（页面刷新后恢复人工模式）
+      const last = list[list.length - 1]
+      if (last && (last.answer || '').includes('已为您接入人工客服')) {
+        startPolling()
+      }
       scrollBottom()
     }
   } catch (e) {
@@ -133,11 +175,15 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
+      const human = (res.data.answer || '').includes('已为您接入人工客服')
       messages.value.push({
         role: 'ai',
         content: res.data.answer,
-        needHuman: res.data.need_human
+        needHuman: res.data.need_human,
+        human
       })
+      // 已转人工：启动客服回复轮询（人工客服接入闭环）
+      if (res.data.need_human) startPolling()
     } else {
       messages.value.push({ role: 'ai', content: `服务开小差了（${res.message}），请稍后再试` })
     }
@@ -154,6 +200,8 @@ onMounted(() => {
   localStorage.setItem('zhida_session_id', sessionId.value)
   loadHistory()
 })
+
+onUnmounted(stopPolling)
 </script>
 
 <style scoped>

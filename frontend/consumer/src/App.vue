@@ -1,10 +1,17 @@
 <template>
-  <!-- 消费者端根组件：根据路由展示商城首页或全屏对话页 -->
+  <!-- 消费者端根组件：路由容器 + 全局 AI 客服悬浮球/对话窗（所有页面可见，2026-09-16） -->
   <router-view />
+  <ChatBall v-model:visible="chatVisible" />
+  <ChatWindow v-model:visible="chatVisible" />
 </template>
 
 <script setup>
-// App.vue 仅作为路由容器
+// App.vue：路由容器 + 全局 AI 客服（悬浮球与对话窗挂根组件，首页/搜索/购物车/订单等所有界面可用）
+import { ref } from 'vue'
+import ChatBall from './components/ChatBall.vue'
+import ChatWindow from './components/ChatWindow.vue'
+
+const chatVisible = ref(false)
 </script>
 
 <style>

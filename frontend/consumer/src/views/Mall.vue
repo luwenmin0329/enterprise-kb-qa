@@ -100,10 +100,6 @@
         <div class="panel-notice">公告：近期物流高峰期，请您耐心等待</div>
       </aside>
     </div>
-
-    <!-- 右下角 AI 客服悬浮球 + 对话窗 -->
-    <ChatBall v-model:visible="chatVisible" />
-    <ChatWindow v-model:visible="chatVisible" />
   </div>
 </template>
 
@@ -114,15 +110,12 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ShoppingCart, Location, List, Setting } from '@element-plus/icons-vue'
-import ChatBall from '../components/ChatBall.vue'
-import ChatWindow from '../components/ChatWindow.vue'
 import { fetchHome } from '../api/shop'
 import { cartCount, categories as localCategories, hotTags as localHotTags, products as localProducts } from '../data/shop'
 import { clearLogin, getLoginUsername, isLoggedIn } from '../api/auth'
 
 const router = useRouter()
 const searchText = ref('')
-const chatVisible = ref(false)
 
 // 登录态（游客可浏览；登录入口在顶部导航，详见 /login）
 const loggedIn = ref(isLoggedIn())
