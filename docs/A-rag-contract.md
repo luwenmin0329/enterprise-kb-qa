@@ -249,3 +249,69 @@ def hybrid_retrieve(query: str, user_role: str, endpoint: str, top_k: int = 5) -
 - **LangGraph State 字段**：第 6 轮前冻结
 
 两个冻结点一经定稿即通知全组；之后任何改动必须三方确认。
+
+---
+
+## 五、最终交付契约补充（2026-09-17 联调后确认）
+
+### 5.1 use_real_agent 开关（.env 控制）
+
+- `src/config/settings.py`：`use_real_agent: bool = False`（默认 False，不破坏现有行为）
+- `.env` 配 `USE_REAL_AGENT=true` → 走 A 的真实 Agent；False → 走 C 的 demo_engine 降级
+- 用途：C 的 pytest（`tests/conftest.py` 读 `settings.use_real_agent`）、API 路由切换
+- 属 A 负责的 .env 冻结点，改配置需群里同步
+
+### 5.2 C 的路由调用约定（与真实签名一致）
+
+```python
+# 消费者端（C 的 M4-4）
+from src.agents.consumer_agent import run_consumer_agent
+result = await run_consumer_agent(
+    req.query,
+    session_id=req.session_id,
+    consumer_id=req.consumer_id,   # 身份 + 订单归属校验（函数内部走 graph config）
+)
+# result: dict，取 answer / confidence / need_human（另有 level / intent / retrieval_result）
+
+# 员工端（C 的 M4-5）
+from src.agents.employee_agent import dispatch   # 或 .handler 别名
+result = await dispatch(
+    req.query,
+    user_role=req.user_role,
+    session_id=req.session_id,
+)
+# result: dict，取 answer / reference_list / confidence / tools_called(List[Dict]→List[str] 转换)
+```
+
+完整映射表与差异清单见 `docs/integration-example.md`。
+
+### 5.3 reference_list 最终契约
+
+文档引用（`citation.build_references`）：
+
+```json
+{"chunk_id": "doc004_chunk001", "doc_id": "doc004", "source": "after_sales_sop",
+ "version": "v4.1", "snippet": "前80字……", "source_label": "售后SOP"}
+```
+
+工单引用（`citation.build_ticket_references`，仅售后 Agent 产生）：
+
+```json
+{"ticket_id": "T20260001", "solution": "…BP-03全额退款…", "dispute_type": "商品破损", "result": "已退款"}
+```
+
+- `source` 已去 `confluence://` 协议前缀；`source_label` 为中文标签（可选字段，前端暂不读）
+- 工单引用**无 doc_id / version 键**：C 的 CitationCard 以「doc_id 是否存在」判别文档/工单卡片
+- 合并顺序：文档在前、工单在后；工单按 ticket_id 去重；券信息只进答案正文不进引用
+- 已知待对齐：CitationCard 渲染 `v{{ ref.version }}` 与 version="v4.1" 会双 v，待 C 定谁改
+
+### 5.4 已知边界（Demo 约定，2026-09-17 确认）
+
+| 边界 | 结论 |
+|---|---|
+| 工具路径置信度（SDD 未定义） | 成功+有结果→0.9；成功空结果 / 1001 缺参数 / 5002 不存在→0.3（反问不转人工）；1003 越权及其他失败→0.2（转人工） |
+| 案例 3 券异常归口 | 意图 prompt 明确券咨询归「价保」→ RAG 分支；消费者语料无券规则 → 低置信转人工（SDD 14.3 期望行为） |
+| 案例 3 置信度边界 | 原 query（无券码）conf=0.466 不转人工（命中价保规则 doc012 的券相关片段）；券码 query（CP2026888）conf≈0.25 稳定转人工；conf=0.405 压线 0.4 不触发——公式边界行为正确 |
+| 检索相似度下限 | `RETRIEVAL_SIM_FLOOR=0.5`（constants.py，SDD 13.2「相似度过低→4002」）；低于下限不计命中 |
+| BM25 准入 | 有效词（≥2 字）集合重叠判定命中，分数只排序（小语料负 idf 与 OOV 单字噪声见 retriever 注释） |
+| 员工端入口命名 | 实现为 `dispatch`（计划文档写 run_employee_agent）；`handler.py` 为兼容别名，两种 import 等价 |
