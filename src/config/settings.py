@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     claude_api_key: str = ""
     llm_timeout: int = 30             # 单次 LLM 调用超时（秒，SDD 5.4）
 
+    # 是否走真实 Agent（False 走 demo_engine 降级，True 走 A 的 Agent；默认 False 不破坏现有行为）
+    # 联调/测试用：C 在 .env 里配 USE_REAL_AGENT=true 开启（2026-09-17 新增，.env 冻结由 A 负责）
+    use_real_agent: bool = False
+
     # ── Embedding 配置（SDD-SUPPLEMENT 1.3）──
     # 方案A（推荐）：用在线模型名，首次运行自动下载（约 1.3GB）
     # 方案B：网络受限时填本地模型路径（优先于在线下载）
