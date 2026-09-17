@@ -145,7 +145,7 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
-      const human = (res.data.answer || '').includes('已为您接入人工客服')
+      const human = humanMode.value || (res.data.answer || '').includes('已为您接入人工客服')
       messages.value.push({
         role: 'ai',
         content: res.data.answer,

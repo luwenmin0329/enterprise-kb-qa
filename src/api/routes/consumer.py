@@ -34,6 +34,17 @@ async def chat(req: ConsumerChatRequest):
     返回：answer / confidence / need_human（SDD 5.2.2）。
     need_human=True 时接入转人工会话（HUMAN_SESSIONS），员工端可查看并回复（闭环保留）。
     """
+    # 转人工短路（2026-09-17 修复）：会话已在人工服务中 → 直接走人工通道。
+    # 此前转人工后用户消息仍过 Agent（无 key 时意图识别失败再次转人工、有 key 时可能被
+    # 识别成普通意图导致 need_human=False），员工端看不到后续消息、前端重复弹"正在转接"。
+    if req.session_id in demo_engine.HUMAN_SESSIONS:
+        result = demo_engine._enter_human(req.session_id, req.consumer_id, req.query)
+        demo_engine._log_chat(
+            req.consumer_id, "消费者", "consumer", req.session_id,
+            req.query, result["answer"], result["confidence"], [], [],
+        )
+        return ok(ConsumerChatResult(**result).model_dump())
+
     if settings.use_real_agent:
         try:
             final = await run_consumer_agent(
