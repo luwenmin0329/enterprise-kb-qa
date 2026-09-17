@@ -11,9 +11,11 @@
 - 返回含 solution（处理方案），供售后纠纷 Agent 引用（SDD 6.2）；
 - 空结果返回 {"total": 0, "message": "未找到同类案例"}（SDD 12.4）。
 
-[SDD 8.4 补丁 2026-09-15，C 侧联调确认后落地] search 场景对每条被 _ticket_visible
-剔除的工单写 unauthorized_log + logger.warning（保留静默过滤、不中断查询）；
-get_ticket 越权走基类 PermissionDenied + 审计日志（已有）。补丁待 B 复核。
+[SDD 8.4 审计 2026-09-15 C 侧补丁，2026-09-17 B 复核优化]
+- get_ticket 越权：走基类 PermissionDenied + 单条 unauthorized_log（已有，不变）；
+- search_ticket 静默过滤：属正常 RBAC 行为，非"越权访问尝试"，原补丁逐条写审计
+  导致每次客服搜索产生 50 条重复日志（日志膨胀）。B 复核后改为：过滤数 > 0 时
+  仅写一条汇总审计（resource_id=ticket_sensitive，备注过滤数量），避免膨胀。
 
 actions：
     search_ticket(dispute_type=None, query=None, top_k=5)
@@ -82,12 +84,17 @@ class TicketTool(BaseTool):
 
     def _search(self, dispute_type: str | None, query: str | None, top_k: int, user_role: str) -> dict:
         visible = []
+        filtered_count = 0
         for t in load_tickets():
             if _ticket_visible(t, user_role):
                 visible.append(t)
             else:
-                # SDD 8.4 补丁：越权工单静默过滤 + 逐条审计日志（不抛异常，不中断查询）
-                self._log_filtered_unauthorized(t, user_role)
+                filtered_count += 1
+
+        # SDD 8.4：search 静默过滤属正常 RBAC，仅写一条汇总审计（避免逐条膨胀）
+        if filtered_count > 0:
+            self._log_search_filter_summary(filtered_count, user_role)
+
         if dispute_type:
             visible = [t for t in visible if t.get("dispute_type") == dispute_type]
 
@@ -109,20 +116,18 @@ class TicketTool(BaseTool):
             return {"total": 0, "items": [], "message": "未找到同类案例"}
         return {"total": len(items), "items": items, "message": "ok"}
 
-    def _log_filtered_unauthorized(self, ticket: dict, user_role: str) -> None:
-        """SDD 8.4 越权审计：search 场景对每个被剔除的工单记 unauthorized_log + warning。
+    def _log_search_filter_summary(self, filtered_count: int, user_role: str) -> None:
+        """SDD 8.4 越权审计：search 静默过滤写一条汇总日志（非逐条）。
 
         说明：保持「静默过滤、不抛异常」的既有行为；user_id 由 Agent 层经 _run 透传后填入（当前为空）。
         """
-        resource = RESOURCE_TICKET_SENSITIVE if ticket.get("is_sensitive") else RESOURCE_TICKET_PUBLIC
-        logger.warning("search_ticket 越权工单被静默过滤: user_role=%s ticket=%s resource=%s",
-                       user_role, ticket["ticket_id"], resource)
+        logger.info("search_ticket 静默过滤 %d 条无权工单: user_role=%s", filtered_count, user_role)
         try:
             with get_db() as db:
                 db.add(UnauthorizedLog(
                     user_id=None,
                     user_role=user_role,
-                    resource_id=resource,
+                    resource_id=RESOURCE_TICKET_SENSITIVE,
                     endpoint="employee",
                     tool_name="ticket",
                 ))
