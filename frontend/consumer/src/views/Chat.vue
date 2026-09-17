@@ -24,7 +24,7 @@
       </div>
       <template v-for="(m, i) in messages" :key="i">
         <MessageBubble :content="m.content" :role="m.role" />
-        <TransferTip v-if="m.needHuman" :done="m.human" />
+        <TransferTip v-if="m.needHuman && m.transferTip" :done="m.human" />
       </template>
       <div v-if="loading" class="loading">AI 正在思考…</div>
     </main>
@@ -145,12 +145,17 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
-      const human = humanMode.value || (res.data.answer || '').includes('已为您接入人工客服')
+      // 首次转人工：保留 AI 接入话术 + 绿色接入提示条；
+      // 转人工后（humanMode）：客服跟进话术用「人工客服」青色气泡展示（去"客服小安："前缀）
+      const firstTransfer = res.data.need_human && !humanMode.value
+      const isStaffReply = humanMode.value || (res.data.answer || '').includes('已为您接入人工客服')
+      const useStaff = !firstTransfer && isStaffReply
       messages.value.push({
-        role: 'ai',
-        content: res.data.answer,
+        role: useStaff ? 'staff' : 'ai',
+        content: useStaff ? (res.data.answer || '').replace(/^客服小安：/, '') : res.data.answer,
         needHuman: res.data.need_human,
-        human
+        human: isStaffReply,
+        transferTip: firstTransfer
       })
       // 已转人工：启动客服回复轮询（人工客服接入闭环）
       if (res.data.need_human) startPolling()

@@ -297,6 +297,20 @@ def staff_reply(session_id: str, staff_name: str, text: str) -> bool:
     return True
 
 
+def end_human_session(session_id: str, staff_name: str) -> bool:
+    """员工结束人工会话（2026-09-17）：会话从工作台移除。
+
+    结束后的会话：员工端列表不再展示；消费者端再发消息不再短路人工通道，
+    回到正常 AI 问答（HUMAN_SESSIONS 中已不存在）。
+    """
+    sess = HUMAN_SESSIONS.pop(session_id, None)
+    if sess is None:
+        return False
+    logger.info("人工会话已结束 session_id=%s staff=%s consumer=%s",
+                session_id, staff_name, sess.get("consumer_id", ""))
+    return True
+
+
 def consumer_human_replies(session_id: str, consumer_id: str) -> Optional[List[Dict[str, Any]]]:
     """消费者轮询取人工客服新回复；会话不存在或非本人返回 None"""
     s = HUMAN_SESSIONS.get(session_id)

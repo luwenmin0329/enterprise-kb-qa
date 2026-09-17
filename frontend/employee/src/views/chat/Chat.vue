@@ -86,6 +86,8 @@
       <el-input v-model="input" type="textarea" :rows="2" resize="none"
                 :placeholder="inputPlaceholder"
                 :disabled="loading" @keydown.enter.exact.prevent="send" />
+      <el-button v-if="panel === 'human' && activeSession" type="danger" plain
+                 :disabled="loading" @click="endHuman">结束对话</el-button>
       <el-button type="primary" :loading="loading" :disabled="!input.trim()" @click="send">
         {{ panel === 'human' && activeSession ? '回复消费者' : '发送' }}
       </el-button>
@@ -100,7 +102,7 @@ import MessageBubble from '../../components/MessageBubble.vue'
 import CitationCard from '../../components/CitationCard.vue'
 import ConfidenceTag from '../../components/ConfidenceTag.vue'
 import FeedbackButtons from '../../components/FeedbackButtons.vue'
-import { fetchHistory, sendChat, fetchHumanSessions, fetchHumanSession, sendHumanReply } from '../../api/chat'
+import { fetchHistory, sendChat, fetchHumanSessions, fetchHumanSession, sendHumanReply, endHumanSession } from '../../api/chat'
 import { logout } from '../../api/auth'
 
 const router = useRouter()
@@ -171,7 +173,7 @@ async function openHumanSession(s) {
     const res = await fetchHumanSession(s.session_id)
     if (res.code === 0) {
       messages.value = (res.data.messages || []).map((m) => ({
-        role: m.from === 'consumer' ? 'user' : 'staff',
+        role: m.from === 'consumer' ? 'consumer' : 'staff',
         content: m.text,
         ts: m.ts
       }))
@@ -195,6 +197,17 @@ async function sendHumanReplyText() {
   } catch (e) { /* 拦截器已提示 */ } finally {
     loading.value = false
   }
+}
+
+// 结束对话（2026-09-17）：结束当前人工会话，会话从工作台移除，消费者回到 AI 通道
+async function endHuman() {
+  if (!activeSession.value) return
+  try {
+    await endHumanSession({ sessionId: activeSession.value })
+  } catch (e) { /* 拦截器已提示 */ }
+  messages.value = []
+  activeSession.value = ''
+  refreshHumanList()
 }
 
 // ---------- 发送 ----------

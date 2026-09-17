@@ -27,3 +27,8 @@ export function fetchHumanSession(sessionId) {
 export function sendHumanReply({ sessionId, text }) {
   return http.post('/employee/human-reply', { session_id: sessionId, text })
 }
+
+// 结束人工会话（2026-09-17：客服工作台"结束对话"）
+export function endHumanSession({ sessionId }) {
+  return http.post('/employee/human-end', { session_id: sessionId })
+}

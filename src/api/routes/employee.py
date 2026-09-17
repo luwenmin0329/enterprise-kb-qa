@@ -30,6 +30,11 @@ class HumanReplyRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=500)
 
 
+class HumanEndRequest(BaseModel):
+    """员工结束转人工会话（2026-09-17）"""
+    session_id: str = Field(..., min_length=1, max_length=64)
+
+
 @router.post("/chat", summary="员工问答")
 async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_current_user_optional)):
     """员工问答（A 联调约定，2026-09-16）：
@@ -118,3 +123,15 @@ def human_reply(req: HumanReplyRequest, user: dict = Depends(get_current_user)):
     if not demo_engine.staff_reply(req.session_id, staff_name, req.text):
         raise ApiException(code=1004, message="会话不存在或已关闭", http_status=404)
     return ok({"saved": True, "staff": staff_name})
+
+
+@router.post("/human-end", summary="员工结束转人工会话")
+def human_end(req: HumanEndRequest, user: dict = Depends(get_current_user)):
+    """员工结束人工会话（2026-09-17：客服工作台"结束对话"按钮）。
+
+    会话从工作台移除；消费者端再发消息回到正常 AI 问答通道。
+    """
+    staff_name = str(user.get("sub", "客服"))
+    if not demo_engine.end_human_session(req.session_id, staff_name):
+        raise ApiException(code=1004, message="会话不存在或已关闭", http_status=404)
+    return ok({"ended": True})
