@@ -7,11 +7,10 @@
 
 <script setup>
 // App.vue：路由容器 + 全局 AI 客服（悬浮球与对话窗挂根组件，首页/搜索/购物车/订单等所有界面可用）
-import { ref } from 'vue'
+// chatVisible 为共享状态（src/state/chat.js），供页面组件（如首页「问AI」按钮）调用 openChat 打开
 import ChatBall from './components/ChatBall.vue'
 import ChatWindow from './components/ChatWindow.vue'
-
-const chatVisible = ref(false)
+import { chatVisible } from './state/chat'
 </script>
 
 <style>

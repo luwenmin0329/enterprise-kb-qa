@@ -51,7 +51,7 @@
           <div class="hero-text">
             <h1 class="hero-title">AI 智能客服，7×24 小时在线</h1>
             <p class="hero-sub">可以咨询售前、物流、退换货、价保等问题</p>
-            <button class="hero-ask-btn" @click="chatVisible = true">问AI</button>
+            <button class="hero-ask-btn" @click="openChat">问AI</button>
           </div>
           <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 200 140" width="200" height="140">
@@ -113,6 +113,7 @@ import { ShoppingCart, Location, List, Setting } from '@element-plus/icons-vue'
 import { fetchHome } from '../api/shop'
 import { cartCount, categories as localCategories, hotTags as localHotTags, products as localProducts } from '../data/shop'
 import { clearLogin, getLoginUsername, isLoggedIn } from '../api/auth'
+import { openChat } from '../state/chat'
 
 const router = useRouter()
 const searchText = ref('')
