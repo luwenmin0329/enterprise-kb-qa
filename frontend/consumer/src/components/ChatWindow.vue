@@ -21,7 +21,7 @@
       </div>
 
       <template v-for="(m, i) in messages" :key="i">
-        <MessageBubble :content="m.content" :role="m.role" />
+        <MessageBubble v-if="m.content !== ''" :content="m.content" :role="m.role" />
         <TransferTip v-if="m.needHuman && m.transferTip" :done="m.human" />
       </template>
 
@@ -140,18 +140,28 @@ function scrollBottom() {
 
 async function loadHistory() {
   try {
-    const res = await fetchHistory({ consumerId: consumerId.value, sessionId: '' })
+    const res = await fetchHistory({ consumerId: consumerId.value, sessionId: sessionId.value })
     if (res.code === 0) {
       const list = res.data.history_list || []
       messages.value = list.map((c) => ({
         role: 'user', content: c.query
-      })).concat(list.map((c) => ({
-        role: 'ai', content: c.answer, needHuman: c.confidence < 0.4,
-        human: (c.answer || '').includes('已为您接入人工客服')
-      })))
+      })).concat(list.map((c) => {
+        // 历史里的员工回复（"客服小安：…"）用人工客服青色气泡展示（2026-09-17）
+        const ans = c.answer || ''
+        const isStaff = ans.includes('客服小安')
+        const isTransferNote = ans.includes('已为您接入人工客服')
+        return {
+          role: isStaff ? 'staff' : 'ai',
+          // 转接提示历史：本体留空，由绿色 TransferTip 展示，避免白泡重复接入话术（2026-09-17）
+          content: isStaff ? ans.replace(/^客服小安：/, '') : (isTransferNote ? '' : ans),
+          needHuman: c.confidence < 0.4 || isTransferNote,
+          human: isTransferNote,
+          transferTip: isTransferNote
+        }
+      }))
       // 会话已转人工：拉取已有客服回复并启动轮询（页面刷新后恢复人工模式）
       const last = list[list.length - 1]
-      if (last && (last.answer || '').includes('已为您接入人工客服')) {
+      if (last && ((last.answer || '').includes('已为您接入人工客服') || (last.answer || '').includes('客服小安'))) {
         startPolling()
       }
       scrollBottom()
@@ -175,18 +185,27 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
-      // 首次转人工：保留 AI 接入话术 + 绿色接入提示条；
-      // 转人工后（humanMode）：客服跟进话术用「人工客服」青色气泡展示（去"客服小安："前缀）
-      const firstTransfer = res.data.need_human && !humanMode.value
-      const isStaffReply = humanMode.value || (res.data.answer || '').includes('已为您接入人工客服')
+      // 首次转人工：消息本体留空，由绿色 TransferTip 显示接入提示，避免与接入话术重复（2026-09-17）
+      // 已有会话（answer 含"客服小安："）：不算首次转接，按人工客服青色气泡展示跟进话术
+      const ans = res.data.answer || ''
+      const firstTransfer = res.data.need_human && !humanMode.value && !ans.includes('客服小安')
+      const isStaffReply = humanMode.value || ans.includes('已为您接入人工客服') || ans.includes('客服小安')
       const useStaff = !firstTransfer && isStaffReply
-      messages.value.push({
-        role: useStaff ? 'staff' : 'ai',
-        content: useStaff ? (res.data.answer || '').replace(/^客服小安：/, '') : res.data.answer,
-        needHuman: res.data.need_human,
-        human: isStaffReply,
-        transferTip: firstTransfer
-      })
+      // 人工模式下的客服"最近回复"由轮询拉取展示；此处不再 push，避免与轮询重复（2026-09-17）
+      // 仅"正在为您跟进"轻提示即时显示（该条不在轮询 replies 中，不会重复）
+      const skipPush = useStaff && humanMode.value && !ans.includes('正在为您跟进')
+      if (!skipPush) {
+        const content = firstTransfer
+          ? ''
+          : (useStaff ? ans.replace(/^客服小安：/, '') : ans)
+        messages.value.push({
+          role: useStaff ? 'staff' : 'ai',
+          content,
+          needHuman: res.data.need_human,
+          human: isStaffReply,
+          transferTip: firstTransfer
+        })
+      }
       // 已转人工：启动客服回复轮询（人工客服接入闭环）
       if (res.data.need_human) startPolling()
     } else {

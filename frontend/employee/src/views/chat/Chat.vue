@@ -169,8 +169,14 @@ async function refreshHumanList() {
 
 async function openHumanSession(s) {
   activeSession.value = s.session_id
+  await refreshOpenHuman()
+}
+
+// 轮询当前打开的人工会话消息（消费者新消息实时可见；全量重渲染防漏消息，2026-09-17）
+async function refreshOpenHuman() {
+  if (!activeSession.value) return
   try {
-    const res = await fetchHumanSession(s.session_id)
+    const res = await fetchHumanSession(activeSession.value)
     if (res.code === 0) {
       messages.value = (res.data.messages || []).map((m) => ({
         role: m.from === 'consumer' ? 'consumer' : 'staff',
@@ -253,9 +259,12 @@ async function doLogout() {
 onMounted(() => {
   localStorage.setItem('zhida_emp_session', sessionId.value)
   loadHistory()
-  // 人工会话列表 5 秒轮询（新转人工会话及时出现）
+  // 人工会话列表 5 秒轮询（新转人工会话及时出现；已打开会话同步消费者新消息）
   humanTimer = setInterval(() => {
-    if (panel.value === 'human') refreshHumanList()
+    if (panel.value === 'human') {
+      refreshHumanList()
+      refreshOpenHuman()
+    }
   }, 5000)
 })
 
