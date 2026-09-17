@@ -13,7 +13,7 @@ from .. import demo_engine
 from ..response import ApiException, ok
 from ..schemas.chat import EmployeeChatRequest, EmployeeChatResult, HistoryItem
 from .auth import get_current_user, get_current_user_optional
-from src.agents.employee_agent.handler import run_employee_agent
+from src.agents.employee_agent.handler import dispatch
 
 router = APIRouter(prefix="/api/employee", tags=["员工端"])
 
@@ -36,7 +36,7 @@ async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_curr
     if req.user_role not in ("客服", "运营", "新人", "管理员"):
         raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
 
-    final = await run_employee_agent(
+    final = await dispatch(
         req.query, session_id=req.session_id, user_role=req.user_role,
     )
     answer = str(final.get("answer") or "未能识别问题类型，请选择：售后纠纷 / 运营规则 / 新人培训。")
