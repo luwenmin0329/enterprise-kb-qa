@@ -13,7 +13,7 @@ from .. import demo_engine
 from ..response import ApiException, ok
 from ..schemas.chat import EmployeeChatRequest, EmployeeChatResult, HistoryItem
 from .auth import get_current_user, get_current_user_optional
-from src.agents.employee_agent.handler import dispatch
+from src.agents.employee_agent.dispatcher import dispatch
 
 router = APIRouter(prefix="/api/employee", tags=["员工端"])
 
