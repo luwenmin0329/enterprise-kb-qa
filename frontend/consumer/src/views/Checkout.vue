@@ -48,6 +48,26 @@
         </div>
       </div>
 
+      <!-- 优惠券（2026-09-18 修复：已领券可选，下单抵扣） -->
+      <div class="card">
+        <div class="card-title">优惠券</div>
+        <template v-if="myCoupons.length">
+          <div v-for="cp in myCoupons" :key="cp.coupon_id" class="coupon-item"
+               :class="{ on: selectedCouponId === cp.coupon_id }" @click="selectCoupon(cp)">
+            <span class="radio" :class="{ on: selectedCouponId === cp.coupon_id }"></span>
+            <div class="coupon-info">
+              <div class="cname">{{ couponText(cp) }}</div>
+              <div class="cdesc">{{ cp.coupon_name || cp.scope || '优惠券' }}</div>
+            </div>
+            <span class="cdiscount" v-if="selectedCouponId === cp.coupon_id">-¥{{ couponDiscount.toFixed(2) }}</span>
+          </div>
+        </template>
+        <div v-else class="no-coupon">
+          暂无可用优惠券（可在「优惠券」页领取，满额券需满足门槛）
+          <router-link to="/coupon" class="go-coupon">去领券</router-link>
+        </div>
+      </div>
+
       <!-- 备注 -->
       <div class="card">
         <div class="card-title">订单备注</div>
@@ -57,8 +77,9 @@
 
       <!-- 提交栏 -->
       <div class="submit-bar">
-        <span class="summary">共 {{ payableItems.length }} 种 / {{ totalQty }} 件，合计
-          <b class="amount">¥{{ totalAmount.toLocaleString() }}</b></span>
+        <span class="summary">共 {{ payableItems.length }} 种 / {{ totalQty }} 件
+          <template v-if="couponDiscount > 0">，券减 <b class="discount">¥{{ couponDiscount.toFixed(2) }}</b></template>，合计
+          <b class="amount">¥{{ payAmount.toLocaleString() }}</b></span>
         <button class="submit" :disabled="!selectedId || submitting" @click="submit">
           {{ submitting ? '提交中…' : '提交订单' }}
         </button>
@@ -83,13 +104,17 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
 import { cartItems, cartTotal } from '../data/shop'
-import { createOrder, fetchAddresses, payOrder } from '../api/shop'
+import { createOrder, fetchAddresses, fetchMyCoupons, payOrder } from '../api/shop'
 
 const router = useRouter()
 const addresses = ref([])
 const selectedId = ref(null)
 const remark = ref('')
 const submitting = ref(false)
+
+// 优惠券（2026-09-18 修复）：我的已领券 + 选中券 + 前端抵扣预览
+const myCoupons = ref([])
+const selectedCouponId = ref('')
 
 // 可结算商品 = 购物车中 id 以 P 开头（B 商品）的条目
 // 注意：cartItems 是 reactive 数组（data/shop.js 导出），直接 .filter，无 .value
@@ -98,6 +123,40 @@ const blockedCount = computed(() => cartItems.length - payableItems.value.length
 const totalQty = computed(() => payableItems.value.reduce((s, it) => s + it.qty, 0))
 const totalAmount = computed(() => payableItems.value.reduce((s, it) => s + it.price * it.qty, 0))
 
+/** 券抵扣金额（与后端 _coupon_discount 一致：满减/折扣/免运费） */
+function discountOf(cp, total) {
+  const type = cp.type || '满减'
+  const d = Number(cp.discount) || 0
+  if (type === '折扣' && d > 0 && d < 1) return Math.round(total * (1 - d) * 100) / 100
+  return Math.min(d, total)
+}
+const couponDiscount = computed(() => {
+  const cp = myCoupons.value.find((c) => c.coupon_id === selectedCouponId.value)
+  if (!cp) return 0
+  const total = totalAmount.value
+  if (total < Number(cp.threshold || 0)) return 0
+  return discountOf(cp, total)
+})
+const payAmount = computed(() => Math.max(totalAmount.value - couponDiscount.value, 0))
+
+function couponText(cp) {
+  const type = cp.type || '满减'
+  const threshold = Number(cp.threshold || 0)
+  const d = Number(cp.discount || 0)
+  if (type === '免运费') return threshold > 0 ? `满${threshold}免运费` : '免运费'
+  if (type === '折扣' && d < 1) return threshold > 0 ? `满${threshold}享${d * 10}折` : `${d * 10}折`
+  return threshold > 0 ? `满${threshold}减${d}` : `立减${d}元`
+}
+
+function selectCoupon(cp) {
+  // 未满足门槛的券不可选
+  if (totalAmount.value < Number(cp.threshold || 0)) {
+    ElMessage.warning(`需满 ${cp.threshold} 元可用`)
+    return
+  }
+  selectedCouponId.value = selectedCouponId.value === cp.coupon_id ? '' : cp.coupon_id
+}
+
 onMounted(async () => {
   try {
     const data = await fetchAddresses()
@@ -105,6 +164,11 @@ onMounted(async () => {
     const def = addresses.value.find((a) => a.is_default)
     selectedId.value = def ? def.address_id : (addresses.value[0]?.address_id || null)
   } catch (e) { /* 拦截器已提示 */ }
+  // 已领优惠券（未登录/失败时忽略，不影响下单）
+  try {
+    const mine = await fetchMyCoupons()
+    myCoupons.value = mine.items || []
+  } catch (e) { /* 忽略 */ }
 })
 
 async function submit() {
@@ -114,9 +178,10 @@ async function submit() {
   }
   submitting.value = true
   try {
-    // 1) 创建订单（价格以后端 B 商品数据为准）
+    // 1) 创建订单（价格以后端 B 商品数据为准；优惠券抵扣由后端校验）
     const order = await createOrder({
       address_id: selectedId.value,
+      coupon_id: selectedCouponId.value || undefined,
       remark: remark.value.trim(),
       items: payableItems.value.map((it) => ({ goods_id: it.id, qty: it.qty }))
     })
@@ -202,6 +267,24 @@ async function submit() {
   border-radius: 6px;
   padding: 8px 10px;
 }
+.coupon-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #eef0f5;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.coupon-item.on { border-color: #ff8a3d; background: #fff8f0; }
+.coupon-info { flex: 1; min-width: 0; }
+.cname { font-size: 14px; font-weight: 700; color: #ff8a3d; }
+.cdesc { font-size: 12px; color: #9aa3b5; margin-top: 2px; }
+.cdiscount { font-size: 14px; font-weight: 700; color: #e5484d; }
+.no-coupon { font-size: 13px; color: #9aa3b5; padding: 6px 0; }
+.go-coupon { color: #1677ff; font-size: 13px; margin-left: 8px; }
+.discount { color: #e5484d; font-size: 14px; }
 .submit-bar {
   position: fixed;
   left: 0;

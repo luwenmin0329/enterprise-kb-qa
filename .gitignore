@@ -34,3 +34,5 @@ notes/
 claude-read.md
 notes/
 .env
+
+model_cache

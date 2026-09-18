@@ -20,7 +20,7 @@
         </div>
       </div>
     </div>
-    <p class="tip">券数据来自后端 /api/shop/coupon/list（B 的 data/raw，仅生效中）；领取后仅前端标记，结算待接入支付流程。</p>
+    <p class="tip">券数据来自后端 /api/shop/coupon/list（B 的 data/raw，仅生效中）；领取后落库，结算下单时自动可选抵扣（2026-09-18 修复）。</p>
   </div>
 </template>
 
@@ -30,7 +30,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
-import { fetchCoupons } from '../api/shop'
+import { fetchCoupons, claimCoupon, fetchMyCoupons } from '../api/shop'
 import { coupons as localCoupons } from '../data/shop'
 
 const claimed = reactive(new Set())
@@ -55,6 +55,11 @@ function mapCoupons(list) {
 }
 
 onMounted(async () => {
+  // 已领取标记与后端「我的券」对齐（2026-09-18 修复：领取落库，刷新后仍显示已领取）
+  try {
+    const mine = await fetchMyCoupons()
+    for (const m of mine.items || []) claimed.add(m.coupon_id)
+  } catch (e) { /* 未登录时忽略 */ }
   try {
     const data = await fetchCoupons()
     coupons.value = mapCoupons(data.items || [])
@@ -68,9 +73,17 @@ onMounted(async () => {
   }
 })
 
-function claim(c) {
-  claimed.add(c.coupon_id)
-  ElMessage.success(`已领取 ${c.scope}`)
+async function claim(c) {
+  if (claimed.has(c.coupon_id)) return
+  // 2026-09-18 修复：领取调后端（落库），失败则保持未领取态
+  try {
+    await claimCoupon(c.coupon_id)
+    claimed.add(c.coupon_id)
+    ElMessage.success(`已领取 ${c.scope}`)
+  } catch (e) {
+    // 拦截器已提示（未登录/重复领取/已过期）
+    if (e && e.code === 1002) return
+  }
 }
 </script>
 

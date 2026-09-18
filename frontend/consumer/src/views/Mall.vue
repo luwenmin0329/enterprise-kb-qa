@@ -80,7 +80,7 @@
                 <img v-if="p.image_url" :src="p.image_url" class="thumb-img" alt="" @error="p.image_url = ''" />
                 <template v-else>{{ i + 1 }}</template>
               </div>
-              <div class="product-no">热销{{ i + 1 }}号</div>
+              <div class="product-no">热销{{ i + 1 }}号 · 编号 {{ p.id }}</div>
               <div class="product-name">{{ p.name }}</div>
             </div>
           </div>
@@ -112,8 +112,8 @@ import { useRouter } from 'vue-router'
 import { ShoppingCart, Location, List, Setting } from '@element-plus/icons-vue'
 import { fetchHome } from '../api/shop'
 import { cartCount, categories as localCategories, hotTags as localHotTags, products as localProducts } from '../data/shop'
-import { clearLogin, getLoginUsername, isLoggedIn } from '../api/auth'
-import { openChat } from '../state/chat'
+import { getLoginUsername, isLoggedIn, logout } from '../api/auth'
+import { openChat, chatVisible } from '../state/chat'
 
 const router = useRouter()
 const searchText = ref('')
@@ -122,11 +122,12 @@ const searchText = ref('')
 const loggedIn = ref(isLoggedIn())
 const username = ref(getLoginUsername())
 
-/** 退出登录：清本地登录态并刷新当前展示 */
-function onLogout() {
-  clearLogin()
+/** 退出登录：调后端登出接口 + 清本地登录态，并关闭 AI 客服窗（2026-09-18 修复：此前只清本地未调后端） */
+async function onLogout() {
+  await logout()
   loggedIn.value = false
   username.value = ''
+  chatVisible.value = false
 }
 
 // 首页板块（后端数据；降级时用本地演示数据）

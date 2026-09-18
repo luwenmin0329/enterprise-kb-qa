@@ -297,3 +297,23 @@ class ShopOrderItem(Base):
     qty: Mapped[int] = mapped_column(Integer, nullable=False, default=1, comment="数量")
     spec: Mapped[str] = mapped_column(String(100), nullable=False, default="", comment="规格（快照）")
     image_url: Mapped[str] = mapped_column(String(255), nullable=False, default="", comment="主图相对路径（快照，如 images/P0001.jpg）")
+
+
+class ShopCouponClaim(Base):
+    """消费者已领取优惠券表（C 侧 Demo，2026-09-18）。
+
+    修复「优惠券领取仅前端标记」：领取落库（本表），下单时校验并抵扣。
+    coupon_id 对应 B 的 data/raw 券批次（load_coupons()，仅生效中可领/可用）。
+    同一用户对同一券仅可领一次（唯一约束）。
+    """
+
+    __tablename__ = "shop_coupon_claim"
+    __table_args__ = (
+        Index("ix_shop_coupon_claim_user_id", "user_id"),
+        Index("ix_shop_coupon_claim_coupon_id", "coupon_id"),
+    )
+
+    claim_id: Mapped[int] = mapped_column(BigIntPK, primary_key=True, autoincrement=True, comment="主键，自增")
+    user_id: Mapped[int] = mapped_column(BigInteger, nullable=False, comment="领取用户ID")
+    coupon_id: Mapped[str] = mapped_column(String(50), nullable=False, comment="券ID（B 的 coupon_id，如 CP2026006）")
+    claimed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="领取时间")

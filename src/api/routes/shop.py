@@ -41,7 +41,7 @@ from src.mcp_tools._data import load_coupons, load_products
 from src.api.response import ok
 from src.api.routes.auth import get_current_user
 from src.api.response import ApiException
-from src.db.models import ShopAddress, ShopOrder, ShopOrderItem, ShopUserProfile
+from src.db.models import ShopAddress, ShopCouponClaim, ShopOrder, ShopOrderItem, ShopUserProfile
 from src.db.session import get_db
 
 router = APIRouter(prefix="/api/shop", tags=["商城"])
@@ -321,6 +321,84 @@ def _product_price_map() -> Dict[str, float]:
     return {p["product_id"]: p.get("price", 0) for p in load_products()}
 
 
+# ================= 优惠券（领取 + 下单抵扣，2026-09-18 修复） =================
+# 背景：此前优惠券页「领取」仅前端标记（页面自述半成品），下单不抵扣。
+# 修复：领取落库（shop_coupon_claim 表），订单创建支持 coupon_id 校验并按券规则抵扣。
+
+
+def _coupon_discount(coupon: Dict[str, Any], total: float) -> float:
+    """按券规则计算抵扣金额（不超订单总额）：
+    - 满减：抵扣 discount 元（满 threshold 可用）
+    - 折扣：discount 为折扣率（如 0.9=9折），抵扣 total×(1-discount)
+    - 免运费：discount 为运费金额（如 12 元），抵扣该金额
+    """
+    ctype = coupon.get("type", "满减")
+    discount = float(coupon.get("discount", 0) or 0)
+    if ctype == "折扣" and 0 < discount < 1:
+        return round(total * (1 - discount), 2)
+    return round(min(discount, total), 2)
+
+
+@router.post("/coupon/claim", summary="领取优惠券（登录）")
+def coupon_claim(
+    payload: Dict[str, Any],
+    user: Dict[str, Any] = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """领取优惠券：
+    - 券必须存在且状态为「生效中」（B 的 load_coupons()）
+    - 同一用户同一券只能领一次（重复领取返回 1001）
+    - 领取记录落库 shop_coupon_claim（C 侧 Demo 表）
+    """
+    coupon_id = str(payload.get("coupon_id", "")).strip()
+    if not coupon_id:
+        raise ApiException(code=1001, message="请选择要领取的优惠券", http_status=400)
+    coupon = next((c for c in load_coupons() if c.get("coupon_id") == coupon_id), None)
+    if coupon is None:
+        raise ApiException(code=1004, message="优惠券不存在", http_status=404)
+    if coupon.get("status") != "生效中":
+        raise ApiException(code=1001, message="该优惠券已过期，无法领取", http_status=400)
+    with get_db() as session:
+        exist = (
+            session.query(ShopCouponClaim)
+            .filter(ShopCouponClaim.user_id == user["user_id"],
+                    ShopCouponClaim.coupon_id == coupon_id)
+            .first()
+        )
+        if exist is not None:
+            raise ApiException(code=1001, message="您已领取过该优惠券", http_status=400)
+        session.add(ShopCouponClaim(user_id=user["user_id"], coupon_id=coupon_id))
+        session.commit()
+    return ok({"coupon_id": coupon_id, "claimed": True})
+
+
+@router.get("/coupon/mine", summary="我的已领优惠券（登录）")
+def coupon_mine(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, Any]:
+    """我的优惠券：join B 券数据，只返回生效中的券（含抵扣规则字段）。"""
+    coupon_by_id = {c.get("coupon_id"): c for c in load_coupons()}
+    items: List[Dict[str, Any]] = []
+    with get_db() as session:
+        claims = (
+            session.query(ShopCouponClaim)
+            .filter(ShopCouponClaim.user_id == user["user_id"])
+            .order_by(ShopCouponClaim.claimed_at.desc())
+            .all()
+        )
+        for cl in claims:
+            c = coupon_by_id.get(cl.coupon_id)
+            if c is None or c.get("status") != "生效中":
+                continue
+            items.append({
+                "coupon_id": c.get("coupon_id", ""),
+                "coupon_name": c.get("coupon_name", ""),
+                "type": c.get("type", ""),
+                "threshold": c.get("threshold", 0),
+                "discount": c.get("discount", 0),
+                "scope": c.get("scope", ""),
+                "claimed_at": cl.claimed_at.strftime("%Y-%m-%d %H:%M:%S") if cl.claimed_at else "",
+            })
+    return ok({"total": len(items), "items": items})
+
+
 @router.post("/order/create", summary="创建订单（含模拟支付前状态机）")
 def create_order(
     payload: Dict[str, Any],
@@ -363,6 +441,34 @@ def create_order(
     if address_id <= 0:
         raise ApiException(code=1001, message="请选择收货地址", http_status=400)
 
+    # ---- 优惠券抵扣（2026-09-18 修复）：coupon_id 可选，必须是我的已领券且满足门槛 ----
+    coupon_id = str(payload.get("coupon_id", "") or "").strip()
+    coupon_discount = 0.0
+    coupon_name = ""
+    if coupon_id:
+        coupon = next((c for c in load_coupons() if c.get("coupon_id") == coupon_id), None)
+        if coupon is None or coupon.get("status") != "生效中":
+            raise ApiException(code=1001, message="优惠券不存在或已失效", http_status=400)
+        with get_db() as session:
+            claim = (
+                session.query(ShopCouponClaim)
+                .filter(ShopCouponClaim.user_id == user["user_id"],
+                        ShopCouponClaim.coupon_id == coupon_id)
+                .first()
+            )
+        if claim is None:
+            raise ApiException(code=1001, message="请先领取该优惠券", http_status=400)
+        threshold = float(coupon.get("threshold", 0) or 0)
+        if total < threshold:
+            raise ApiException(
+                code=1001,
+                message=f"未满足优惠券门槛：满 {threshold:g} 元可用（当前 {total:g} 元）",
+                http_status=400,
+            )
+        coupon_discount = _coupon_discount(coupon, total)
+        coupon_name = coupon.get("coupon_name", "") or coupon_id
+        total = round(total - coupon_discount, 2)
+
     with get_db() as session:
         addr = (
             session.query(ShopAddress)
@@ -374,6 +480,11 @@ def create_order(
             raise ApiException(code=1004, message="收货地址不存在", http_status=404)
 
         order_id = "O" + datetime.now().strftime("%Y%m%d%H%M%S") + f"{random.randint(0, 9999):04d}"
+        # 优惠券信息并入备注，便于订单详情/后台核对（2026-09-18 修复）
+        remark_text = str(payload.get("remark", "")).strip()
+        if coupon_id and coupon_discount > 0:
+            coupon_note = f"（已用券：{coupon_name}，优惠 ¥{coupon_discount:g}）"
+            remark_text = (remark_text + " " + coupon_note).strip()
         order = ShopOrder(
             order_id=order_id,
             user_id=user["user_id"],
@@ -383,7 +494,7 @@ def create_order(
             receiver=addr.receiver,
             phone=addr.phone,
             address_text=" ".join(x for x in [addr.province, addr.city, addr.district, addr.detail] if x),
-            remark=str(payload.get("remark", "")).strip(),
+            remark=remark_text,
         )
         session.add(order)
         for oi in order_items:

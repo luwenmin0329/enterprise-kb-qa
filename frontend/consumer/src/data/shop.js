@@ -50,19 +50,19 @@ export const notices = [
 
 // ============ 购物车状态（Demo：localStorage 持久化，刷新/跨页保留） ============
 // 联调说明：商品可能来自后端 /api/shop（B 数据 id 如 P0001，不在本地 products 内），
-// 因此购物车条目保存「商品快照」（name/price/category/bg），购物车页优先读快照展示。
+// 因此购物车条目保存「商品快照」（name/price/category/bg/image_url），购物车页优先读快照展示。
+// 2026-09-18 修复：默认购物车不再预置演示商品（此前预置的海尔/三星属本地演示商品，结算页会拒绝，
+// 造成「购物车里放着不能买的商品」的困惑）；清空操作会持久化到 localStorage（不再刷新后恢复）。
 const CART_KEY = 'zhida_cart'
-const DEFAULT_CART = [
-  { id: 'wm01', qty: 1, name: '海尔滚筒洗衣机10KG 洗烘一体', price: 2799, category: '家用电器', bg: 'linear-gradient(135deg,#e8f2ff,#cfe3ff)' },
-  { id: 'sam01', qty: 1, name: '三星Galaxy S24 Ultra 512GB 星河黑', price: 9699, category: '手机数码', bg: 'linear-gradient(135deg,#f0f0f4,#d9dbe3)' }
-]
+const DEFAULT_CART = []
 
 function loadCart() {
   try {
     const raw = localStorage.getItem(CART_KEY)
     if (raw) {
       const list = JSON.parse(raw)
-      if (Array.isArray(list) && list.length) return list
+      // 2026-09-18 修复：接受空数组（用户清空后保持空），不再因空数组回退默认
+      if (Array.isArray(list)) return list
     }
   } catch (e) { /* 忽略损坏数据 */ }
   return DEFAULT_CART.map((i) => ({ ...i }))
@@ -72,7 +72,7 @@ function saveCart() {
   try {
     // 持久化商品快照，保证刷新后购物车仍能正确展示（含后端商品）
     localStorage.setItem(CART_KEY, JSON.stringify(cartItems.map((i) => ({
-      id: i.id, qty: i.qty, name: i.name, price: i.price, category: i.category, bg: i.bg
+      id: i.id, qty: i.qty, name: i.name, price: i.price, category: i.category, bg: i.bg, image_url: i.image_url
     }))))
   } catch (e) { /* 忽略 */ }
 }
@@ -90,18 +90,25 @@ export function addToCart(item) {
   const exist = cartItems.find((i) => i.id === id)
   if (exist) {
     exist.qty += 1
-    // 快照以最新商品信息为准
+    // 快照以最新商品信息为准（2026-09-18 补 image_url：后端商品购物车显示真实主图）
     if (typeof item === 'object') {
       if (item.name) exist.name = item.name
       if (item.price != null) exist.price = item.price
       if (item.category) exist.category = item.category
       if (item.bg) exist.bg = item.bg
+      if (item.image_url) exist.image_url = item.image_url
     }
   } else if (typeof item === 'object') {
-    cartItems.push({ id: item.id, qty: 1, name: item.name, price: item.price, category: item.category, bg: item.bg })
+    cartItems.push({ id: item.id, qty: 1, name: item.name, price: item.price, category: item.category, bg: item.bg, image_url: item.image_url })
   } else {
     cartItems.push({ id: item, qty: 1 })
   }
+  saveCart()
+}
+
+/** 清空购物车（2026-09-18 修复：写入 localStorage，刷新后保持空） */
+export function clearCart() {
+  cartItems.splice(0, cartItems.length)
   saveCart()
 }
 

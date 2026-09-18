@@ -1,4 +1,4 @@
-﻿import axios from 'axios'
+import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 // 商城 API 封装（对接后端 src/api/routes/shop.py，数据源：B 的 data/raw + C 侧订单/地址/资料表）
@@ -54,6 +54,18 @@ export async function searchGoods(params = {}) {
 /** 优惠券列表（生效中） */
 export async function fetchCoupons() {
   const res = await http.get('/shop/coupon/list')
+  return res.data
+}
+
+/** 领取优惠券（2026-09-18 修复：领取落库，下单可抵扣） */
+export async function claimCoupon(couponId) {
+  const res = await http.post('/shop/coupon/claim', { coupon_id: couponId })
+  return res.data
+}
+
+/** 我的已领优惠券（生效中） */
+export async function fetchMyCoupons() {
+  const res = await http.get('/shop/coupon/mine')
   return res.data
 }
 
@@ -117,7 +129,7 @@ export async function fetchOrderDetail(orderId) {
   return res.data
 }
 
-/** 创建订单 {address_id, remark, items:[{goods_id, qty}]} */
+/** 创建订单 {address_id, coupon_id?, remark, items:[{goods_id, qty}]} */
 export async function createOrder(payload) {
   const res = await http.post('/shop/order/create', payload)
   return res.data

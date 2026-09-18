@@ -38,6 +38,7 @@
         </div>
         <div class="product-info">
           <div class="product-name">{{ p.name }}</div>
+          <div class="product-code">商品编号：{{ p.id }}</div>
           <div class="product-meta">
             <el-tag size="small" type="info">{{ p.category }}</el-tag>
             <el-tag v-if="p.tag" size="small" type="danger">{{ p.tag }}</el-tag>
@@ -206,6 +207,7 @@ function onAdd(p) {
   display: block;
 }
 .product-info { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.product-code { font-size: 12px; color: #1677ff; margin-top: 3px; }
 .product-name {
   font-size: 14px;
   color: #2b3648;

@@ -68,7 +68,8 @@
           <!-- 历史/AI 会话消息 -->
           <template v-else>
             <MessageBubble :content="m.query" role="user" />
-            <MessageBubble :content="m.answer" role="ai">
+            <!-- 2026-09-18d：发送时先上屏用户消息（answer 为空不渲染 AI 气泡），AI 返回后填充 -->
+            <MessageBubble v-if="m.answer" :content="m.answer" role="ai">
               <template #extra>
                 <CitationCard v-if="m.reference_list && m.reference_list.length" :references="m.reference_list" />
                 <ConfidenceTag :confidence="m.confidence" />
@@ -227,20 +228,44 @@ async function send() {
   }
   loading.value = true
   input.value = ''
+  // 2026-09-18d：先即时上屏用户消息（不等 AI 生成），AI 返回后填充 answer/引用/置信度
+  messages.value.push({
+    query, answer: '', confidence: 0, reference_list: [], tools_called: [],
+    chat_id: 0, fromHistory: false, pending: true
+  })
+  scrollBottom()
   try {
     const res = await sendChat({ query, userRole: userRole.value, sessionId: sessionId.value })
     if (res.code === 0) {
-      messages.value.push({
-        query, answer: res.data.answer, confidence: res.data.confidence,
-        reference_list: res.data.reference_list || [], tools_called: res.data.tools_called || [],
-        chat_id: res.data.chat_id, fromHistory: false
-      })
+      const last = messages.value[messages.value.length - 1]
+      if (last && last.pending && last.query === query) {
+        // 填充刚才那条用户消息的 AI 回答
+        last.answer = res.data.answer
+        last.confidence = res.data.confidence
+        last.reference_list = res.data.reference_list || []
+        last.tools_called = res.data.tools_called || []
+        last.chat_id = res.data.chat_id
+        last.pending = false
+      } else {
+        messages.value.push({
+          query, answer: res.data.answer, confidence: res.data.confidence,
+          reference_list: res.data.reference_list || [], tools_called: res.data.tools_called || [],
+          chat_id: res.data.chat_id, fromHistory: false
+        })
+      }
       loadHistory()
     }
   } catch (e) {
     // 1003 无权限等错误已由拦截器提示；此处补一条错误气泡便于演示
     if (e && e.code === 1003) {
       messages.value.push({ query, answer: '（无权限访问相关内容，已记录审计日志）', confidence: 0, reference_list: [], chat_id: 0, fromHistory: true })
+    } else {
+      // 请求失败：把 pending 占位补成错误提示，避免只显示用户消息无回应
+      const last = messages.value[messages.value.length - 1]
+      if (last && last.pending && last.query === query) {
+        last.answer = '（服务开小差了，请稍后再试）'
+        last.pending = false
+      }
     }
   } finally {
     loading.value = false

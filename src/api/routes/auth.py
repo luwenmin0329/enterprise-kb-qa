@@ -64,6 +64,8 @@ def login(req: LoginRequest):
         "user_role": user["role_name"],
         "endpoint": user["endpoint"],
         "username": user["username"],
+        # 2026-09-18 修复：登录响应补 consumer_id，前端登录后聊天窗身份与登录账号联动
+        "consumer_id": user.get("consumer_id", ""),
     })
 
 

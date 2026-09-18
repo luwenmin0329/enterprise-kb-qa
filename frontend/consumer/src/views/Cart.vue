@@ -2,7 +2,7 @@
   <div class="cart-page">
     <SubPageHeader title="购物车">
       <template #right>
-        <span class="clear-all" @click="clearCart">清空</span>
+        <span class="clear-all" @click="doClear">清空</span>
       </template>
     </SubPageHeader>
 
@@ -49,7 +49,7 @@
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import SubPageHeader from '../components/SubPageHeader.vue'
-import { cartCount, cartItems, cartTotal, productsById, setQty } from '../data/shop'
+import { cartCount, cartItems, cartTotal, productsById, setQty, clearCart } from '../data/shop'
 
 const $router = useRouter()
 
@@ -58,8 +58,8 @@ function productOf(item) {
   return productsById[item.id] || { name: '未知商品', price: 0, category: '-', bg: '#eee' }
 }
 
-function clearCart() {
-  cartItems.splice(0, cartItems.length)
+function doClear() {
+  clearCart() // 2026-09-18 修复：持久化清空，刷新后不再恢复默认演示商品
   ElMessage.success('购物车已清空')
 }
 

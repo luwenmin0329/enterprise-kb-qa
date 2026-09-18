@@ -18,8 +18,12 @@ const router = createRouter({
 
 // 路由守卫（SDD 3.1.4：拦截未登录访问；管理员页面仅管理员可进）
 router.beforeEach((to) => {
-  if (to.meta.public) return true
+  // 已登录访问登录页 → 直接进工作台（避免登录后还能看到登录页）
   const token = localStorage.getItem('zhida_token')
+  if (to.path === '/login' && token) {
+    return { path: '/employee/chat' }
+  }
+  if (to.meta.public) return true
   const role = localStorage.getItem('zhida_user_role')
   if (!token) {
     return { path: '/login', query: { redirect: to.fullPath } }

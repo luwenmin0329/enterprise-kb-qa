@@ -1,6 +1,6 @@
 <template>
   <div class="msg-row" :class="role">
-    <div class="avatar" :class="role">{{ role === 'user' ? '我' : (role === 'staff' ? '客' : 'AI') }}</div>
+    <div class="avatar" :class="role">{{ role === 'user' ? '我' : (role === 'staff' ? '客服' : 'AI') }}</div>
     <div class="bubble" :class="role">
       <span v-if="role === 'staff'" class="staff-tag">人工客服</span>{{ content }}
     </div>

@@ -13,6 +13,7 @@ const http = axios.create({
 const TOKEN_KEY = 'zhida_consumer_token'
 const ROLE_KEY = 'zhida_consumer_role'
 const NAME_KEY = 'zhida_consumer_name'
+const CONSUMER_ID_KEY = 'zhida_consumer_id'
 
 /** 登录：账号 + 密码 → 保存 token/角色/用户名 */
 export async function login(username, password) {
@@ -41,6 +42,9 @@ function saveLogin(data) {
   localStorage.setItem(TOKEN_KEY, data.token || '')
   localStorage.setItem(ROLE_KEY, data.user_role || '')
   localStorage.setItem(NAME_KEY, data.username || '')
+  // 2026-09-18 修复：登录响应已含 consumer_id，登录后聊天窗 AI 客服身份与当前账号联动
+  // （此前该 key 只有演示下拉切换会写，导致残留旧身份 cons_003 被长期使用）
+  if (data.consumer_id) localStorage.setItem(CONSUMER_ID_KEY, data.consumer_id)
 }
 
 /** 清空本地登录态 */
@@ -48,6 +52,7 @@ export function clearLogin() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(ROLE_KEY)
   localStorage.removeItem(NAME_KEY)
+  localStorage.removeItem(CONSUMER_ID_KEY)
 }
 
 /** 是否已登录（有 token 即视为已登录） */

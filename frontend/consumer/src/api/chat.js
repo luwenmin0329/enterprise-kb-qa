@@ -1,4 +1,5 @@
 import axios from 'axios'
+
 // 消费者端 API 封装（SDD 5.2.2）
 // 说明：统一返回格式 {code, message, data, trace_id}，code=0 表示成功（SDD 5.2）
 const http = axios.create({
@@ -22,10 +23,9 @@ export async function fetchHistory({ consumerId, sessionId }) {
   return res.data
 }
 
-// 新增：轮询人工客服回复，ChatWindow.vue需要导入 fetchHumanReplies
-export async function fetchHumanReplies({ consumerId, sessionId }) {
+export async function fetchHumanReplies({ sessionId, consumerId }) {
   const res = await http.get('/consumer/human-replies', {
-    params: { consumer_id: consumerId, session_id: sessionId }
+    params: { session_id: sessionId, consumer_id: consumerId }
   })
   return res.data
 }

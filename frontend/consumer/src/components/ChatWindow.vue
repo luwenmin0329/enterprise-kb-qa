@@ -1,9 +1,9 @@
 <template>
-  <div v-show="props.visible" class="chat-window">
-    <!-- 标题栏 -->
-    <div class="chat-header">
+  <div v-show="props.visible" class="chat-window" :style="{ left: winPos.x + 'px', top: winPos.y + 'px' }">
+    <!-- 标题栏（按住可拖动整个对话窗，2026-09-18b） -->
+    <div class="chat-header" @pointerdown="onHeaderDown">
       <div class="chat-title">
-        <el-icon class="title-icon"><Service /></el-icon>
+        <img class="title-avatar" src="/ai-avatar.png" alt="" draggable="false" />
         <span>AI智能客服</span>
       </div>
       <div class="header-actions">
@@ -46,10 +46,7 @@
         </div>
       </div>
       <div class="util-row">
-        <span class="util-label">消费者身份</span>
-        <el-select v-model="consumerId" size="small" class="identity-select" @change="resetSession">
-          <el-option v-for="id in consumerIds" :key="id" :label="id" :value="id" />
-        </el-select>
+        <span class="util-label">当前身份：{{ consumerId }}</span>
         <span class="util-spacer"></span>
         <span class="util-refresh" @click="refreshHistory">
           <el-icon><Refresh /></el-icon>刷新
@@ -61,8 +58,8 @@
 
 <script setup>
 // AI 智能客服对话窗（消费者端）：参照「网上购物商城」AI 客服弹窗样式
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { Service, Refresh } from '@element-plus/icons-vue'
+import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { Refresh } from '@element-plus/icons-vue'
 import MessageBubble from './MessageBubble.vue'
 import TransferTip from './TransferTip.vue'
 import { fetchHistory, sendChat, fetchHumanReplies } from '../api/chat'
@@ -72,8 +69,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:visible'])
 
-// 会话标识（Demo：localStorage 固定；消费者身份可切换）
-const consumerIds = ['cons_001', 'cons_002', 'cons_003', 'cons_004', 'cons_005']
+// 会话标识：身份固定为登录态（zhida_consumer_id，登录时写入），不可手动切换（2026-09-18 移除身份下拉）
 const consumerId = ref(localStorage.getItem('zhida_consumer_id') || 'cons_001')
 const sessionId = ref(localStorage.getItem('zhida_session_id') || ('sess_' + Date.now().toString(36)))
 
@@ -82,18 +78,59 @@ const input = ref('')
 const loading = ref(false)
 const msgBox = ref(null)
 
+// 对话窗位置：可拖拽移动（标题栏按住拖动），持久化 localStorage（2026-09-18b）
+const WIN_W = 360
+const WIN_H = 520
+const savedWin = (() => {
+  try { return JSON.parse(localStorage.getItem('zhida_win_pos') || 'null') } catch (e) { return null }
+})()
+const winPos = reactive({
+  x: savedWin && Number.isFinite(savedWin.x) ? savedWin.x : window.innerWidth - WIN_W - 24,
+  y: savedWin && Number.isFinite(savedWin.y) ? savedWin.y : window.innerHeight - WIN_H - 96
+})
+let winDragging = false
+let winMoved = false
+let winStartX = 0
+let winStartY = 0
+let winStartPos = { x: 0, y: 0 }
+
+function clampWin(v, max) {
+  return Math.min(Math.max(0, v), max)
+}
+
+// 标题栏按下：按钮区（清空/刷新/关闭）不触发拖拽
+function onHeaderDown(e) {
+  if (e.target.closest('.header-btn')) return
+  winDragging = true
+  winMoved = false
+  winStartX = e.clientX
+  winStartY = e.clientY
+  winStartPos = { x: winPos.x, y: winPos.y }
+  window.addEventListener('pointermove', onWinMove)
+  window.addEventListener('pointerup', onWinUp)
+}
+
+function onWinMove(e) {
+  if (!winDragging) return
+  const dx = e.clientX - winStartX
+  const dy = e.clientY - winStartY
+  if (!winMoved && Math.abs(dx) + Math.abs(dy) > 5) winMoved = true
+  if (winMoved) {
+    winPos.x = clampWin(winStartPos.x + dx, window.innerWidth - WIN_W)
+    winPos.y = clampWin(winStartPos.y + dy, window.innerHeight - 60)
+  }
+}
+
+function onWinUp() {
+  winDragging = false
+  window.removeEventListener('pointermove', onWinMove)
+  window.removeEventListener('pointerup', onWinUp)
+  if (winMoved) localStorage.setItem('zhida_win_pos', JSON.stringify({ x: winPos.x, y: winPos.y }))
+}
+
 // 转人工：人工客服接入后轮询员工端回复（2026-09-16）
 const humanMode = ref(false)
 let pollTimer = null
-
-function resetSession() {
-  sessionId.value = 'sess_' + Date.now().toString(36)
-  localStorage.setItem('zhida_consumer_id', consumerId.value)
-  localStorage.setItem('zhida_session_id', sessionId.value)
-  stopPolling()
-  humanMode.value = false
-  loadHistory()
-}
 
 function clearAll() {
   messages.value = []
@@ -143,22 +180,24 @@ async function loadHistory() {
     const res = await fetchHistory({ consumerId: consumerId.value, sessionId: sessionId.value })
     if (res.code === 0) {
       const list = res.data.history_list || []
-      messages.value = list.map((c) => ({
-        role: 'user', content: c.query
-      })).concat(list.map((c) => {
+      // 2026-09-18c 修复：历史消息按「一问一答」交替排列（此前把所有 user 排前、所有 ai 排后，刷新后对话顺序错乱）
+      const msgs = []
+      for (const c of list) {
+        msgs.push({ role: 'user', content: c.query })
         // 历史里的员工回复（"客服小安：…"）用人工客服青色气泡展示（2026-09-17）
         const ans = c.answer || ''
         const isStaff = ans.includes('客服小安')
         const isTransferNote = ans.includes('已为您接入人工客服')
-        return {
+        msgs.push({
           role: isStaff ? 'staff' : 'ai',
           // 转接提示历史：本体留空，由绿色 TransferTip 展示，避免白泡重复接入话术（2026-09-17）
           content: isStaff ? ans.replace(/^客服小安：/, '') : (isTransferNote ? '' : ans),
           needHuman: c.confidence < 0.4 || isTransferNote,
           human: isTransferNote,
           transferTip: isTransferNote
-        }
-      }))
+        })
+      }
+      messages.value = msgs
       // 会话已转人工：拉取已有客服回复并启动轮询（页面刷新后恢复人工模式）
       const last = list[list.length - 1]
       if (last && ((last.answer || '').includes('已为您接入人工客服') || (last.answer || '').includes('客服小安'))) {
@@ -185,10 +224,15 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
-      // 首次转人工：消息本体留空，由绿色 TransferTip 显示接入提示，避免与接入话术重复（2026-09-17）
-      // 已有会话（answer 含"客服小安："）：不算首次转接，按人工客服青色气泡展示跟进话术
+      // 2026-09-18 修复：区分「真转人工」与「低置信兜底引导」。
+      // 后端 need_human=true 有两类：①真转人工（投诉/转人工关键词 → 创建人工会话，
+      //   answer 含"已为您接入人工客服"）；②低置信兜底（未识别意图 → 不创建会话，
+      //   answer 为"抱歉，我暂时没有理解…如需人工客服请回复转人工"）。
+      // 此前前端把两者都当转人工：兜底话术被吞 + 显示"正在为您转接"却无人接入。
+      // 修复：仅 answer 含接入/跟进语义才走转人工提示与轮询；兜底话术正常 AI 气泡展示。
       const ans = res.data.answer || ''
-      const firstTransfer = res.data.need_human && !humanMode.value && !ans.includes('客服小安')
+      const isRealTransfer = ans.includes('已为您接入人工客服') || ans.includes('正在为您跟进')
+      const firstTransfer = isRealTransfer && !humanMode.value
       const isStaffReply = humanMode.value || ans.includes('已为您接入人工客服') || ans.includes('客服小安')
       const useStaff = !firstTransfer && isStaffReply
       // 人工模式下的客服"最近回复"由轮询拉取展示；此处不再 push，避免与轮询重复（2026-09-17）
@@ -202,12 +246,12 @@ async function send() {
           role: useStaff ? 'staff' : 'ai',
           content,
           needHuman: res.data.need_human,
-          human: isStaffReply,
+          human: isRealTransfer || isStaffReply,
           transferTip: firstTransfer
         })
       }
-      // 已转人工：启动客服回复轮询（人工客服接入闭环）
-      if (res.data.need_human) startPolling()
+      // 已转人工：启动客服回复轮询（人工客服接入闭环）；低置信兜底不启动轮询（2026-09-18）
+      if (isRealTransfer) startPolling()
     } else {
       messages.value.push({ role: 'ai', content: `服务开小差了（${res.message}），请稍后再试` })
     }
@@ -231,8 +275,6 @@ onUnmounted(stopPolling)
 <style scoped>
 .chat-window {
   position: fixed;
-  right: 24px;
-  bottom: 96px;
   width: 360px;
   height: 520px;
   background: #fff;
@@ -254,9 +296,19 @@ onUnmounted(stopPolling)
   background: linear-gradient(135deg, #1677ff, #4e9bff);
   color: #fff;
   flex-shrink: 0;
+  cursor: grab;
+  user-select: none;
 }
+.chat-header:active { cursor: grabbing; }
 .chat-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-.title-icon { font-size: 18px; }
+.title-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
 .header-actions { display: flex; gap: 14px; }
 .header-btn {
   font-size: 13px;
@@ -332,7 +384,6 @@ onUnmounted(stopPolling)
   margin-top: 8px;
 }
 .util-label { font-size: 12px; color: #9aa3b5; }
-.identity-select { width: 110px; }
 .util-spacer { flex: 1; }
 .util-refresh {
   display: flex;

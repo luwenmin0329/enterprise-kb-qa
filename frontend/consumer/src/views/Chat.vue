@@ -155,10 +155,15 @@ async function send() {
       consumerId: consumerId.value
     })
     if (res.code === 0) {
-      // 首次转人工：消息本体留空，由绿色 TransferTip 显示接入提示，避免与接入话术重复（2026-09-17）
-      // 已有会话（answer 含"客服小安："）：不算首次转接，按人工客服青色气泡展示跟进话术
+      // 2026-09-18 修复：区分「真转人工」与「低置信兜底引导」。
+      // 后端 need_human=true 有两类：①真转人工（投诉/转人工关键词 → 创建人工会话，
+      //   answer 含"已为您接入人工客服"）；②低置信兜底（未识别意图 → 不创建会话，
+      //   answer 为"抱歉，我暂时没有理解…如需人工客服请回复转人工"）。
+      // 此前前端把两者都当转人工：兜底话术被吞 + 显示"正在为您转接"却无人接入。
+      // 修复：仅 answer 含接入/跟进语义才走转人工提示与轮询；兜底话术正常 AI 气泡展示。
       const ans = res.data.answer || ''
-      const firstTransfer = res.data.need_human && !humanMode.value && !ans.includes('客服小安')
+      const isRealTransfer = ans.includes('已为您接入人工客服') || ans.includes('正在为您跟进')
+      const firstTransfer = isRealTransfer && !humanMode.value
       const isStaffReply = humanMode.value || ans.includes('已为您接入人工客服') || ans.includes('客服小安')
       const useStaff = !firstTransfer && isStaffReply
       // 人工模式下的客服"最近回复"由轮询拉取展示；此处不再 push，避免与轮询重复（2026-09-17）
@@ -172,12 +177,12 @@ async function send() {
           role: useStaff ? 'staff' : 'ai',
           content,
           needHuman: res.data.need_human,
-          human: isStaffReply,
+          human: isRealTransfer || isStaffReply,
           transferTip: firstTransfer
         })
       }
-      // 已转人工：启动客服回复轮询（人工客服接入闭环）
-      if (res.data.need_human) startPolling()
+      // 已转人工：启动客服回复轮询（人工客服接入闭环）；低置信兜底不启动轮询（2026-09-18）
+      if (isRealTransfer) startPolling()
     } else {
       messages.value.push({ role: 'ai', content: `服务开小差了（${res.message}），请稍后再试` })
     }
