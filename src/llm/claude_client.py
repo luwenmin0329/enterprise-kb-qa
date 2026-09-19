@@ -10,6 +10,9 @@ httpx 实现，后续如需 SDK 再统一升级。
 
 对应文档：SDD 13.3（主超时 → 切备选；备选也超时 → 2002「系统繁忙」）
 """
+import json
+from typing import AsyncIterator
+
 import httpx
 
 from src.config.settings import settings
@@ -33,6 +36,37 @@ class ClaudeClient(BaseLLMClient):
         timeout: int = settings.llm_timeout,
     ) -> None:
         super().__init__(api_key=api_key, model=model, timeout=timeout)
+        # 实例级懒加载单例：复用连接池，避免每次调用重建 TCP/TLS 连接
+        self._client: httpx.Client | None = None        # 同步调用用
+        self._aclient: httpx.AsyncClient | None = None  # 流式调用用
+
+    def _get_client(self) -> httpx.Client:
+        """同步 httpx.Client（懒加载 + 复用连接池）。"""
+        if self._client is None:
+            self._client = httpx.Client(timeout=self.timeout)
+        return self._client
+
+    def _get_aclient(self) -> httpx.AsyncClient:
+        """异步 httpx.AsyncClient（懒加载 + 复用连接池）。
+
+        流式读不设 read 超时（token 间隔不可控），连接/写超时仍生效。
+        """
+        if self._aclient is None:
+            self._aclient = httpx.AsyncClient(timeout=httpx.Timeout(self.timeout, read=None))
+        return self._aclient
+
+    async def aclose(self) -> None:
+        """关闭底层连接（可选）。
+
+        Demo 不强制调用（进程退出时 httpx 会打未关闭 warning，可接受）；
+        将来接 FastAPI lifespan 时在应用关闭钩子里调它即可。
+        """
+        if self._client is not None:
+            self._client.close()
+            self._client = None
+        if self._aclient is not None:
+            await self._aclient.aclose()
+            self._aclient = None
 
     def chat_completion(
         self,
@@ -72,7 +106,7 @@ class ClaudeClient(BaseLLMClient):
             "content-type": "application/json",
         }
         try:
-            resp = httpx.post(CLAUDE_API_URL, json=payload, headers=headers, timeout=self.timeout)
+            resp = self._get_client().post(CLAUDE_API_URL, json=payload, headers=headers)
         except httpx.TimeoutException as e:
             raise LLMTimeoutError(f"Claude 调用超时（>{self.timeout}s）: {e}") from e
         except httpx.HTTPError as e:  # 网络层其他错误
@@ -91,3 +125,68 @@ class ClaudeClient(BaseLLMClient):
         except (ValueError, AttributeError) as e:  # 返回不是合法 JSON 结构
             raise LLMAPIError(f"Claude 返回解析失败: {e}") from e
         return text
+
+    async def chat_completion_stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.3,
+        max_tokens: int = 2048,
+    ) -> AsyncIterator[str]:
+        """流式对话补全：httpx 流式直连 Anthropic Messages API，手动解析 SSE。
+
+        SSE 帧格式（`data: {json}` 行）：
+            content_block_delta → delta.text（增量文本，逐段 yield）
+            error               → 服务端错误，抛 LLMAPIError
+        其余事件（message_start / content_block_stop / message_delta / message_stop）忽略。
+        不支持 json_mode（意图识别需要完整 JSON，不走流式）。
+        """
+        if not self.api_key:
+            raise LLMAPIError("CLAUDE_API_KEY 未配置，请在 .env 中设置")
+
+        system_parts = [m["content"] for m in messages if m.get("role") == "system"]
+        system = "\n".join(system_parts)
+        user_messages = [m for m in messages if m.get("role") != "system"]
+        payload: dict = {
+            "model": self.model,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "messages": user_messages,
+            "stream": True,
+        }
+        if system:
+            payload["system"] = system
+
+        headers = {
+            "x-api-key": self.api_key,
+            "anthropic-version": ANTHROPIC_VERSION,
+            "content-type": "application/json",
+        }
+        try:
+            client = self._get_aclient()  # 复用连接池，不随调用关闭
+            async with client.stream("POST", CLAUDE_API_URL, json=payload, headers=headers) as resp:
+                if resp.status_code != 200:
+                    body = (await resp.aread()).decode("utf-8", "replace")[:200]
+                    raise LLMAPIError(f"Claude 流式调用失败 HTTP {resp.status_code}: {body}")
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if not data:
+                        continue
+                    try:
+                        ev = json.loads(data)
+                    except json.JSONDecodeError:
+                        continue  # 非 JSON 帧（注释/心跳），跳过
+                    if ev.get("type") == "error":
+                        raise LLMAPIError(f"Claude 流式错误: {ev.get('error', {})}")
+                    if ev.get("type") == "content_block_delta":
+                        delta = ev.get("delta", {}).get("text", "")
+                        if delta:
+                            yield delta
+        except LLMError:
+            raise
+        except httpx.TimeoutException as e:
+            raise LLMTimeoutError(f"Claude 流式调用超时（>{self.timeout}s）: {e}") from e
+        except httpx.HTTPError as e:
+            raise LLMAPIError(f"Claude 流式网络失败: {e}") from e

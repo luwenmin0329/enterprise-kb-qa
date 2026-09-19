@@ -22,6 +22,7 @@ logger = get_logger("llm")
 
 __all__ = [
     "chat_completion",
+    "chat_completion_stream",
     "DeepSeekClient",
     "ClaudeClient",
     "LLMError",
@@ -112,3 +113,54 @@ def chat_completion(
 
     log_llm_call(fallback.model, int((time.monotonic() - start) * 1000), success=True)
     return content, None
+
+
+async def chat_completion_stream(
+    messages: list[dict[str, str]],
+    *,
+    temperature: float = 0.3,
+    max_tokens: int = 2048,
+    primary: DeepSeekClient | None = None,  # 测试可注入假 client
+    fallback: ClaudeClient | None = None,   # 测试可注入假 client
+):
+    """流式调用统一入口（主备降级，SDD 13.3 语义 + 流式特例）。
+
+    返回 AsyncIterator[str]，逐 token yield 文本增量。降级规则：
+    - 主模型连接失败（**尚未吐出任何 token**）→ 自动切备选重试
+    - 主模型**已开始吐 token 后失败** → 不再切换（避免答案吐一半重来），
+      原样抛出 LLMError，由调用方转 error 事件（已吐出的 token 保留）
+    - 备选失败 → 抛出 LLMTimeoutError / LLMAPIError（与同步版错误码一致）
+
+    不支持 json_mode：意图识别需要完整 JSON，不走流式。
+    """
+    primary = primary or _get_primary()
+    fallback = fallback or _get_fallback()
+    kwargs = dict(temperature=temperature, max_tokens=max_tokens)
+
+    start = time.monotonic()
+    started = False  # 主模型是否已吐过 token
+    try:
+        async for token in primary.chat_completion_stream(messages, **kwargs):
+            started = True
+            yield token
+        log_llm_call(primary.model, int((time.monotonic() - start) * 1000), success=True)
+        return
+    except LLMError as e:
+        duration = int((time.monotonic() - start) * 1000)
+        if started:
+            # 已吐 token 后中断：不切换备选，抛给调用方（部分答案 + error 事件）
+            log_llm_call(primary.model, duration, success=False, error_code=e.code, error_msg=str(e))
+            logger.warning("主模型 %s 流式中断（已输出部分内容），不切换备选: %s", primary.model, e)
+            raise
+        log_llm_call(primary.model, duration, success=False, error_code=e.code, error_msg=str(e))
+        logger.warning("主模型 %s 流式连接失败（未输出），切换备选", primary.model)
+
+    # 备选：成功即流式输出；失败原样抛出（调用方转 error 事件）
+    start = time.monotonic()
+    try:
+        async for token in fallback.chat_completion_stream(messages, **kwargs):
+            yield token
+        log_llm_call(fallback.model, int((time.monotonic() - start) * 1000), success=True)
+    except LLMError as e:
+        log_llm_call(fallback.model, int((time.monotonic() - start) * 1000), success=False, error_code=e.code, error_msg=str(e))
+        raise
