@@ -12,6 +12,7 @@
 import re
 import time
 
+from src.agents.state import APPEND_FIELDS
 from src.config.constants import CODE_MCP_ERROR
 from src.mcp_tools.registry import call_tool
 from src.rag.retriever import hybrid_retrieve
@@ -80,18 +81,23 @@ def refs_section(results: list[dict], max_refs: int = 3) -> str:
     return "参考资料：\n" + "\n\n".join(lines) if lines else ""
 
 
-async def generate(query: str, system_prompt: str, sections: list[str]) -> tuple[str | None, int | None]:
-    """生成回答（chat_completion 统一入口：DeepSeek 主 / Claude 备，自动降级）。
+def build_messages(query: str, system_prompt: str, sections: list[str]) -> list[dict]:
+    """组装生成消息（同步 generate 与流式生成共用）。
 
     sections：资料分节（参考资料 / 工单 / 券信息），空分节自动跳过；
     调用方保证至少一个分节非空（无依据不调大模型）。
     """
     parts = "\n\n".join(s for s in sections if s)
     user_msg = f"用户问题：{query}\n\n{parts}"
-    return await _chat_completion([
+    return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_msg},
-    ])
+    ]
+
+
+async def generate(query: str, system_prompt: str, sections: list[str]) -> tuple[str | None, int | None]:
+    """生成回答（chat_completion 统一入口：DeepSeek 主 / Claude 备，自动降级）。"""
+    return await _chat_completion(build_messages(query, system_prompt, sections))
 
 
 async def _chat_completion(messages: list[dict]) -> tuple[str | None, int | None]:
@@ -114,3 +120,18 @@ def unwrap_tool(out, tool: str, action: str, args: dict, start: float) -> dict:
         logger.error("工具并行任务异常 tool=%s: %s", tool, out)
         return build_tool_record(tool, action, args, {"code": CODE_MCP_ERROR, "message": str(out), "data": None}, start)
     return build_tool_record(tool, action, args, out, start)
+
+
+def apply_update(state: dict, update: dict) -> dict:
+    """手动合并节点更新：追加语义字段拼接、覆盖语义字段直接覆盖（等价于图内 reducer）。
+
+    追加字段清单来自 state.py 的 APPEND_FIELDS（Annotated 字段统一出处）。
+    """
+    merged = dict(state)
+    for field in APPEND_FIELDS:
+        if update.get(field):
+            merged[field] = list(state.get(field, [])) + list(update[field])
+    for key, value in update.items():
+        if key not in APPEND_FIELDS:
+            merged[key] = value
+    return merged

@@ -235,13 +235,14 @@ async def complaint_node(state: AgentState) -> dict:
     }
 
 
-async def generate_node(state: AgentState) -> dict:
-    """生成回答：只依据检索片段或工具数据（禁无依据生成）。
+def _build_generate_messages(state: AgentState) -> list[dict] | None:
+    """生成节点的 prompt 组装（同步 / 流式共用）。
 
-    已有兜底话术 / 已转人工时跳过。
+    已有兜底话术 / 已转人工时返回 None（调用方跳过生成）；
+    否则返回 [system, user] 消息列表——检索片段 / 工具数据是唯一依据（红线）。
     """
     if state.get("need_human") or state.get("answer"):
-        return {}
+        return None
     query = state["user_query"]
 
     if state.get("retrieval_result"):  # RAG 路径：检索片段是唯一依据
@@ -255,11 +256,21 @@ async def generate_node(state: AgentState) -> dict:
             f"用户问题：{query}\n\n工具查询结果（JSON）：\n"
             f"{json.dumps(tool_result, ensure_ascii=False)}"
         )
-
-    content, err = chat_completion([
+    return [
         {"role": "system", "content": prompts.PROMPT_CONSUMER_SYSTEM},
         {"role": "user", "content": user_msg},
-    ])
+    ]
+
+
+async def generate_node(state: AgentState) -> dict:
+    """生成回答：只依据检索片段或工具数据（禁无依据生成）。
+
+    已有兜底话术 / 已转人工时跳过（prompt 组装返回 None）。
+    """
+    messages = _build_generate_messages(state)
+    if messages is None:
+        return {}
+    content, err = chat_completion(messages)
     if err is not None:
         logger.error("生成回答 LLM 失败 error_code=%s", err)
         return {"answer": "系统繁忙，请稍后重试，或为您转接人工客服～", "need_human": True}

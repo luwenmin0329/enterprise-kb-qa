@@ -51,3 +51,10 @@ class AgentState(TypedDict):
     reference_list: Annotated[List[Dict], operator.add]   # 引用来源列表（追加）
     confidence: float                        # 置信度 0-1（覆盖）
     need_human: bool                         # 是否转人工（覆盖）
+
+
+# Annotated[List, operator.add] 的字段名（追加语义字段），供 reducer 复刻复用：
+# 流式版手动执行节点（不走 graph.ainvoke）时，用它复刻 LangGraph 的合并语义，
+# 见 consumer_agent/handler.py 的 _apply_update 与 employee_agent/_common.py 的 apply_update。
+# ⚠️ 冻结字段如有调整（新增/移除 Annotated 字段），必须同步更新本元组。
+APPEND_FIELDS: tuple[str, ...] = ("context", "tools_called", "retrieval_result", "reference_list")

@@ -28,8 +28,14 @@ logger = get_logger("agent")
 _TOP_K = 5
 
 
-async def run(state: AgentState) -> dict:
-    """售后纠纷 Agent 入口（总调度调用）。返回 State 的部分更新。"""
+async def gather(state: AgentState) -> dict:
+    """收集证据（同步部分，同步 / 流式共用）：RAG + 工单检索 +（如需）券查询。
+
+    返回 {prompt, sections, results, tool_records, refs, canned}：
+    - sections：生成 prompt 的资料分节（已含工单/券数据）
+    - canned：无依据时的兜底话术（None 表示可以生成）
+    - refs：最终 reference_list（文档 + 工单，与 run 的 _finish 一致）
+    """
     query = state["user_query"]
     user_role = state["user_role"]
     endpoint = state["endpoint"]
@@ -69,12 +75,14 @@ async def run(state: AgentState) -> dict:
     # 2. 无依据兜底（SDD 13.2）：检索为空 + 工具无数据 → 不调大模型
     ticket_items = ticket_data.get("items", []) if isinstance(ticket_data, dict) else []
     ticket_refs = _build_ticket_refs(ticket_items)
+    refs = citation.build_references(results) + ticket_refs
     if not results and not ticket_items and not coupon_data:
-        if filtered:
-            return _finish("无权限访问相关内容，如需协助请联系管理员。", results, tool_records, 0.0, ticket_refs)
-        return _finish("未找到相关文档，建议人工复核。", results, tool_records, 0.0, ticket_refs)
+        canned = ("无权限访问相关内容，如需协助请联系管理员。"
+                  if filtered else "未找到相关文档，建议人工复核。")
+        return {"prompt": PROMPT_AFTER_SALES, "sections": [], "results": results,
+                "tool_records": tool_records, "refs": refs, "canned": canned}
 
-    # 3. 生成（引用 + 版本号 + 工单编号在提示词约束内）
+    # 3. 组装生成分节（引用 + 版本号 + 工单编号在提示词约束内）
     sections = [_common.refs_section(results)]
     if ticket_items:
         lines = [
@@ -86,17 +94,27 @@ async def run(state: AgentState) -> dict:
     if coupon_data:
         sections.append(f"券批次信息（JSON）：\n{coupon_data}")
 
-    content, err = await _common.generate(query, PROMPT_AFTER_SALES, sections)
+    return {"prompt": PROMPT_AFTER_SALES, "sections": sections, "results": results,
+            "tool_records": tool_records, "refs": refs, "canned": None}
+
+
+async def run(state: AgentState) -> dict:
+    """售后纠纷 Agent 入口（总调度调用）。返回 State 的部分更新。"""
+    g = await gather(state)
+    if g["canned"] is not None:
+        return _finish(g["canned"], g["results"], g["tool_records"], 0.0, g["refs"])
+
+    content, err = await _common.generate(state["user_query"], g["prompt"], g["sections"])
     if err is not None:
         logger.error("售后 Agent 生成失败 error_code=%s", err)
-        return _finish("系统繁忙，请稍后重试。", results, tool_records, 0.0, ticket_refs)
+        return _finish("系统繁忙，请稍后重试。", g["results"], g["tool_records"], 0.0, g["refs"])
 
-    # 4. 置信度（RAG 路径用三分量公式；<0.4 附「建议人工复核」标签）
-    ev = evaluate(results, top_k=_TOP_K) if results else {"confidence": 0.0}
+    # 置信度（RAG 路径用三分量公式；<0.4 附「建议人工复核」标签）
+    ev = evaluate(g["results"], top_k=_TOP_K) if g["results"] else {"confidence": 0.0}
     answer = content
     if ev["confidence"] < 0.4:
         answer = content + "\n\n（建议人工复核）"
-    return _finish(answer, results, tool_records, ev["confidence"], ticket_refs)
+    return _finish(answer, g["results"], g["tool_records"], ev["confidence"], g["refs"])
 
 
 def _build_ticket_refs(ticket_items: list[dict], max_refs: int = 3) -> list[dict]:
@@ -109,16 +127,13 @@ def _finish(
     results: list[dict],
     tool_records: list[dict],
     confidence: float,
-    ticket_refs: list[dict] | None = None,
+    refs: list[dict],
 ) -> dict:
     """组装 State 更新（追加语义字段返回列表即可）。
 
-    reference_list 合并规则：文档引用在前、工单引用在后（与 CitationCard 渲染顺序一致）；
+    refs 由 gather 组装：文档引用在前、工单引用在后（与 CitationCard 渲染顺序一致）；
     券信息不进 reference_list（前端无券卡片类型，只进答案正文）。
     """
-    refs = citation.build_references(results)
-    if ticket_refs:
-        refs += ticket_refs
     return {
         "answer": answer,
         "retrieval_result": results,
