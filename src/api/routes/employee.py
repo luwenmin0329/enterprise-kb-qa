@@ -5,10 +5,12 @@
 true 时走 A 的 Agent（dispatch，async），异常降级 demo_engine；
 false 时走 demo_engine 规则实现。history 仍用 demo_engine（TODO(联调): 改查 B 的 chat_history 表）。
 """
+import json
 import logging
 from typing import Optional
 
 from fastapi import APIRouter, Body, Depends, Header, Query
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -16,12 +18,17 @@ from .. import demo_engine
 from ..response import ApiException, ok
 from ..schemas.chat import EmployeeChatRequest, EmployeeChatResult, HistoryItem
 from .auth import get_current_user, get_current_user_optional
-from src.agents.employee_agent import dispatch
+from src.agents.employee_agent import dispatch, run_employee_agent_stream
 from src.config.settings import settings
 
 logger = logging.getLogger("api.employee")
 
 router = APIRouter(prefix="/api/employee", tags=["员工端"])
+
+
+def _sse(obj: dict) -> str:
+    """SSE 数据帧（契约 docs/stream-contract.md）"""
+    return f"data: {json.dumps(obj, ensure_ascii=False)}\n\n"
 
 
 class HumanReplyRequest(BaseModel):
@@ -83,6 +90,62 @@ async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_curr
         demo_engine.employee_chat, req.query, req.user_role, req.session_id, user_id=user_id,
     )
     return ok(EmployeeChatResult(**result).model_dump())
+
+
+@router.post("/chat/stream", summary="员工问答（流式 SSE）")
+async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_current_user_optional)):
+    """员工流式问答（2026-09-20，契约 docs/stream-contract.md）。
+
+    settings.use_real_agent=true → 走 A 的 run_employee_agent_stream 事件流
+    （status/token/done/error，SSE 逐字输出）；异常降级同步结果。
+    use_real_agent=false → demo_engine 同步结果（单 token 全量 + done，前端无需分支）。
+    done 时补 chat_id（agent 不落库，路由层落库取回 chat_id）。
+    """
+    user_id = str(user.get("sub")) if user else f"demo_{req.user_role}"
+    if req.user_role not in ("客服", "运营", "新人", "管理员"):
+        raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
+
+    async def event_source():
+        if settings.use_real_agent:
+            try:
+                async for event in run_employee_agent_stream(
+                    req.query,
+                    user_role=req.user_role,
+                    session_id=req.session_id,
+                ):
+                    if event.get("type") == "done":
+                        st = event.get("state") or {}
+                        answer = str(st.get("answer") or "")
+                        tools = st.get("tools_called") or []
+                        tools_str = [
+                            t.get("tool") if isinstance(t, dict) else str(t)
+                            for t in tools
+                        ]
+                        st["tools_called"] = tools_str  # 与同步版契约一致（List[str]）
+                        chat_id = demo_engine._log_chat(
+                            user_id, req.user_role, "employee", req.session_id,
+                            req.query, answer, float(st.get("confidence") or 0.0),
+                            st.get("reference_list") or [], tools_str,
+                        )
+                        st["chat_id"] = chat_id
+                    yield _sse(event)
+                return
+            except Exception as e:
+                logger.warning("EmployeeAgent stream 失败，降级同步: %s", e)
+
+        result = await run_in_threadpool(
+            demo_engine.employee_chat, req.query, req.user_role, req.session_id, user_id=user_id,
+        )
+        yield _sse({"type": "token", "content": result["answer"]})
+        yield _sse({"type": "done", "state": {
+            "answer": result["answer"], "confidence": result["confidence"],
+            "need_human": False, "intent": "", "target_agent": "",
+            "tools_called": result.get("tools_called") or [],
+            "reference_list": result.get("reference_list") or [],
+            "chat_id": result.get("chat_id", 0),
+        }})
+
+    return StreamingResponse(event_source(), media_type="text/event-stream")
 
 
 @router.get("/history", summary="员工历史")

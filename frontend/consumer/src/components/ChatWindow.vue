@@ -3,7 +3,6 @@
     <!-- 标题栏（按住可拖动整个对话窗，2026-09-18b） -->
     <div class="chat-header" @pointerdown="onHeaderDown">
       <div class="chat-title">
-        <img class="title-avatar" src="/ai-avatar.png" alt="" draggable="false" />
         <span>AI智能客服</span>
       </div>
       <div class="header-actions">
@@ -25,7 +24,7 @@
         <TransferTip v-if="m.needHuman && m.transferTip" :done="m.human" />
       </template>
 
-      <div v-if="loading" class="loading">AI 正在思考…</div>
+      <div v-if="loading" class="loading">输出中…</div>
     </div>
 
     <!-- 输入区 -->
@@ -48,6 +47,8 @@
       <div class="util-row">
         <span class="util-label">当前身份：{{ consumerId }}</span>
         <span class="util-spacer"></span>
+        <!-- 2026-09-18：消费者也可主动结束转人工对话（与员工端"结束对话"对称） -->
+        <span v-if="humanMode" class="util-end" @click="endHuman">结束对话</span>
         <span class="util-refresh" @click="refreshHistory">
           <el-icon><Refresh /></el-icon>刷新
         </span>
@@ -62,7 +63,7 @@ import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
 import MessageBubble from './MessageBubble.vue'
 import TransferTip from './TransferTip.vue'
-import { fetchHistory, sendChat, fetchHumanReplies } from '../api/chat'
+import { fetchHistory, sendChat, fetchHumanReplies, endHumanSession, chatStream } from '../api/chat'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
@@ -165,6 +166,19 @@ function startPolling() {
   pollTimer = setInterval(pollHumanReplies, 4000)
 }
 
+// 消费者主动结束人工会话（2026-09-18）：停止轮询、回到 AI 问答
+async function endHuman() {
+  try {
+    const res = await endHumanSession({ sessionId: sessionId.value, consumerId: consumerId.value })
+    if (res.code === 0) {
+      stopPolling()
+      humanMode.value = false
+      messages.value.push({ role: 'ai', content: '对话已结束，感谢您的咨询。如需继续服务，请直接发送新消息～' })
+      scrollBottom()
+    }
+  } catch (e) { /* 结束失败忽略 */ }
+}
+
 async function refreshHistory() {
   await loadHistory()
 }
@@ -216,47 +230,44 @@ async function send() {
   messages.value.push({ role: 'user', content: query })
   input.value = ''
   loading.value = true
+  // 流式 AI 气泡：token 逐字填充（2026-09-20，契约 docs/stream-contract.md）
+  const aiMsg = { role: 'ai', content: '', needHuman: false, human: false, transferTip: false }
+  messages.value.push(aiMsg)
   scrollBottom()
   try {
-    const res = await sendChat({
-      query,
-      sessionId: sessionId.value,
-      consumerId: consumerId.value
-    })
-    if (res.code === 0) {
-      // 2026-09-18 修复：区分「真转人工」与「低置信兜底引导」。
-      // 后端 need_human=true 有两类：①真转人工（投诉/转人工关键词 → 创建人工会话，
-      //   answer 含"已为您接入人工客服"）；②低置信兜底（未识别意图 → 不创建会话，
-      //   answer 为"抱歉，我暂时没有理解…如需人工客服请回复转人工"）。
-      // 此前前端把两者都当转人工：兜底话术被吞 + 显示"正在为您转接"却无人接入。
-      // 修复：仅 answer 含接入/跟进语义才走转人工提示与轮询；兜底话术正常 AI 气泡展示。
-      const ans = res.data.answer || ''
-      const isRealTransfer = ans.includes('已为您接入人工客服') || ans.includes('正在为您跟进')
-      const firstTransfer = isRealTransfer && !humanMode.value
-      const isStaffReply = humanMode.value || ans.includes('已为您接入人工客服') || ans.includes('客服小安')
-      const useStaff = !firstTransfer && isStaffReply
-      // 人工模式下的客服"最近回复"由轮询拉取展示；此处不再 push，避免与轮询重复（2026-09-17）
-      // 仅"正在为您跟进"轻提示即时显示（该条不在轮询 replies 中，不会重复）
-      const skipPush = useStaff && humanMode.value && !ans.includes('正在为您跟进')
-      if (!skipPush) {
-        const content = firstTransfer
-          ? ''
-          : (useStaff ? ans.replace(/^客服小安：/, '') : ans)
-        messages.value.push({
-          role: useStaff ? 'staff' : 'ai',
-          content,
-          needHuman: res.data.need_human,
-          human: isRealTransfer || isStaffReply,
-          transferTip: firstTransfer
-        })
+    await chatStream(
+      { query, sessionId: sessionId.value, consumerId: consumerId.value },
+      (evt) => {
+        if (evt.type === 'token') {
+          aiMsg.content += evt.content
+          if (loading.value) loading.value = false // 首个 token 后隐藏"输出中…"
+          scrollBottom()
+        } else if (evt.type === 'done') {
+          const st = evt.state || {}
+          const ans = aiMsg.content || st.answer || ''
+          // 2026-09-18 修复沿用：仅「真转人工」才走转人工提示与轮询；低置信兜底正常展示。
+          // 2026-09-20 补充：流式路由 done.state.transferred 为真转人工标记
+          //（Agent 话术不固定，不能只靠话术匹配判断）
+          const isRealTransfer = (st.transferred === true) || ans.includes('已为您接入人工客服') || ans.includes('正在为您跟进')
+          const firstTransfer = isRealTransfer && !humanMode.value
+          if (firstTransfer) {
+            // 接入话术本体留空，由绿色 TransferTip 展示
+            aiMsg.content = ''
+            aiMsg.needHuman = true
+            aiMsg.human = true
+            aiMsg.transferTip = true
+            startPolling()
+          } else if (st.need_human && !isRealTransfer) {
+            aiMsg.needHuman = true // 低置信兜底（展示引导话术）
+          }
+          // 人工模式下的客服"最近回复"由轮询拉取展示，此处不再 push（避免重复）
+        } else if (evt.type === 'error') {
+          if (!aiMsg.content) aiMsg.content = `服务开小差了（${evt.message || evt.code || ''}），请稍后再试`
+        }
       }
-      // 已转人工：启动客服回复轮询（人工客服接入闭环）；低置信兜底不启动轮询（2026-09-18）
-      if (isRealTransfer) startPolling()
-    } else {
-      messages.value.push({ role: 'ai', content: `服务开小差了（${res.message}），请稍后再试` })
-    }
+    )
   } catch (e) {
-    messages.value.push({ role: 'ai', content: '网络异常，请稍后再试' })
+    if (!aiMsg.content) aiMsg.content = '网络异常，请稍后再试'
   } finally {
     loading.value = false
     scrollBottom()
@@ -301,14 +312,6 @@ onUnmounted(stopPolling)
 }
 .chat-header:active { cursor: grabbing; }
 .chat-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-.title-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  pointer-events: none;
-}
 .header-actions { display: flex; gap: 14px; }
 .header-btn {
   font-size: 13px;
@@ -385,6 +388,16 @@ onUnmounted(stopPolling)
 }
 .util-label { font-size: 12px; color: #9aa3b5; }
 .util-spacer { flex: 1; }
+.util-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #e64a3d;
+  cursor: pointer;
+  font-weight: 600;
+}
+.util-end:hover { color: #c93a2e; }
 .util-refresh {
   display: flex;
   align-items: center;

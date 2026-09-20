@@ -1144,3 +1144,199 @@ VectorStore.save(data/vector_store/faiss_index) → index.faiss(233KB) + metadat
 ### 31.4 说明
 - 人工会话（回复消费者）路径不变（毫秒级返回，无感知等待）
 - 员工端历史记录「防互访」（按 token 隔离）逻辑未动
+
+---
+
+## 32. AI 生成中提示「输出中…」（2026-09-18）
+
+### 32.1 需求
+AI 生成期间不输出内容，消息区提示"输出中"。
+
+### 32.2 改动文件（前后端文案统一，已同步 WSL）
+**frontend/employee/src/views/chat/Chat.vue**
+- 生成中提示 `AI 正在检索并生成回答…` → **`输出中…`**
+
+**frontend/consumer/src/components/ChatWindow.vue**
+- 生成中提示 `AI 正在思考…` → **`输出中…`**
+
+### 32.3 说明
+- 发送后消息区行为不变：用户消息即时上屏 → 显示"输出中…"（不显示半成品/空气泡）→ AI 返回后填充回答
+- 两端文案统一为「输出中…」
+
+---
+
+## 33. 消费者端也可以结束对话（2026-09-18）
+
+### 33.1 需求
+消费者端在转人工对话中，也可以主动结束对话（与员工端"结束对话"对称）。
+
+### 33.2 改动文件（后端 + 消费者前端，已同步 WSL）
+**src/api/demo_engine.py**
+- 新增 `consumer_end_human_session(session_id, consumer_id)`：**仅本人可结束**（校验会话归属），从 HUMAN_SESSIONS 移除；结束后消费者再发消息回到正常 AI 问答
+
+**src/api/routes/consumer.py**
+- 新增 `POST /api/consumer/human-end`（body: session_id + consumer_id）：调用上述函数，返回 `{ended: bool}`
+
+**frontend/consumer/src/api/chat.js**
+- 新增 `endHumanSession()` API 封装
+
+**frontend/consumer/src/components/ChatWindow.vue**
+- 转人工模式下（humanMode）输入区下方显示红色「**结束对话**」按钮
+- 点击 → 调 human-end → 成功：停止 4 秒轮询、humanMode=false、push「对话已结束，感谢您的咨询…」提示 → 后续消息走 AI 问答
+
+### 33.3 验证（WSL 浏览器全流程实测）
+| 步骤 | 结果 |
+|---|---|
+| 消费者发"转人工，我要投诉" | ✅ 接入人工 + 出现"结束对话"按钮 |
+| 员工端人工会话列表 | ✅ 显示 `consumer_001 · 待接入`（1 条） |
+| 消费者点"结束对话" | ✅ 提示"对话已结束"、停止轮询 |
+| 员工端列表 | ✅ 会话消失（HUMAN_SESSIONS 移除） |
+| 消费者再发"你好" | ✅ 回到 AI 问答（非人工通道，无"客服小安"） |
+
+### 33.4 说明
+- 归属校验：非本人 consumer_id 调 human-end 返回 ended=false，不泄漏他人会话
+- 过程中顺带重启了员工端 vite（5174 旧实例 HMR 状态异常，人工会话面板切换不生效）
+
+---
+
+## 34. 更换 AI 客服头像图（2026-09-18）
+
+### 34.1 需求
+把 AI 客服相关图片换成用户提供的新图（"AI智能客服"横条标识，182x71）。
+
+### 34.2 改动
+**frontend/consumer/public/ai-avatar.png（替换）**
+- 原 AI 头像 → 新「AI智能客服」标识图（蓝色圆形头像框 + 简化人物 + 文字）
+- 引用方不变（对话框标题栏 24px 圆形头像，object-fit: cover 裁切），无代码改动
+
+### 34.3 验证（WSL 浏览器实测）
+- 标题栏头像：✅ 新图加载成功（natural 182x71，显示 24x24 圆形）
+
+---
+
+## 35. 删除对话框标题栏头像（2026-09-18）
+
+### 35.1 需求
+删除 AI 客服对话框标题栏的头像图片。
+
+### 35.2 改动（消费者前端，已同步 WSL）
+**frontend/consumer/src/components/ChatWindow.vue**
+- 移除标题栏 `<img class="title-avatar">`（ai-avatar.png 不再显示）及对应样式
+- 标题栏只保留「AI智能客服」文字
+
+### 35.3 验证（WSL 浏览器实测）
+- 标题栏头像：✅ 已删除；标题文字正常显示
+
+---
+
+## 36. 删除 ai-avatar.png 文件（2026-09-18）
+
+### 36.1 需求
+确认以后不再使用 AI 客服头像图，删除文件。
+
+### 36.2 改动
+- 删除 `frontend/consumer/public/ai-avatar.png`（Windows 副本 + WSL）
+- 全项目检索确认无任何引用（ChatWindow.vue 已于第 35 节移除引用）
+
+### 36.3 验证
+- WSL/Windows 副本文件均已删除；src 下 0 处引用
+
+---
+
+## 37. AI 客服流式输出（SSE 逐字渲染）（2026-09-20）
+
+### 37.1 背景
+A 交付两个流式入口：`run_consumer_agent_stream`（consumer_agent/handler.py:115）、
+`run_employee_agent_stream`（employee_agent/dispatcher.py:160），事件契约见 docs/stream-contract.md
+（status/token/done/error；只流式「最终生成」，意图/RAG/工具/置信度同步）。
+C 负责：两个 stream 路由（SSE 包装）+ 双端前端逐字渲染 + 保留原同步 /chat。
+
+### 37.2 改动文件（已同步 WSL）
+**后端**
+- `src/api/routes/consumer.py`：
+  - 新增 `POST /api/consumer/chat/stream`（SSE）：use_real_agent → run_consumer_agent_stream
+    事件流转；done 且 need_human → `_enter_human` 接入转人工 + done.state 补 `transferred=true`
+    （C 扩展字段，前端据此启动轮询——Agent 话术不固定，不能只靠话术匹配）
+  - 转人工短路 / use_real_agent=false / 异常 → 降级同步结果（单 token 全量 + done，前端无需分支）
+  - 重加 `POST /api/consumer/human-end`（第 33 节改动被 A 合入覆盖，本次恢复）
+- `src/api/routes/employee.py`：新增 `POST /api/employee/chat/stream`（SSE）：
+  use_real_agent → run_employee_agent_stream；done 时补 chat_id（agent 不落库，路由层 _log_chat）、
+  tools_called 转 List[str]（与同步版契约一致）；降级同步结果
+- `src/api/demo_engine.py`：重加 `consumer_end_human_session`（第 33 节被覆盖，恢复）
+
+**消费者前端**
+- `src/api/chat.js`：新增 `chatStream()`（fetch + ReadableStream 逐条解析 `data:` 帧）
+- `components/ChatWindow.vue`：send() 改走 chatStream——token 逐字拼接到 AI 气泡、
+  首 token 后隐藏"输出中…"、done 处理转人工（transferred）/低置信兜底、error 提示
+
+**员工前端**
+- `src/api/chat.js`：新增 `chatStream()`（同消费者端，URL /employee/chat/stream）
+- `views/chat/Chat.vue`：send() 改走 chatStream——token 逐字填充 pending 气泡 answer，
+  done 补 confidence/reference_list/tools_called/chat_id 并刷新历史，error 兜底
+
+### 37.3 验证（WSL 实测）
+| 项目 | 结果 |
+|---|---|
+| consumer /chat/stream SSE 事件序列 | ✅ status→token→done（conf/need_human/tools_called 完整） |
+| employee /chat/stream SSE 事件序列 | ✅ status×3→token×60+（真逐字）→done（chat_id=101 落库） |
+| 消费者端浏览器发"蓝牙耳机多少钱" | ✅ 流式 token 拼接显示完整回答 |
+| 员工端浏览器发"售后纠纷怎么处理" | ✅ Agent 逐字渲染 + 引用来源（6 条：文档/工单）+ 低置信 0.59 |
+| 消费者发"我要投诉"（流式转人工） | ✅ TransferTip 绿色提示 + "结束对话"按钮（轮询启动） |
+| 后端 human-sessions | ✅ 新会话出现在员工端列表（cons_001 · 待接入） |
+| 同步 /chat 端点 | ✅ 保留未动（同步/流式最终 state 一致） |
+
+### 37.4 说明
+- 前端 chatStream 用原生 fetch（POST 需 body，EventSource 只支持 GET）
+- demo 降级路径的 transferred 判断按话术（"已为您接入人工客服"/"正在为您跟进"）——
+  避免 demo「投诉」分支（不创建会话）误标转人工
+- 联调中发现员工端浏览器 token 过期（1002），重新登录即可，非本轮代码问题
+
+---
+
+## 38. AI 客服查商城真实订单（ShopOrder 短路）（2026-09-20）
+
+### 38.1 问题
+用户在商城下单（订单号 O2026...），右侧订单详情真实存在，但 AI 客服回答
+「亲，没有查到这笔订单，请核对订单号后再试～」。
+
+### 38.2 根因（实测）
+消费者问订单号 → 走 Agent → Agent 调 B 的 MCP `order.get_logistics` →
+B 工具查 B 的模拟订单数据（data/raw/orders/*.json）→ 商城真实订单在 C 侧
+`ShopOrder` 表（src/db/models.py SQLite），**两个数据源不通** → 5002 订单不存在 →
+Agent 回「没查到」。
+
+### 38.3 改动（C 范围，已同步 WSL）
+- `src/api/demo_engine.py`：
+  - 新增 `shop_order_answer(consumer_id, order_no)`：consumer_id→user_id（dd.USERS
+    映射）→ 查本人 ShopOrder/ShopOrderItem（B 建表 C 只读）→ 返回订单状态/金额/收货人话术
+  - import 补 ShopOrder/ShopOrderItem/get_db
+- `src/api/routes/consumer.py`：
+  - 新增 `_ORDER_NO_RE`（O+数字）与 `_shop_order_short()` 订单号短路
+  - 同步 /chat 与 /chat/stream：**提问含订单号且 ShopOrder 命中本人订单时直接返回**
+    （confidence 0.9，tools=["shop_order"]），不再走 Agent/B 模拟数据
+  - 未命中仍走原 Agent/demo 流程，不影响其他场景
+
+### 38.4 边界说明
+- 只读 B 的 ShopOrder 表，未改 B 的 models/mcp_tools
+- **根治需 B 配合**：把 MCP order.get_logistics 接 C 侧 ShopOrder 表（或统一订单数据源），
+  这样 Agent 自身也能查到——C 这次是路由层短路兜底
+
+---
+
+## 39. order 工具直连 ShopOrder（根治）（2026-09-20）
+
+### 39.1 改动（应"直接接"要求，改 B 的 order_tool）
+`src/mcp_tools/order_tool.py`：
+- `_run`：B 模拟订单数据（load_orders）未命中时，新增 `_load_shop_order` 查 C 侧
+  ShopOrder/ShopOrderItem 表——B 模拟订单与商城真实订单统一从该工具返回
+- `_load_shop_order` 归属规则与 B 一致：管理员全量；消费者按 consumer_id→user_id
+  （dd.USERS）过滤本人；员工角色 PermissionDenied
+- ShopOrder 分支跳过 _check_ownership（查询时已按 user_id 过滤，已归属）
+
+### 39.2 验证（实测）
+- 消费者 cons_001 问订单 O202609201208310342 → AI 答「已支付·待发货，¥259，女士法式碎花连衣裙」✅
+- order_tool 直连：本人查到 / cons_002 跨查被 NotFoundError 拦截 / 员工被 PermissionDenied ✅
+- 与第 38 节路由短路形成双保险：短路先命中，Agent 调 order.get_logistics 也能兜底
+
+### 39.3 说明
+- 这是 B 的 mcp_tools 文件（用户授权直接接）；只读 ShopOrder，未改表结构

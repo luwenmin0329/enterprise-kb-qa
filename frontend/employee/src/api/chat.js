@@ -32,3 +32,31 @@ export function sendHumanReply({ sessionId, text }) {
 export function endHumanSession({ sessionId }) {
   return http.post('/employee/human-end', { session_id: sessionId })
 }
+
+// 流式问答（SSE，2026-09-20，契约 docs/stream-contract.md）：
+// POST + fetch ReadableStream 逐条解析 `data:` 帧，onEvent 收到 {status/token/done/error}
+export async function chatStream(body, onEvent) {
+  const res = await fetch('/api/employee/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  })
+  if (!res.ok || !res.body) throw new Error('HTTP ' + res.status)
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    const parts = buf.split('\n\n')
+    buf = parts.pop()
+    for (const part of parts) {
+      const line = part.split('\n').find((l) => l.startsWith('data: '))
+      if (!line) continue
+      let evt
+      try { evt = JSON.parse(line.slice(6)) } catch (e) { continue }
+      onEvent(evt)
+    }
+  }
+}
