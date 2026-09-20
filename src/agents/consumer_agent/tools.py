@@ -15,7 +15,7 @@ async def query_product(
     user_id: int | None = None,
     endpoint: str = "consumer",
 ) -> dict:
-    """商品信息查询（售前）：action=get_product。"""
+    """商品信息查询（售前）：action=get_product，按商品编号精确查。"""
     return await call_tool(
         "product",
         user_role=user_role,
@@ -23,6 +23,17 @@ async def query_product(
         endpoint=endpoint,
         action="get_product",
         product_id=product_id,
+    )
+
+
+async def query_product_by_keyword(keyword: str, user_role: str) -> dict:
+    """按关键词搜商品（B 的 search_product，2026-09-20 上线）。
+
+    返回 {code, message, data:{total, items, message}}；items 为公开商品摘要
+    （字段与 get_product 一致，消费者不含 stock），top_k=3。
+    """
+    return await call_tool(
+        "product", user_role=user_role, action="search_product", keyword=keyword, top_k=3,
     )
 
 
