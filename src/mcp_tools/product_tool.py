@@ -91,11 +91,13 @@ class ProductTool(BaseTool):
         return dict(product)
 
     def _search_product(self, keyword: str, top_k: int, user_role: str) -> dict:
-        """按关键词搜索商品（2026-09-20 补充，接口契约对齐）。
+        """按关键词搜索商品（2026-09-20，2-gram 分词匹配）。
 
         消费者问"碎花连衣裙多少钱"时，Agent 先 search_product 拿到 product_id，
         再 get_product 取详情，避免反问商品编号。
         搜索范围：商品名称、类目、品牌（params.brand）。
+        匹配：完整关键词包含 + 2-gram（连续两字）分词命中，
+        解决"蓝牙耳机"搜不到"蓝牙降噪耳机"这类中间插字问题（不依赖 jieba）。
         返回字段与 get_product 一致：消费者只含公开字段（不含 stock），
         员工含完整商品信息。空结果 total=0，不报错。
         """
@@ -105,19 +107,32 @@ class ProductTool(BaseTool):
         if not kw:
             raise ParamError("参数错误：keyword 不能为空")
 
+        # 生成 2-gram 分词（纯 Python，不依赖 jieba；中文相邻两字组合）
+        grams = [kw[i:i + 2] for i in range(len(kw) - 1) if len(kw[i:i + 2]) == 2]
+
         scored: list[tuple[int, dict]] = []
         for p in load_products():
             name = p.get("name", "").lower()
             category = p.get("category", "").lower()
             brand = (p.get("params") or {}).get("brand", "").lower()
-            # 简单相关度评分：名称开头匹配 > 名称包含 > 类目/品牌包含
+
             score = 0
+            # 完整关键词命中（最高优先级）
             if kw in name:
-                score += 10 if name.startswith(kw) else 5
+                score += 10
             if kw in category:
-                score += 3
+                score += 5
             if kw in brand:
-                score += 3
+                score += 5
+            # 2-gram 分词命中：任一 gram 在名称/类目/品牌中
+            for g in grams:
+                if g in name:
+                    score += 3
+                if g in category:
+                    score += 1
+                if g in brand:
+                    score += 1
+
             if score > 0:
                 scored.append((score, p))
 
