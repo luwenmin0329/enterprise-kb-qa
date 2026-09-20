@@ -87,7 +87,7 @@ async def recognize_intent(state: AgentState) -> dict:
     )
     if err is not None:
         logger.error("意图识别 LLM 失败 error_code=%s，转人工兜底", err)
-        return {"intent": CONSUMER_INTENT_COMPLAINT, "context": [{"type": "intent_params", "product_id": "", "order_id": ""}]}
+        return {"intent": CONSUMER_INTENT_COMPLAINT, "context": [{"type": "intent_params", "product_id": "", "keyword": "", "order_id": ""}]}
 
     try:
         data = json.loads(content)
@@ -95,7 +95,7 @@ async def recognize_intent(state: AgentState) -> dict:
         params = data.get("params") or {}
     except (json.JSONDecodeError, AttributeError) as e:
         logger.warning("意图识别 JSON 解析失败: %s，转人工兜底", e)
-        return {"intent": CONSUMER_INTENT_COMPLAINT, "context": [{"type": "intent_params", "product_id": "", "order_id": ""}]}
+        return {"intent": CONSUMER_INTENT_COMPLAINT, "context": [{"type": "intent_params", "product_id": "", "keyword": "", "order_id": ""}]}
 
     if intent not in _VALID_INTENTS:
         logger.warning("意图识别结果非法: %r，转人工兜底", intent)
@@ -105,6 +105,7 @@ async def recognize_intent(state: AgentState) -> dict:
     return {"intent": intent, "context": [{
         "type": "intent_params",
         "product_id": str(params.get("product_id") or ""),
+        "keyword": str(params.get("keyword") or ""),
         "order_id": str(params.get("order_id") or ""),
     }]}
 
@@ -157,26 +158,46 @@ def _build_tool_record(tool: str, args: dict, result: dict, start: float) -> dic
 
 
 async def presale_node(state: AgentState, config: RunnableConfig) -> dict:
-    """售前：调商品工具。缺 product_id（1001）→ 引导话术；服务不可用 → 转人工。"""
+    """售前：商品信息查询。
+
+    优先级：product_id（精确查 get_product）→ keyword（search_product 搜 top-3，
+    全部候选进工具数据供生成节点呈现/提示选择）→ 都没有 → 反问（不调工具）。
+    """
     params = _get_intent_params(state)
     product_id = str(params.get("product_id") or "")
+    keyword = str(params.get("keyword") or "")
+    user_role = state["user_role"]
+    endpoint = state["endpoint"]
+
+    if not product_id and not keyword:
+        # 编号和名称都没有 → 反问，不调工具（tools_called 为空，置信度节点保持 0.0）
+        return {"answer": "方便提供一下商品编号或商品名称吗？"}
+
     start = time.monotonic()
-    result = await tools.query_product(
-        product_id,
-        user_role=state["user_role"],
-        user_id=_user_id_from_config(config),
-        endpoint=state["endpoint"],
-    )
-    entry = _build_tool_record("product", {"action": "get_product", "product_id": product_id}, result, start)
+    if product_id:
+        result = await tools.query_product(
+            product_id, user_role=user_role, user_id=_user_id_from_config(config), endpoint=endpoint,
+        )
+        entry = _build_tool_record("product", {"action": "get_product", "product_id": product_id}, result, start)
+    else:
+        result = await tools.query_product_by_keyword(keyword, user_role)
+        entry = _build_tool_record("product", {"action": "search_product", "keyword": keyword, "top_k": 3}, result, start)
+        # 搜索类结果：result_count 用 total 命中数（dict 键数无意义，影响置信度 0.9/0.3 判定）
+        if isinstance(result.get("data"), dict) and "total" in result["data"]:
+            entry["result_count"] = int(result["data"]["total"])
+
     if result["code"] != 0:
         if result["code"] == CODE_PARAM_ERROR:
-            return {"tools_called": [entry], "answer": "亲，方便提供一下商品编号吗？我帮您查～"}
+            return {"tools_called": [entry], "answer": "方便提供一下商品编号或商品名称吗？"}
         return {"tools_called": [entry], "answer": "数据源暂时无法访问，为您转接人工客服～", "need_human": True}
-    if _is_empty_result(result.get("data")):
-        # 成功但查无数据 → 「没找到」话术，不转人工
-        return {"tools_called": [entry], "answer": "亲，没有查到这件商品的信息，方便再确认下商品编号吗？"}
+    data = result.get("data")
+    # 搜索零命中（total=0，dict 真值但无商品）或空数据 → 「没找到」话术，
+    # 不转人工（置信度节点按 success + result_count=0 给 0.3）
+    search_miss = isinstance(data, dict) and "total" in data and data.get("total", 0) == 0
+    if search_miss or _is_empty_result(data):
+        return {"tools_called": [entry], "answer": "亲，没有查到相关商品，方便换个商品名称试试吗？"}
     # 完整结果单独存 context（生成节点依据）；tools_called 里只有摘要
-    return {"tools_called": [entry], "context": [{"type": "tool_result", "tool": "product", "data": result["data"]}]}
+    return {"tools_called": [entry], "context": [{"type": "tool_result", "tool": "product", "data": data}]}
 
 
 async def logistics_node(state: AgentState, config: RunnableConfig) -> dict:

@@ -11,7 +11,10 @@ prompt 里必须出现「json」字样（DeepSeek json_object 模式要求）。
 PROMPT_INTENT_CONSUMER = """你是电商客服的意图分类器。根据用户消息判断意图，只输出 JSON。
 
 意图类别：
-- 售前：仅限商品信息/尺码咨询/商品参数（尺码、颜色、材质等）→ params.product_id 尽量从消息中提取，提取不到则为空字符串
+- 售前：仅限商品信息/尺码咨询/商品参数（尺码、颜色、材质等）
+  → params.product_id：用户明确给出商品编号（如 P0001）时填，否则空字符串
+  → params.keyword：用户描述商品（如「碎花连衣裙」）但没给编号时填，否则空字符串
+  → 售前意图时 product_id 与 keyword 至少填一个
 - 物流：询问订单物流、到货时间、发货进度 → params.order_id 尽量从消息中提取，提取不到则为空字符串
 - 退换货：退货、换货、退款问题
 - 价保：价格保护、优惠券相关咨询（使用/规则/异常），消费者权益问题
@@ -23,7 +26,7 @@ PROMPT_INTENT_CONSUMER = """你是电商客服的意图分类器。根据用户�
 用户消息：{query}
 
 只输出 JSON（不要输出其他内容），格式：
-{{"intent": "售前", "params": {{"product_id": "P0001", "order_id": ""}}}}
+{{"intent": "售前", "params": {{"product_id": "", "keyword": "", "order_id": ""}}}}
 """
 
 # 生成回答的系统提示词（亲和话术 + 禁编造）
