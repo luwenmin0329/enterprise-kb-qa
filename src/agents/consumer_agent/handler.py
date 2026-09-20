@@ -182,6 +182,14 @@ async def run_consumer_agent_stream(
         async for token in chat_completion_stream(messages):
             full_answer += token
             yield {"type": "token", "content": token}
+        if not full_answer.strip():
+            # 空流（LLM 未产出内容）：不重试（已流过一次），与同步版兜底对齐
+            logger.warning("消费者流式生成为空内容，走兜底话术")
+            fallback = "系统繁忙，请稍后重试，或为您转接人工客服～"
+            state = _apply_update(state, {"answer": fallback, "need_human": True})
+            yield {"type": "token", "content": fallback}
+            yield {"type": "done", "state": _finalize(state)}
+            return
         state = _apply_update(state, {"answer": full_answer})
         state = _apply_update(state, await confidence_node(state))
 

@@ -16,6 +16,7 @@ State 使用（已冻结，字段不变）：
 - tools_called 每项在「至少包含」契约上追加 result 字段：只放 3~5 字段的关键摘要
   （避免日志/记录撑爆），完整结果见 context 的 tool_result
 """
+import asyncio
 import json
 import time
 
@@ -292,10 +293,17 @@ async def generate_node(state: AgentState) -> dict:
     if messages is None:
         return {}
     content, err = chat_completion(messages)
-    if err is not None:
-        logger.error("生成回答 LLM 失败 error_code=%s", err)
-        return {"answer": "系统繁忙，请稍后重试，或为您转接人工客服～", "need_human": True}
-    return {"answer": content}
+    if err is None and content and content.strip():
+        return {"answer": content}
+    if err is None:
+        # 空 completion（content 空/纯空白）不算调用异常，重试 1 次（与员工端一致）
+        logger.warning("生成返回空内容，重试 1 次")
+        await asyncio.sleep(0.5)
+        content, err = chat_completion(messages)
+        if err is None and content and content.strip():
+            return {"answer": content}
+    logger.error("生成回答 LLM 失败 error_code=%s", err)
+    return {"answer": "系统繁忙，请稍后重试，或为您转接人工客服～", "need_human": True}
 
 
 async def confidence_node(state: AgentState) -> dict:
