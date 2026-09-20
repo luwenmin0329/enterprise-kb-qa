@@ -44,9 +44,16 @@ class OrderTool(BaseTool):
         if not order_id:
             raise ParamError("参数错误：缺少必填参数 order_id")
         order = next((o for o in load_orders() if o["order_id"] == order_id), None)
+        # 2026-09-20 直连 C 侧商城真实订单：B 模拟数据没有时，查 ShopOrder 表
+        # （商城下单落库表，src/db/models.py）。归属在 _load_shop_order 内按角色校验。
+        from_shop = False
         if order is None:
-            raise NotFoundError(f"订单不存在：{order_id}")
-        self._check_ownership(order, user_role, consumer_id)
+            order = self._load_shop_order(order_id, user_role, consumer_id)
+            if order is None:
+                raise NotFoundError(f"订单不存在：{order_id}")
+            from_shop = True
+        if not from_shop:
+            self._check_ownership(order, user_role, consumer_id)
 
         if action == "get_order":
             return {"order_id": order["order_id"], **order}
@@ -61,6 +68,65 @@ class OrderTool(BaseTool):
         if action == "get_refund_status":
             return {"order_id": order["order_id"], "refund_status": order.get("refund_status", "")}
         raise ParamError(f"参数错误：不支持的 action {action}")
+
+    # ── C 侧商城真实订单（ShopOrder 表）直连 ──
+
+    def _load_shop_order(self, order_id: str, user_role: str,
+                         consumer_id: str | None) -> dict | None:
+        """B 模拟订单数据未命中时，查 C 侧商城真实订单表 ShopOrder。
+
+        归属规则与 B 一致：管理员全量；消费者仅本人（按 consumer_id→user_id 过滤）；
+        员工角色无订单资源。命中返回与 B 工具同构的 dict；未命中/无权限返回 None。
+        """
+        from src.api import demo_data as dd
+        from src.db.models import ShopOrder, ShopOrderItem
+        from src.db.session import get_db
+
+        # 消费者必须本人
+        if user_role == ROLE_CONSUMER:
+            if not consumer_id:
+                raise ParamError("参数错误：缺少必填参数 consumer_id")
+            user = next((u for u in dd.USERS if u.get("consumer_id") == consumer_id), None)
+            if user is None:
+                return None
+            uid_filter = ShopOrder.user_id == user["user_id"]
+        elif user_role == ROLE_ADMIN:
+            uid_filter = None  # 管理员全量
+        else:
+            raise PermissionDenied(f"无权访问订单（角色 {user_role}）")
+
+        try:
+            with get_db() as session:
+                q = session.query(ShopOrder).filter(ShopOrder.order_id == order_id)
+                if uid_filter is not None:
+                    q = q.filter(uid_filter)
+                o = q.first()
+                if o is None:
+                    return None
+                items = (
+                    session.query(ShopOrderItem)
+                    .filter(ShopOrderItem.order_id == order_id).all()
+                )
+            names = "、".join((i.name or i.goods_id) for i in items[:2]) or "商品"
+            if len(items) > 2:
+                names += " 等"
+            status_map = {
+                "pending": "待支付",
+                "paid": "已支付 · 待发货",
+                "cancelled": "已取消",
+            }
+            return {
+                "order_id": o.order_id,
+                "product_name": names,
+                "consumer_id": consumer_id or "",
+                "logistics_status": status_map.get(o.status, o.status or ""),
+                "logistics_company": "平台配送",
+                "tracking_no": "",
+                "logistics_trace": [],
+                "refund_status": "无退款",
+            }
+        except Exception:  # noqa: BLE001 —— 只读兜底，异常按未命中处理
+            return None
 
     # ── 归属校验 ──
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from typing import Any, Dict, List, Optional
 
@@ -19,11 +20,17 @@ from . import demo_data as dd
 from .response import ApiException
 from src.mcp_tools._data import load_confluence_docs, load_coupons, load_orders, load_products, load_tickets
 from src.mcp_tools.registry import call_tool
+# 只读 C 侧商城订单表（ShopOrder/ShopOrderItem，src/db/models.py，B 建表 C 查）
+from src.db.models import ShopOrder, ShopOrderItem
+from src.db.session import get_db
 
 logger = logging.getLogger("zhida.api.demo_engine")
 
 # 文档检索最低相关分（校准 2026-09-15）：真实命中 ≥0.185，噪声 ≤0.148（如运营误命中商品资料库）
 _DOC_MIN_SCORE = 0.16
+
+# 商城订单号格式：O + 年月日时分秒 + 4 位随机（与 shop.py 创建规则一致）
+_ORDER_NO_RE = re.compile(r"O\d{10,}")
 
 # ---------- 转人工会话（Demo 内存；2026-09-16：员工端可查看并回复，形成人工客服接入闭环） ----------
 # key: session_id；value: {session_id, consumer_id, consumer_name, status, staff, staff_id, messages[]}
@@ -51,6 +58,50 @@ def _b_consumer_id(consumer_id: str) -> str:
     if consumer_id.startswith("cons_0") and len(consumer_id) == 8:
         return "C000" + consumer_id[-1]
     return consumer_id
+
+
+def shop_order_answer(consumer_id: str, order_no: str) -> Optional[str]:
+    """查 C 侧商城真实订单（ShopOrder 表）——按 consumer_id → user_id 归属。
+
+    背景（2026-09-20 修复）：商城下单写 ShopOrder 表，而 AI 客服走 B 的 MCP
+    order.get_logistics（查 B 的模拟订单数据 data/raw/orders），两边数据源不通，
+    导致用户在商城下的真实订单号被回答「没有查到这笔订单」。
+    本函数只读 ShopOrder（B 建表、C 查），命中返回本人订单状态话术；
+    不存在/非本人/查询异常返回 None（由调用方回退原 Agent/demo 流程）。
+    """
+    user = next((u for u in dd.USERS if u.get("consumer_id") == consumer_id), None)
+    if user is None:
+        return None
+    uid = user["user_id"]
+    try:
+        with get_db() as session:
+            order = (
+                session.query(ShopOrder)
+                .filter(ShopOrder.order_id == order_no, ShopOrder.user_id == uid)
+                .first()
+            )
+            if order is None:
+                return None
+            items = (
+                session.query(ShopOrderItem)
+                .filter(ShopOrderItem.order_id == order_no).all()
+            )
+            names = "、".join(
+                (i.name or i.goods_id) + (f"x{i.qty}" if (i.qty or 1) > 1 else "")
+                for i in items[:3]
+            ) or "商品"
+            if len(items) > 3:
+                names += " 等"
+            status_map = {"pending": "待支付", "paid": "已支付 · 待发货", "cancelled": "已取消"}
+            st = status_map.get(order.status, order.status or "")
+            return (
+                f"亲，查到您的订单 {order.order_id}（{names}）：当前{st}，"
+                f"合计 ¥{float(order.total_amount or 0):g}，共 {order.item_count} 件；"
+                f"收货人 {order.receiver or '—'}。如需催发货或申请退款，告诉我～"
+            )
+    except Exception as e:  # noqa: BLE001 —— 只读兜底，异常不阻断主流程
+        logger.warning("查商城真实订单失败 consumer=%s order=%s: %s", consumer_id, order_no, e)
+        return None
 
 # ---------- 通用 ----------
 
@@ -317,6 +368,21 @@ def consumer_human_replies(session_id: str, consumer_id: str) -> Optional[List[D
     if s is None or s["consumer_id"] != consumer_id:
         return None
     return [m for m in s["messages"] if m["from"] == "staff"]
+
+
+def consumer_end_human_session(session_id: str, consumer_id: str) -> bool:
+    """消费者主动结束人工会话（2026-09-18，与员工端 end_human_session 对称）。
+
+    仅本人可结束（校验归属）；结束后消费者再发消息回到正常 AI 问答通道。
+    """
+    sess = HUMAN_SESSIONS.get(session_id)
+    if sess is None:
+        return False
+    if sess["consumer_id"] != consumer_id:
+        return False
+    HUMAN_SESSIONS.pop(session_id, None)
+    logger.info("消费者结束人工会话 session_id=%s consumer=%s", session_id, consumer_id)
+    return True
 
 
 def consumer_chat(query: str, session_id: str, consumer_id: str) -> Dict[str, Any]:

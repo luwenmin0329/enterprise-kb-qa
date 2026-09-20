@@ -78,7 +78,7 @@
             </MessageBubble>
           </template>
         </template>
-        <div v-if="loading" class="loading">AI 正在检索并生成回答…</div>
+        <div v-if="loading" class="loading">输出中…</div>
       </main>
     </div>
 
@@ -103,7 +103,7 @@ import MessageBubble from '../../components/MessageBubble.vue'
 import CitationCard from '../../components/CitationCard.vue'
 import ConfidenceTag from '../../components/ConfidenceTag.vue'
 import FeedbackButtons from '../../components/FeedbackButtons.vue'
-import { fetchHistory, sendChat, fetchHumanSessions, fetchHumanSession, sendHumanReply, endHumanSession } from '../../api/chat'
+import { fetchHistory, sendChat, fetchHumanSessions, fetchHumanSession, sendHumanReply, endHumanSession, chatStream } from '../../api/chat'
 import { logout } from '../../api/auth'
 
 const router = useRouter()
@@ -234,27 +234,35 @@ async function send() {
     chat_id: 0, fromHistory: false, pending: true
   })
   scrollBottom()
+  let doneState = null
   try {
-    const res = await sendChat({ query, userRole: userRole.value, sessionId: sessionId.value })
-    if (res.code === 0) {
-      const last = messages.value[messages.value.length - 1]
-      if (last && last.pending && last.query === query) {
-        // 填充刚才那条用户消息的 AI 回答
-        last.answer = res.data.answer
-        last.confidence = res.data.confidence
-        last.reference_list = res.data.reference_list || []
-        last.tools_called = res.data.tools_called || []
-        last.chat_id = res.data.chat_id
-        last.pending = false
-      } else {
-        messages.value.push({
-          query, answer: res.data.answer, confidence: res.data.confidence,
-          reference_list: res.data.reference_list || [], tools_called: res.data.tools_called || [],
-          chat_id: res.data.chat_id, fromHistory: false
-        })
+    // 2026-09-20：流式 SSE（契约 docs/stream-contract.md）——token 逐字填充 answer
+    await chatStream(
+      { query, user_role: userRole.value, session_id: sessionId.value },
+      (evt) => {
+        const last = messages.value[messages.value.length - 1]
+        if (!last || !last.pending || last.query !== query) return
+        if (evt.type === 'token') {
+          last.answer += evt.content
+          if (loading.value) loading.value = false // 首 token 后隐藏"输出中…"
+          scrollBottom()
+        } else if (evt.type === 'done') {
+          doneState = evt.state || {}
+          const st = doneState
+          last.answer = last.answer || st.answer || ''
+          last.confidence = st.confidence ?? 0
+          last.reference_list = st.reference_list || []
+          last.tools_called = st.tools_called || []
+          last.chat_id = st.chat_id || 0
+          last.pending = false
+        } else if (evt.type === 'error') {
+          if (!last.answer) last.answer = `（服务开小差了：${evt.message || evt.code || ''}）`
+          last.pending = false
+        }
       }
-      loadHistory()
-    }
+    )
+    // done/error 后刷新历史（服务端已落库）
+    if (doneState) loadHistory()
   } catch (e) {
     // 1003 无权限等错误已由拦截器提示；此处补一条错误气泡便于演示
     if (e && e.code === 1003) {
