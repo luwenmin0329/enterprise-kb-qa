@@ -219,6 +219,21 @@ async def run_employee_agent_stream(
         async for token in chat_completion_stream(messages):
             full_answer += token
             yield {"type": "token", "content": token}
+        if not full_answer.strip():
+            # 空流（LLM 未产出内容）：不重试（已流过一次），与同步版兜底对齐
+            logger.warning("员工端流式生成为空内容，走兜底话术")
+            fallback = "系统繁忙，请稍后重试。"
+            state = _common.apply_update(state, {
+                "target_agent": intent,
+                "answer": fallback,
+                "retrieval_result": gathered["results"],
+                "tools_called": gathered["tool_records"],
+                "reference_list": gathered["refs"],
+                "confidence": 0.0,
+            })
+            yield {"type": "token", "content": fallback}
+            yield {"type": "done", "state": state}
+            return
 
         # 5. 置信度（<0.4 附「建议人工复核」标签；标签作为追加 token 保持流式拼接）
         ev = evaluate(gathered["results"], top_k=_TOP_K) if gathered["results"] else {"confidence": 0.0}

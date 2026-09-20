@@ -9,11 +9,12 @@
 
 红线：业务数据只经 MCP 工具（禁直连 DB）；生成只依据检索片段 / 工具数据（禁绕过 RAG）。
 """
+import asyncio
 import re
 import time
 
 from src.agents.state import APPEND_FIELDS
-from src.config.constants import CODE_MCP_ERROR
+from src.config.constants import CODE_LLM_ERROR, CODE_MCP_ERROR
 from src.mcp_tools.registry import call_tool
 from src.rag.retriever import hybrid_retrieve
 from src.utils.citation import source_label
@@ -96,8 +97,28 @@ def build_messages(query: str, system_prompt: str, sections: list[str]) -> list[
 
 
 async def generate(query: str, system_prompt: str, sections: list[str]) -> tuple[str | None, int | None]:
-    """生成回答（chat_completion 统一入口：DeepSeek 主 / Claude 备，自动降级）。"""
-    return await _chat_completion(build_messages(query, system_prompt, sections))
+    """生成回答（chat_completion 统一入口：DeepSeek 主 / Claude 备，自动降级）。
+
+    空内容守卫：LLM 偶发空 completion（content 为空 / 纯空白）不算调用异常，
+    重试 1 次（SDD 13.3「格式错误重试一次」同款语义）；重试仍空 → 返回
+    CODE_LLM_ERROR，调用方现有 `err is not None` 分支自动落「系统繁忙」兜底。
+    """
+    messages = build_messages(query, system_prompt, sections)
+    content, err = await _chat_completion(messages)
+    if err is not None:
+        return "", err
+    if content and content.strip():
+        return content, None
+
+    logger.warning("生成返回空内容，重试 1 次")
+    await asyncio.sleep(0.5)
+    content, err = await _chat_completion(messages)
+    if err is not None:
+        return "", err
+    if not content or not content.strip():
+        logger.error("生成重试后仍为空内容，走兜底")
+        return "", CODE_LLM_ERROR
+    return content, None
 
 
 async def _chat_completion(messages: list[dict]) -> tuple[str | None, int | None]:
