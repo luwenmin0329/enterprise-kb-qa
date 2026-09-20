@@ -21,6 +21,18 @@
         <router-link to="/admin/logs" class="nav-item" active-class="active">
           <el-icon><Document /></el-icon> 日志查看
         </router-link>
+        <router-link to="/admin/products" class="nav-item" active-class="active">
+          <el-icon><Goods /></el-icon> 管理商品
+        </router-link>
+        <router-link to="/admin/coupons" class="nav-item" active-class="active">
+          <el-icon><Ticket /></el-icon> 管理优惠券
+        </router-link>
+        <router-link to="/admin/orders" class="nav-item" active-class="active">
+          <el-icon><List /></el-icon> 管理订单
+        </router-link>
+        <router-link to="/admin/users" class="nav-item" active-class="active">
+          <el-icon><User /></el-icon> 管理账号
+        </router-link>
       </nav>
       <div class="side-footer">
         <router-link to="/employee/chat" class="nav-item">
@@ -39,7 +51,7 @@
 // 管理后台布局：侧边栏 + 内容区（SDD 3.1.3 管理员后台；样式与商城首页统一）
 import { useRouter } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
-import { DataAnalysis, Collection, Lock, Document, ChatDotRound, SwitchButton } from '@element-plus/icons-vue'
+import { DataAnalysis, Collection, Lock, Document, ChatDotRound, SwitchButton, Goods, Ticket, List, User } from '@element-plus/icons-vue'
 import { logout } from '../api/auth'
 
 const router = useRouter()

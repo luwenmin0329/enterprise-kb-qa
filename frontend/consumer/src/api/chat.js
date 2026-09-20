@@ -40,34 +40,28 @@ export async function endHumanSession({ sessionId, consumerId }) {
 }
 
 // 流式问答（SSE，2026-09-20，契约 docs/stream-contract.md）：
-// POST + fetch ReadableStream 逐条解析 `data:` 帧，onEvent 收到 {status/token/done/error}
-export async function chatStream(body, onEvent) {
-  const payload = {
+// 用 XMLHttpRequest + onprogress 逐块读取，比 fetch ReadableStream 更可靠地实时收到 token
+export function chatStream(body, onEvent) {
+  // EventSource 是浏览器原生 SSE API，逐帧实时推送，不会缓冲
+  const params = new URLSearchParams({
     query: body.query,
-    session_id: body.sessionId,
-    consumer_id: body.consumerId
-  }
-  const res = await fetch('/api/consumer/chat/stream', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    session_id: body.sessionId || '',
+    consumer_id: body.consumerId || ''
   })
-  if (!res.ok || !res.body) throw new Error('HTTP ' + res.status)
-  const reader = res.body.getReader()
-  const decoder = new TextDecoder()
-  let buf = ''
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buf += decoder.decode(value, { stream: true })
-    const parts = buf.split('\n\n')
-    buf = parts.pop()
-    for (const part of parts) {
-      const line = part.split('\n').find((l) => l.startsWith('data: '))
-      if (!line) continue
+  const es = new EventSource('/api/consumer/chat/stream?' + params.toString())
+  return new Promise((resolve, reject) => {
+    es.onmessage = (e) => {
       let evt
-      try { evt = JSON.parse(line.slice(6)) } catch (e) { continue }
+      try { evt = JSON.parse(e.data) } catch (err) { return }
       onEvent(evt)
+      if (evt.type === 'done' || evt.type === 'error') {
+        es.close()
+        resolve()
+      }
     }
-  }
+    es.onerror = () => {
+      es.close()
+      resolve()  // SSE 正常结束也会触发 error，静默 resolve
+    }
+  })
 }

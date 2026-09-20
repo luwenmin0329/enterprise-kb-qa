@@ -317,3 +317,4 @@ class ShopCouponClaim(Base):
     user_id: Mapped[int] = mapped_column(BigInteger, nullable=False, comment="领取用户ID")
     coupon_id: Mapped[str] = mapped_column(String(50), nullable=False, comment="券ID（B 的 coupon_id，如 CP2026006）")
     claimed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.now, comment="领取时间")
+    used: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, comment="是否已使用（一次性）")

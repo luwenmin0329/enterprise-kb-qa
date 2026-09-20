@@ -16,7 +16,13 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',
-        changeOrigin: true
+        changeOrigin: true,
+        proxyTimeout: 300000,
+        timeout: 300000,
+        headers: {
+          'X-Accel-Buffering': 'no',
+          'Cache-Control': 'no-cache'
+        }
       }
     }
   },

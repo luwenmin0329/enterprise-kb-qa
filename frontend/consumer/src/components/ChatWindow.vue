@@ -6,6 +6,7 @@
         <span>AI智能客服</span>
       </div>
       <div class="header-actions">
+        <span class="header-btn" @click="goCart">购物车</span>
         <span class="header-btn" @click="clearAll">清空</span>
         <span class="header-btn" @click="refreshHistory">刷新</span>
         <span class="header-btn close" @click="emit('update:visible', false)">关闭</span>
@@ -21,6 +22,16 @@
 
       <template v-for="(m, i) in messages" :key="i">
         <MessageBubble v-if="m.content !== ''" :content="m.content" :role="m.role" />
+          <div v-if="m.products && m.products.length" class="prod-cards">
+            <div v-for="p in m.products" :key="p.product_id" class="prod-card">
+              <img :src="p.image_url && !p.image_url.startsWith('/api') ? '/api/shop/' + p.image_url : (p.image_url || '')" class="prod-img" @click="goDetail(p)" />
+              <div class="prod-info">
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="prod-price">¥{{ p.price }} <span v-if="p.qty">× {{ p.qty }}</span></div>
+              </div>
+            </div>
+            <button v-if="m.isCart" class="btn-checkout" @click="goCheckout()">去结算</button>
+          </div>
         <TransferTip v-if="m.needHuman && m.transferTip" :done="m.human" />
       </template>
 
@@ -61,6 +72,8 @@
 // AI 智能客服对话窗（消费者端）：参照「网上购物商城」AI 客服弹窗样式
 import { nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
+import { addToCart, cartItems, cartCount, cartTotal, productsById } from '../data/shop'
+import { useRouter } from 'vue-router'
 import MessageBubble from './MessageBubble.vue'
 import TransferTip from './TransferTip.vue'
 import { fetchHistory, sendChat, fetchHumanReplies, endHumanSession, chatStream } from '../api/chat'
@@ -224,6 +237,22 @@ async function loadHistory() {
   }
 }
 
+const router = useRouter()
+function quickAdd(p) {
+  addToCart({ id: p.product_id, name: p.name, price: p.price, image: p.image_url && p.image_url.startsWith('/api') ? p.image_url : '/api/shop/' + p.image_url, qty: 1 })
+  // 简单提示
+  const el = document.createElement('div')
+  el.textContent = '已加入购物车'
+  el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 16px;border-radius:6px;z-index:9999;font-size:13px'
+  document.body.appendChild(el)
+  setTimeout(() => el.remove(), 1500)
+}
+function goCheckout() {
+  router.push('/checkout')
+}
+function goDetail(p) {
+  router.push('/search?kw=' + encodeURIComponent(p.name))
+}
 async function send() {
   const query = input.value.trim()
   if (!query || loading.value) return
@@ -234,17 +263,39 @@ async function send() {
   const aiMsg = { role: 'ai', content: '', needHuman: false, human: false, transferTip: false }
   messages.value.push(aiMsg)
   scrollBottom()
+  // C 扩展：购物车查询短路——直接读本地购物车渲染卡片，不走 Agent
+  if (/购物车|查看购物车|我的购物车/.test(query)) {
+    const items = cartItems.length ? cartItems.map(i => ({
+      product_id: i.id,
+      name: i.name || (productsById[i.id]?.name || i.id),
+      price: i.price ?? (productsById[i.id]?.price || 0),
+      // P0001 格式直接拼图片路径；本地商品用 image_url
+      image_url: i.image_url || (i.id && i.id.startsWith('P') ? 'images/' + i.id + '.jpg' : (productsById[i.id]?.image_url || '')),
+      qty: i.qty || 1
+    })) : []
+    aiMsg.content = items.length
+      ? `您的购物车共 ${cartCount.value} 件商品，合计 ¥${cartTotal.value.toFixed(2)}，点击下方按钮结算：`
+      : '您的购物车还是空的，去逛逛吧～'
+    aiMsg.products = items
+    aiMsg.isCart = !!items.length
+    loading.value = false
+    scrollBottom()
+    return
+  }
   try {
     await chatStream(
       { query, sessionId: sessionId.value, consumerId: consumerId.value },
       (evt) => {
+        // 从 reactive 数组取最后一个元素（不能用 aiMsg 原始引用，否则不触发更新）
+        const last = messages.value[messages.value.length - 1]
         if (evt.type === 'token') {
-          aiMsg.content += evt.content
-          if (loading.value) loading.value = false // 首个 token 后隐藏"输出中…"
+          last.content += evt.content
+          if (loading.value) loading.value = false
           scrollBottom()
         } else if (evt.type === 'done') {
           const st = evt.state || {}
-          const ans = aiMsg.content || st.answer || ''
+          const ans = last.content || st.answer || ''
+          if (st.products && st.products.length) last.products = st.products
           // 2026-09-18 修复沿用：仅「真转人工」才走转人工提示与轮询；低置信兜底正常展示。
           // 2026-09-20 补充：流式路由 done.state.transferred 为真转人工标记
           //（Agent 话术不固定，不能只靠话术匹配判断）
@@ -252,22 +303,22 @@ async function send() {
           const firstTransfer = isRealTransfer && !humanMode.value
           if (firstTransfer) {
             // 接入话术本体留空，由绿色 TransferTip 展示
-            aiMsg.content = ''
-            aiMsg.needHuman = true
-            aiMsg.human = true
-            aiMsg.transferTip = true
+            last.content = ''
+            last.needHuman = true
+            last.human = true
+            last.transferTip = true
             startPolling()
           } else if (st.need_human && !isRealTransfer) {
-            aiMsg.needHuman = true // 低置信兜底（展示引导话术）
+            last.needHuman = true // 低置信兜底（展示引导话术）
           }
           // 人工模式下的客服"最近回复"由轮询拉取展示，此处不再 push（避免重复）
         } else if (evt.type === 'error') {
-          if (!aiMsg.content) aiMsg.content = `服务开小差了（${evt.message || evt.code || ''}），请稍后再试`
+          if (!last.content) last.content = `服务开小差了（${evt.message || evt.code || ''}），请稍后再试`
         }
       }
     )
   } catch (e) {
-    if (!aiMsg.content) aiMsg.content = '网络异常，请稍后再试'
+    if (!last.content) last.content = '网络异常，请稍后再试'
   } finally {
     loading.value = false
     scrollBottom()
@@ -284,6 +335,18 @@ onUnmounted(stopPolling)
 </script>
 
 <style scoped>
+.prod-cards { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+.prod-card { display: flex; gap: 10px; background: #fff; border-radius: 8px; padding: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.prod-img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; cursor: pointer; }
+.prod-info { flex: 1; min-width: 0; }
+.prod-name { font-size: 13px; color: #333; line-height: 1.3; }
+.prod-price { font-size: 15px; color: #ff4d4f; font-weight: 700; margin: 2px 0; }
+.btn-cart { background: #1677ff; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.btn-buy { background: #ff4d4f; color: #fff; border: none; border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; margin-left: 6px; }
+.btn-buy:hover { background: #ff7875; }
+.btn-cart:hover { background: #4096ff; }
+.btn-checkout { width: 100%; background: #ff4d4f; color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+.btn-checkout:hover { background: #ff7875; }
 .chat-window {
   position: fixed;
   width: 360px;

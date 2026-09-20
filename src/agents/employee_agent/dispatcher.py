@@ -220,16 +220,22 @@ async def run_employee_agent_stream(
             full_answer += token
             yield {"type": "token", "content": token}
         if not full_answer.strip():
-            # 空流（LLM 未产出内容）：不重试（已流过一次），与同步版兜底对齐
+            # 空流（LLM 未产出内容）：有检索结果时返回摘要兜底，否则系统繁忙
             logger.warning("员工端流式生成为空内容，走兜底话术")
-            fallback = "系统繁忙，请稍后重试。"
+            if gathered["results"]:
+                top = gathered["results"][0].get("content", "")
+                fallback = "根据检索到的资料，以下内容供参考：\n\n" + top[:300]
+                conf_val = evaluate(gathered["results"], top_k=_TOP_K).get("confidence", 0.3)
+            else:
+                fallback = "系统繁忙，请稍后重试。"
+                conf_val = 0.0
             state = _common.apply_update(state, {
                 "target_agent": intent,
                 "answer": fallback,
                 "retrieval_result": gathered["results"],
                 "tools_called": gathered["tool_records"],
                 "reference_list": gathered["refs"],
-                "confidence": 0.0,
+                "confidence": conf_val,
             })
             yield {"type": "token", "content": fallback}
             yield {"type": "done", "state": state}

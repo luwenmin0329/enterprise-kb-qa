@@ -106,6 +106,7 @@ async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(g
         raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
 
     async def event_source():
+        collected = ""  # C 兜底：累加 token，done 时检查空回答
         if settings.use_real_agent:
             try:
                 async for event in run_employee_agent_stream(
@@ -113,9 +114,24 @@ async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(g
                     user_role=req.user_role,
                     session_id=req.session_id,
                 ):
+                    if event.get("type") == "token":
+                        collected += event.get("content", "") or ""
                     if event.get("type") == "done":
                         st = event.get("state") or {}
-                        answer = str(st.get("answer") or "")
+                        # C 兜底：token 累加为空但 state.answer 有值 → 补发一个 token
+                        if not collected and st.get("answer"):
+                            yield _sse({"type": "token", "content": st["answer"]})
+                            collected = st["answer"]
+                        # C 兜底：answer 全空 → 补默认话术，避免前端空白
+                        if not collected:
+                            fallback = "抱歉，这个问题我暂时没有查到相关资料，建议您转人工客服或换个问法试试。"
+                            yield _sse({"type": "token", "content": fallback})
+                            collected = fallback
+                            st["answer"] = fallback
+                            st["confidence"] = st.get("confidence") or 0.0
+                        else:
+                            st["answer"] = collected  # 写回累加结果，保证日志/前端一致
+                        answer = collected
                         tools = st.get("tools_called") or []
                         tools_str = [
                             t.get("tool") if isinstance(t, dict) else str(t)
@@ -129,6 +145,20 @@ async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(g
                         )
                         st["chat_id"] = chat_id
                     yield _sse(event)
+                # C 兜底：循环结束但 collected 仍为空（Agent 未发 done 事件）→ 补 fallback + done
+                if not collected.strip():
+                    fallback = "抱歉，这个问题我暂时没有查到相关资料，建议您换个问法或转人工客服。"
+                    yield _sse({"type": "token", "content": fallback})
+                    collected = fallback
+                    chat_id = demo_engine._log_chat(
+                        user_id, req.user_role, "employee", req.session_id,
+                        req.query, fallback, 0.0, [], [],
+                    )
+                    yield _sse({"type": "done", "state": {
+                        "answer": fallback, "confidence": 0.0,
+                        "need_human": False, "tools_called": [],
+                        "reference_list": [], "chat_id": chat_id,
+                    }})
                 return
             except Exception as e:
                 logger.warning("EmployeeAgent stream 失败，降级同步: %s", e)

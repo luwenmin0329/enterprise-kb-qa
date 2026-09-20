@@ -2,142 +2,118 @@
   <AdminNav>
     <div class="head">
       <h2 class="page-title">知识库管理</h2>
-      <el-button type="primary" @click="openUpload">上传文档</el-button>
+      <div>
+        <el-button @click="rebuilding = true; rebuildIndex()" :loading="rebuilding">重建向量索引</el-button>
+      </div>
     </div>
 
-    <!-- 文档列表（SDD 3.1.3：文档管理表格） -->
-    <el-table :data="docs" v-loading="loading" stripe>
-      <el-table-column prop="doc_id" label="文档ID" width="110" />
-      <el-table-column prop="title" label="标题" min-width="180" />
-      <el-table-column prop="source" label="来源" width="180" />
-      <el-table-column prop="version" label="版本" width="80" />
-      <el-table-column label="允许角色" min-width="160">
-        <template #default="{ row }">
-          <el-tag v-for="r in row.allowed_roles" :key="r" size="small" style="margin-right:4px">{{ r }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column prop="endpoint" label="所属端" width="90" />
-      <el-table-column label="状态" width="80">
-        <template #default="{ row }">
-          <el-tag :type="row.is_active ? 'success' : 'info'" size="small">{{ row.is_active ? '有效' : '失效' }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column prop="updated_at" label="更新时间" width="110" />
-      <el-table-column label="操作" width="150" fixed="right">
-        <template #default="{ row }">
-          <el-button size="small" text type="primary" :disabled="!row.is_active" @click="openUpdate(row)">更新</el-button>
-          <el-button size="small" text type="danger" :disabled="!row.is_active" @click="invalidate(row)">失效</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
-    <el-pagination class="pager" layout="prev, pager, next, total" :total="total"
-                   :page-size="size" :current-page="page" @current-change="load" />
+    <el-tabs v-model="tab">
+      <el-tab-pane label="文档文件" name="files">
+        <div class="toolbar">
+          <el-input v-model="keyword" placeholder="搜索文件名..." size="small" style="width:240px" clearable />
+        </div>
+        <el-table :data="filteredFiles" v-loading="loading" stripe size="small" max-height="600">
+          <el-table-column prop="category" label="分类" width="140" />
+          <el-table-column prop="name" label="文件名" min-width="280" />
+          <el-table-column label="大小" width="90">
+            <template #default="{ row }">{{ (row.size/1024).toFixed(1) }} KB</template>
+          </el-table-column>
+          <el-table-column label="操作" width="100">
+            <template #default="{ row }">
+              <el-button size="small" link type="primary" @click="viewContent(row)">查看内容</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-tab-pane>
 
-    <!-- 上传/更新对话框 -->
-    <el-dialog v-model="dialog.show" :title="dialog.mode === 'upload' ? '上传文档' : `更新文档（${dialog.docId}）`" width="480px">
-      <el-form label-width="90px">
-        <el-form-item label="文件">
-          <el-upload :auto-upload="false" :limit="1" accept=".txt,.md"
-                     :on-change="onFileChange" :file-list="dialog.files">
-            <el-button>选择文件（txt/md）</el-button>
-          </el-upload>
-        </el-form-item>
-        <el-form-item v-if="dialog.mode === 'upload'" label="允许角色">
-          <el-select v-model="dialog.allowedRoles" multiple placeholder="选择角色">
-            <el-option label="客服" value="客服" /><el-option label="运营" value="运营" />
-            <el-option label="新人" value="新人" /><el-option label="管理员" value="管理员" />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="dialog.mode === 'upload'" label="所属端">
-          <el-select v-model="dialog.endpoint">
-            <el-option label="employee" value="employee" /><el-option label="consumer" value="consumer" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="dialog.show = false">取消</el-button>
-        <el-button type="primary" :disabled="!dialog.file" @click="submit">提交</el-button>
-      </template>
+      <el-tab-pane label="元数据列表" name="meta">
+        <el-table :data="docs" v-loading="loading" stripe size="small">
+          <el-table-column prop="doc_id" label="文档ID" width="110" />
+          <el-table-column prop="title" label="标题" min-width="200" />
+          <el-table-column prop="source" label="来源" width="180" />
+          <el-table-column prop="version" label="版本" width="80" />
+          <el-table-column label="状态" width="80">
+            <template #default="{ row }">
+              <el-tag :type="row.is_active ? 'success' : 'info'" size="small">{{ row.is_active ? '有效' : '失效' }}</el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-tab-pane>
+    </el-tabs>
+
+    <el-dialog v-model="contentDialog" :title="currentFile?.name || '文档内容'" width="780px" top="5vh">
+      <div class="meta-row">分类：{{ currentFile?.category }} · 路径：{{ currentFile?.path }}</div>
+      <pre class="content-box">{{ fileContent }}</pre>
     </el-dialog>
   </AdminNav>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ref, computed, onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 import AdminNav from '../../components/AdminNav.vue'
-import { invalidateDoc, listDocs, updateDoc, uploadDoc } from '../../api/admin'
+import http from '../../api/request'
 
+const tab = ref('files')
+const files = ref([])
 const docs = ref([])
-const total = ref(0)
-const page = ref(1)
-const size = ref(20)
 const loading = ref(false)
+const keyword = ref('')
+const contentDialog = ref(false)
+const currentFile = ref(null)
+const fileContent = ref('')
+const rebuilding = ref(false)
 
-const dialog = reactive({
-  show: false, mode: 'upload', docId: '', allowedRoles: ['客服', '管理员'],
-  endpoint: 'employee', file: null, files: []
+const filteredFiles = computed(() => {
+  if (!keyword.value) return files.value
+  return files.value.filter(f => f.name.toLowerCase().includes(keyword.value.toLowerCase()))
 })
 
-async function load(p = 1) {
-  page.value = p
+async function loadFiles() {
   loading.value = true
   try {
-    const res = await listDocs(p, size.value)
-    docs.value = res.data.doc_list
-    total.value = res.data.total
-  } finally {
-    loading.value = false
+    const r = await http.get('/admin/knowledge/files')
+    files.value = r.data.items || []
+  } catch (e) { ElMessage.error('加载失败') } finally { loading.value = false }
+}
+
+async function viewContent(row) {
+  currentFile.value = row
+  fileContent.value = '加载中...'
+  contentDialog.value = true
+  try {
+    const r = await http.get('/admin/knowledge/file-content', { params: { path: row.path } })
+    fileContent.value = r.data.content
+  } catch (e) {
+    fileContent.value = '加载失败'
   }
 }
 
-function openUpload() {
-  Object.assign(dialog, { show: true, mode: 'upload', docId: '', file: null, files: [], allowedRoles: ['客服', '管理员'], endpoint: 'employee' })
-}
-
-function openUpdate(row) {
-  Object.assign(dialog, { show: true, mode: 'update', docId: row.doc_id, file: null, files: [] })
-}
-
-function onFileChange(file) {
-  dialog.file = file.raw
-}
-
-async function submit() {
-  if (!dialog.file) return
-  const fd = new FormData()
-  fd.append('file', dialog.file)
+async function rebuildIndex() {
+  rebuilding.value = true
   try {
-    if (dialog.mode === 'upload') {
-      fd.append('allowed_roles', dialog.allowedRoles.join(','))
-      fd.append('endpoint', dialog.endpoint)
-      await uploadDoc(fd)
-      ElMessage.success('上传成功（Demo：仅登记元数据，向量化待 RAG 联调）')
-    } else {
-      await updateDoc(dialog.docId, fd)
-      ElMessage.success('更新成功')
-    }
-    dialog.show = false
-    load(page.value)
-  } catch (e) { /* 拦截器已提示 */ }
+    const r = await http.post('/admin/knowledge/rebuild')
+    ElMessage.success(`索引已重建：${r.data.docs} 篇文档`)
+  } catch (e) {
+    ElMessage.error('重建失败')
+  } finally {
+    rebuilding.value = false
+  }
 }
 
-async function invalidate(row) {
-  try {
-    await ElMessageBox.confirm(`确认将文档「${row.title}」标记为失效？失效后检索自动排除。`, '提示', { type: 'warning' })
-  } catch (e) { return }
-  try {
-    await invalidateDoc(row.doc_id)
-    ElMessage.success('已标记失效')
-    load(page.value)
-  } catch (e) { /* 忽略 */ }
-}
-
-onMounted(() => load())
+onMounted(() => {
+  loadFiles()
+})
 </script>
 
 <style scoped>
-.head { display: flex; align-items: center; justify-content: space-between; }
-.page-title { margin: 0 0 16px; font-size: 18px; }
-.pager { margin-top: 14px; justify-content: flex-end; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.page-title { margin: 0; font-size: 18px; }
+.toolbar { margin-bottom: 10px; }
+.meta-row { color: #888; font-size: 12px; margin-bottom: 8px; }
+.content-box {
+  background: #f8f9fa; padding: 14px; border-radius: 6px;
+  max-height: 60vh; overflow: auto; font-size: 13px; line-height: 1.6;
+  white-space: pre-wrap; word-break: break-all;
+}
 </style>

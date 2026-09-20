@@ -31,6 +31,7 @@
 """
 from __future__ import annotations
 
+import re
 import random
 from datetime import datetime
 from typing import Any, Dict, List, Optional
@@ -384,6 +385,8 @@ def coupon_mine(user: Dict[str, Any] = Depends(get_current_user)) -> Dict[str, A
             .all()
         )
         for cl in claims:
+            if cl.used:
+                continue
             c = coupon_by_id.get(cl.coupon_id)
             if c is None or c.get("status") != "生效中":
                 continue
@@ -458,6 +461,8 @@ def create_order(
             )
         if claim is None:
             raise ApiException(code=1001, message="请先领取该优惠券", http_status=400)
+        if claim.used:
+            raise ApiException(code=1001, message="该优惠券已使用（一次性）", http_status=400)
         threshold = float(coupon.get("threshold", 0) or 0)
         if total < threshold:
             raise ApiException(
@@ -565,6 +570,17 @@ def pay_order(
             raise ApiException(code=1001, message=f"当前状态「{ORDER_STATUS_TEXT.get(order.status, order.status)}」不可支付", http_status=400)
         order.status = ORDER_STATUS_PAID
         order.paid_at = datetime.now()
+        # 一次性券：支付成功后标记已用（从订单备注解析券ID）
+        if order.remark and "已用券：" in order.remark:
+            m = re.search(r"已用券：([A-Za-z0-9]+)", order.remark)
+            if m:
+                cid = m.group(1)
+                claim = (session.query(ShopCouponClaim)
+                         .filter(ShopCouponClaim.user_id == order.user_id,
+                                 ShopCouponClaim.coupon_id == cid,
+                                 ShopCouponClaim.used.is_(False)).first())
+                if claim:
+                    claim.used = True
         session.commit()
         return ok({"order_id": order_id, "status": order.status, "status_text": ORDER_STATUS_TEXT[order.status]})
 

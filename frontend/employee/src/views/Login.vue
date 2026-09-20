@@ -30,7 +30,6 @@
       </div>
 
       <div class="foot">
-        <span class="tip">员工账号由管理员分配，可联系管理员开通</span>
         <a class="back-home" href="http://localhost:5173" target="_blank" rel="noopener">去消费者商城 →</a>
       </div>
     </div>

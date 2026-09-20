@@ -74,6 +74,7 @@ _USERS_DEF: List[Dict[str, Any]] = [
     {"user_id": 8, "username": "xinren_001", "password": "123456", "role_id": 4, "role_name": "新人", "endpoint": "employee"},
     {"user_id": 9, "username": "admin_001", "password": "123456", "role_id": 5, "role_name": "管理员", "endpoint": "employee"},
     {"user_id": 10, "username": "kefu_002", "password": "123456", "role_id": 2, "role_name": "客服", "endpoint": "employee"},
+    {"user_id": 11, "username": "admin_002", "password": "123456", "role_id": 5, "role_name": "管理员", "endpoint": "employee"},
 ]
 _hash_all(_USERS_DEF)
 USERS: List[Dict[str, Any]] = _USERS_DEF

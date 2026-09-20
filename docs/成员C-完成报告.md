@@ -1340,3 +1340,16 @@ Agent 回「没查到」。
 
 ### 39.3 说明
 - 这是 B 的 mcp_tools 文件（用户授权直接接）；只读 ShopOrder，未改表结构
+
+---
+
+## 40. 撤路由短路，纯 order_tool 直连（2026-09-20）
+
+### 40.1 改动
+- `src/api/routes/consumer.py`：**撤掉**第 38 节的订单号路由短路（_shop_order_short 及其两处调用）
+- 保留第 39 节 `src/mcp_tools/order_tool.py` 的 ShopOrder 直连
+
+### 40.2 验证（正规路径）
+消费者问订单号 → Agent → 调 order.get_logistics（success=True，直连 ShopOrder）
+→ Agent 自己组织话术逐字回答「已支付·待发货，平台配送，还没有物流单号…」✅
+不再走路由短路，Agent 与工具调用链路完整。
