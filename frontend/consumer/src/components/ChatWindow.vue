@@ -76,7 +76,7 @@ import { addToCart, cartItems, cartCount, cartTotal, productsById } from '../dat
 import { useRouter } from 'vue-router'
 import MessageBubble from './MessageBubble.vue'
 import TransferTip from './TransferTip.vue'
-import { fetchHistory, sendChat, fetchHumanReplies, endHumanSession, chatStream } from '../api/chat'
+import { fetchHistory, sendChat, fetchHumanReplies, endHumanSession, sendHumanMessage, chatStream } from '../api/chat'
 
 const props = defineProps({
   visible: { type: Boolean, default: false }
@@ -258,6 +258,19 @@ async function send() {
   if (!query || loading.value) return
   messages.value.push({ role: 'user', content: query })
   input.value = ''
+  scrollBottom()
+
+  // 人工模式：消息存入人工会话，不调 AI，客服回复靠轮询
+  if (humanMode.value) {
+    loading.value = true
+    try {
+      await sendHumanMessage({ sessionId: sessionId.value, consumerId: consumerId.value, query })
+    } catch (e) { /* 忽略 */ }
+    loading.value = false
+    pollHumanReplies()
+    return
+  }
+
   loading.value = true
   // 流式 AI 气泡：token 逐字填充（2026-09-20，契约 docs/stream-contract.md）
   const aiMsg = { role: 'ai', content: '', needHuman: false, human: false, transferTip: false }

@@ -175,6 +175,20 @@ async def chat(req: ConsumerChatRequest):
         )
         return ok(ConsumerChatResult(**result).model_dump())
 
+    # 物流查询短路（2026-09-20）：消费者问"我的物流/物流到哪了"时，
+    # 直接走 demo_engine 查全部订单物流，不走 Agent（Agent 会反问订单号）
+    if any(w in req.query for w in ["我的物流", "物流到哪", "我的快递", "我的包裹", "查物流", "物流信息"]):
+        result = await run_in_threadpool(
+            demo_engine._consumer_logistics, req.query, req.consumer_id,
+        )
+        demo_engine._log_chat(
+            req.consumer_id, "消费者", "consumer", req.session_id,
+            req.query, result[0], 0.8, result[1], [],
+        )
+        return ok(ConsumerChatResult(
+            answer=result[0], confidence=0.8, need_human=False,
+        ).model_dump())
+
     if settings.use_real_agent:
         try:
             final = await run_consumer_agent(
@@ -235,10 +249,24 @@ def human_replies(
     return ok({"replies": replies, "serving": True})
 
 
+class HumanSendRequest(BaseModel):
+    session_id: str
+    consumer_id: str
+    query: str
+
+
 class HumanEndRequest(BaseModel):
     """消费者主动结束转人工会话（2026-09-18）"""
     session_id: str = Field(..., min_length=1, max_length=64)
     consumer_id: str = Field(..., min_length=1, max_length=64)
+
+
+@router.post("/human-send", summary="消费者在人工会话中发送消息")
+def human_send(req: HumanSendRequest):
+    """人工模式下消费者发消息：追加到 HUMAN_SESSIONS，不调 AI。
+    客服回复通过 /human-replies 轮询获取。"""
+    demo_engine._enter_human(req.session_id, req.consumer_id, req.query)
+    return ok({"sent": True})
 
 
 @router.post("/human-end", summary="消费者结束转人工会话")

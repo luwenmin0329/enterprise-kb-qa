@@ -209,24 +209,27 @@ def _consumer_presale(query: str) -> tuple:
 
 
 def _consumer_logistics(query: str, consumer_id: str) -> tuple:
-    """物流查询：调 B 的 order.get_logistics（消费者仅本人订单，SDD 14.3 案例5）。"""
+    """物流查询：返回消费者全部订单的物流信息（每个订单一行）。"""
     b_cid = _b_consumer_id(consumer_id)
     orders = [o for o in load_orders() if o.get("consumer_id") == b_cid]
     if not orders:
         return "您的账号暂无订单，如有疑问请联系客服～", []
-    # 优先「运输中」的最新订单（演示锚点单 O20260001 蓝牙降噪耳机）
-    moving = [o for o in orders if o.get("logistics_status") == "运输中"]
-    order = moving[0] if moving else orders[0]
-    r = _call_tool_sync("order", user_role="消费者", endpoint="consumer", consumer_id=b_cid,
-                        action="get_logistics", order_id=order["order_id"])
-    if r["code"] != 0:
-        return "订单信息暂时无法获取，请稍后再试～", ["get_logistics"]
-    d = r["data"]
-    trace = d.get("logistics_trace") or []
-    last = trace[-1].get("status", "暂无轨迹") if trace else "暂无轨迹"
-    company = d.get("logistics_company") or "平台配送"
-    return (f"您的订单 {d.get('order_id')}（{order.get('product_name', '')}）当前{d.get('logistics_status', '')}，"
-            f"{company} 运单号 {d.get('tracking_no', '—')}；最新轨迹：{last}。", ["get_logistics"])
+    lines = [f"您当前共有 {len(orders)} 个订单的物流信息："]
+    tools = []
+    for idx, order in enumerate(orders, 1):
+        r = _call_tool_sync("order", user_role="消费者", endpoint="consumer", consumer_id=b_cid,
+                            action="get_logistics", order_id=order["order_id"])
+        tools.append("get_logistics")
+        if r["code"] != 0:
+            lines.append(f"{idx}. {order.get('order_id')}（{order.get('product_name', '')}）：物流信息暂不可用")
+            continue
+        d = r["data"]
+        trace = d.get("logistics_trace") or []
+        last = trace[-1].get("status", "暂无轨迹") if trace else "暂无轨迹"
+        company = d.get("logistics_company") or "平台配送"
+        status = d.get("logistics_status", "未知")
+        lines.append(f"{idx}. {d.get('order_id')}（{order.get('product_name', '')}）【{status}】{company} 运单号 {d.get('tracking_no', '—')}，最新：{last}")
+    return "\n".join(lines), tools
 
 
 def _consumer_doc_answer(query: str) -> tuple:
