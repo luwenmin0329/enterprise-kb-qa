@@ -10,9 +10,9 @@
 - 消费者尺码咨询（SDD 14.3 案例1）：get_product 对消费者开放，仅返回公开字段
   （name/price/spec/params 含尺码表），不含 stock；
 - 客服/新人无商品资料权限 → get_product 1003（product_data）；
-- search_product（2026-09-20 补充）：消费者用自然语言问"碎花连衣裙多少钱"时，
+- search_product（2026-09-20 补充，接口契约对齐）：消费者用自然语言问"碎花连衣裙多少钱"时，
   Agent 先 search_product 拿到 product_id 再 get_product，避免反问商品编号；
-  搜索返回公开字段（product_id/name/category/price/spec/image_url），不暴露 stock；
+  搜索范围名称/类目/品牌，返回字段与 get_product 一致（消费者不含 stock）；
 - 券状态查询（SDD 3.5.1 客服可查）：get_coupon 按 coupon_rules 校验；
 - 核销统计：get_coupon_stats 按 redemption_stats 校验（运营/管理员）；
 - 权限判定用 A 的 check_access（fail-closed），与 rbac 单一事实来源一致。
@@ -30,8 +30,6 @@ from src.permissions import check_access
 
 # 消费者可见的公开字段（尺码咨询演示案例，SDD 14.3 案例1）
 _CONSUMER_PUBLIC_FIELDS = ("product_id", "name", "category", "spec", "price", "params")
-# search_product 返回的摘要字段（消费者/员工均可，不含 stock/成本）
-_SEARCH_RESULT_FIELDS = ("product_id", "name", "category", "price", "spec", "image_url")
 
 
 class ProductTool(BaseTool):
@@ -46,7 +44,7 @@ class ProductTool(BaseTool):
             "product_id": {"type": "string", "max_length": 50},
             "coupon_id": {"type": "string", "max_length": 50},
             "keyword": {"type": "string", "max_length": 100, "description": "商品搜索关键词（名称/类目/品牌）"},
-            "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+            "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 3},
         },
         "required": ["action"],
     }
@@ -55,7 +53,7 @@ class ProductTool(BaseTool):
 
     async def _run(self, action: str, user_role: str = "", product_id: str | None = None,
                    coupon_id: str | None = None, keyword: str | None = None,
-                   top_k: int = 5, **kwargs) -> dict:
+                   top_k: int = 3, **kwargs) -> dict:
         if action == "get_product":
             if not product_id:
                 raise ParamError("参数错误：缺少必填参数 product_id")
@@ -93,13 +91,16 @@ class ProductTool(BaseTool):
         return dict(product)
 
     def _search_product(self, keyword: str, top_k: int, user_role: str) -> dict:
-        """按关键词搜索商品（2026-09-20 补充）。
+        """按关键词搜索商品（2026-09-20 补充，接口契约对齐）。
 
         消费者问"碎花连衣裙多少钱"时，Agent 先 search_product 拿到 product_id，
         再 get_product 取详情，避免反问商品编号。
         搜索范围：商品名称、类目、品牌（params.brand）。
-        返回公开摘要字段，不暴露 stock/成本。空结果 total=0，不报错。
+        返回字段与 get_product 一致：消费者只含公开字段（不含 stock），
+        员工含完整商品信息。空结果 total=0，不报错。
         """
+        from src.config.constants import ROLE_CONSUMER
+
         kw = keyword.strip().lower()
         if not kw:
             raise ParamError("参数错误：keyword 不能为空")
@@ -109,7 +110,7 @@ class ProductTool(BaseTool):
             name = p.get("name", "").lower()
             category = p.get("category", "").lower()
             brand = (p.get("params") or {}).get("brand", "").lower()
-            # 简单相关度评分：名称完全包含 > 名称前缀 > 类目/品牌包含
+            # 简单相关度评分：名称开头匹配 > 名称包含 > 类目/品牌包含
             score = 0
             if kw in name:
                 score += 10 if name.startswith(kw) else 5
@@ -121,12 +122,17 @@ class ProductTool(BaseTool):
                 scored.append((score, p))
 
         scored.sort(key=lambda x: x[0], reverse=True)
-        items = [{k: p.get(k) for k in _SEARCH_RESULT_FIELDS}
-                 for _, p in scored[:top_k]]
+        top = [p for _, p in scored[:top_k]]
+
+        # 按角色裁剪字段（与 get_product 一致）
+        if user_role == ROLE_CONSUMER:
+            items = [{k: p.get(k) for k in _CONSUMER_PUBLIC_FIELDS} for p in top]
+        else:
+            items = [dict(p) for p in top]
+
         if not items:
-            return {"total": 0, "items": [], "keyword": keyword,
-                    "message": "未找到相关商品，请换个关键词试试"}
-        return {"total": len(items), "items": items, "keyword": keyword}
+            return {"total": 0, "items": [], "message": "未找到相关商品"}
+        return {"total": len(items), "items": items, "message": "ok"}
 
     def _get_coupon(self, coupon_id: str, user_role: str) -> dict:
         coupon = next((c for c in load_coupons() if c["coupon_id"] == coupon_id), None)
