@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-商品&优惠券工具（M2-10）
+商品&优惠券工具（M2-10 / M5-5 补充：search_product）
 
 资源：product_data（运营/管理员）/ coupon_rules（客服/运营/新人/管理员）
      / redemption_stats（运营/管理员）
@@ -10,12 +10,16 @@
 - 消费者尺码咨询（SDD 14.3 案例1）：get_product 对消费者开放，仅返回公开字段
   （name/price/spec/params 含尺码表），不含 stock；
 - 客服/新人无商品资料权限 → get_product 1003（product_data）；
+- search_product（2026-09-20 补充）：消费者用自然语言问"碎花连衣裙多少钱"时，
+  Agent 先 search_product 拿到 product_id 再 get_product，避免反问商品编号；
+  搜索返回公开字段（product_id/name/category/price/spec/image_url），不暴露 stock；
 - 券状态查询（SDD 3.5.1 客服可查）：get_coupon 按 coupon_rules 校验；
 - 核销统计：get_coupon_stats 按 redemption_stats 校验（运营/管理员）；
 - 权限判定用 A 的 check_access（fail-closed），与 rbac 单一事实来源一致。
 
 actions：
     get_product(product_id)            商品详情（按角色裁剪字段）
+    search_product(keyword, top_k)     按关键词搜索商品（消费者可用，返回公开摘要）
     get_coupon(coupon_id)              券批次状态（客服/运营/新人/管理员）
     get_coupon_stats(coupon_id)        券核销统计（运营/管理员）
 """
@@ -26,19 +30,23 @@ from src.permissions import check_access
 
 # 消费者可见的公开字段（尺码咨询演示案例，SDD 14.3 案例1）
 _CONSUMER_PUBLIC_FIELDS = ("product_id", "name", "category", "spec", "price", "params")
+# search_product 返回的摘要字段（消费者/员工均可，不含 stock/成本）
+_SEARCH_RESULT_FIELDS = ("product_id", "name", "category", "price", "spec", "image_url")
 
 
 class ProductTool(BaseTool):
     """商品与优惠券工具。"""
 
     tool_name = "product"
-    description = "查询商品资料 / 优惠券状态与核销统计"
+    description = "查询商品资料 / 按关键词搜索商品 / 优惠券状态与核销统计"
     input_schema = {
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["get_product", "get_coupon", "get_coupon_stats"]},
+            "action": {"type": "string", "enum": ["get_product", "search_product", "get_coupon", "get_coupon_stats"]},
             "product_id": {"type": "string", "max_length": 50},
             "coupon_id": {"type": "string", "max_length": 50},
+            "keyword": {"type": "string", "max_length": 100, "description": "商品搜索关键词（名称/类目/品牌）"},
+            "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
         },
         "required": ["action"],
     }
@@ -46,11 +54,16 @@ class ProductTool(BaseTool):
     resource_id = None  # 按 action 做资源级校验（见 _run）
 
     async def _run(self, action: str, user_role: str = "", product_id: str | None = None,
-                   coupon_id: str | None = None, **kwargs) -> dict:
+                   coupon_id: str | None = None, keyword: str | None = None,
+                   top_k: int = 5, **kwargs) -> dict:
         if action == "get_product":
             if not product_id:
                 raise ParamError("参数错误：缺少必填参数 product_id")
             return self._get_product(product_id, user_role)
+        if action == "search_product":
+            if not keyword:
+                raise ParamError("参数错误：缺少必填参数 keyword")
+            return self._search_product(keyword, top_k, user_role)
         if action == "get_coupon":
             if not coupon_id:
                 raise ParamError("参数错误：缺少必填参数 coupon_id")
@@ -78,6 +91,42 @@ class ProductTool(BaseTool):
         if not check_access(user_role, RESOURCE_PRODUCT_DATA):
             raise PermissionDenied(f"无权访问商品资料（角色 {user_role}）")
         return dict(product)
+
+    def _search_product(self, keyword: str, top_k: int, user_role: str) -> dict:
+        """按关键词搜索商品（2026-09-20 补充）。
+
+        消费者问"碎花连衣裙多少钱"时，Agent 先 search_product 拿到 product_id，
+        再 get_product 取详情，避免反问商品编号。
+        搜索范围：商品名称、类目、品牌（params.brand）。
+        返回公开摘要字段，不暴露 stock/成本。空结果 total=0，不报错。
+        """
+        kw = keyword.strip().lower()
+        if not kw:
+            raise ParamError("参数错误：keyword 不能为空")
+
+        scored: list[tuple[int, dict]] = []
+        for p in load_products():
+            name = p.get("name", "").lower()
+            category = p.get("category", "").lower()
+            brand = (p.get("params") or {}).get("brand", "").lower()
+            # 简单相关度评分：名称完全包含 > 名称前缀 > 类目/品牌包含
+            score = 0
+            if kw in name:
+                score += 10 if name.startswith(kw) else 5
+            if kw in category:
+                score += 3
+            if kw in brand:
+                score += 3
+            if score > 0:
+                scored.append((score, p))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        items = [{k: p.get(k) for k in _SEARCH_RESULT_FIELDS}
+                 for _, p in scored[:top_k]]
+        if not items:
+            return {"total": 0, "items": [], "keyword": keyword,
+                    "message": "未找到相关商品，请换个关键词试试"}
+        return {"total": len(items), "items": items, "keyword": keyword}
 
     def _get_coupon(self, coupon_id: str, user_role: str) -> dict:
         coupon = next((c for c in load_coupons() if c["coupon_id"] == coupon_id), None)
