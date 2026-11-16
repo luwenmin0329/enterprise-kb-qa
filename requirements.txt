@@ -1,0 +1,50 @@
+# ===========================================
+# 知答 - 电商企业双端智能问答Agent系统
+# requirements.txt (Demo v1.0)
+# Python 3.10+
+# ===========================================
+
+# --- Web 框架 ---
+fastapi[standard]==0.116.1
+uvicorn[standard]==0.35.0
+
+# --- 数据验证 ---
+pydantic==2.11.7
+pydantic-settings==2.10.1
+
+# --- 多智能体编排 ---
+langgraph==0.6.11
+langchain-core==0.3.80
+
+# --- 大模型调用 (DeepSeek 走 OpenAI 兼容接口) ---
+openai==1.109.1
+
+# --- 向量库 ---
+faiss-cpu==1.12.0
+
+# --- Embedding 模型 ---
+sentence-transformers==5.1.1
+
+# --- 数据库 ORM (Demo 用 SQLite) ---
+sqlalchemy==2.0.43
+aiosqlite==0.21.0
+
+# --- 检索: 关键词 + 中文分词 ---
+rank-bm25==0.2.2
+jieba==0.42.1
+
+# --- 鉴权 ---
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4
+
+# --- 文件上传与解析 ---
+python-multipart==0.0.20
+
+# --- 异步 HTTP ---
+httpx==0.28.1
+
+# --- 环境变量 ---
+python-dotenv==1.1.0
+
+# --- 日志 (可选，标准库够用) ---
+loguru==0.7.2
