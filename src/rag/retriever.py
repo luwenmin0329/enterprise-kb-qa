@@ -16,11 +16,14 @@
     契约详见 notes/A-rag-plan.md 4.2
 - results 每项 = chunk 元数据（含 content）+ score（RRF 融合分）；
   向量通道命中过的候选额外带 vec_score（Top-1 余弦，置信度 retrieval_score 用）
+- 索引重建后刷新：admin 的 rebuild 接口调用 reload_retriever() 重载向量库与
+  BM25 语料（保留已加载的 embedding 模型），不重启服务即生效
 
 对应文档：SDD 3.4.3 混合检索 / SDD 3.4.4 前置过滤 / SDD 13.3 降级
 """
 import json
 import os
+import threading
 
 import jieba
 import numpy as np
@@ -83,6 +86,26 @@ class HybridRetriever:
         self.embedder = embedder or EmbeddingClient()
         self._bm25: BM25Okapi | None = None  # 懒构建，import 不触发分词
         self._doc_tokens: list[set] = []     # 每篇 chunk 的分词集合（词重叠判定用）
+        # 保护「索引/语料」的替换：reload 与 BM25 懒构建互斥，避免检索看到半更新状态
+        self._lock = threading.Lock()
+
+    def reload(self) -> None:
+        """重载向量库与 BM25 语料（索引重建后调用，保留已加载的 embedding 模型）。
+
+        先从磁盘加载好新数据，再在锁内原子替换；在途检索继续用旧索引完成
+        （只读，安全），此后新请求用新索引。
+        """
+        store = load_or_create_store()
+        chunks = _load_chunks_from_metadata()
+        with self._lock:
+            self.store = store
+            self.chunks = chunks
+            self._bm25 = None         # 语料已换，BM25 索引下次检索懒重建
+            self._doc_tokens = []
+        logger.info(
+            "HybridRetriever.reload: 向量库 %d 条，BM25 语料 %d 条",
+            store.size(), len(chunks),
+        )
 
     # ── 候选通道 ──
 
@@ -121,13 +144,18 @@ class HybridRetriever:
                 break
         return ranked
 
-    def _get_bm25(self) -> BM25Okapi | None:
-        """BM25 索引懒构建（jieba 分词后的语料 + 每篇的分词集合）。"""
-        if self._bm25 is None:
-            corpus = [jieba.lcut(str(c.get("content", ""))) for c in self.chunks]
-            self._doc_tokens = [set(t) for t in corpus]
-            self._bm25 = BM25Okapi(corpus) if corpus else None
-        return self._bm25
+    def _bm25_snapshot(self) -> tuple[BM25Okapi | None, list[dict], list[set]]:
+        """BM25 索引懒构建 + 原子快照 (bm25, chunks, doc_tokens)。
+
+        打分结果按位置对应 chunks / doc_tokens，三者必须同一版本使用；
+        因此构建与取快照在同一把锁内完成（与 reload 换语料互斥）。
+        """
+        with self._lock:
+            if self._bm25 is None:
+                corpus = [jieba.lcut(str(c.get("content", ""))) for c in self.chunks]
+                self._doc_tokens = [set(t) for t in corpus]
+                self._bm25 = BM25Okapi(corpus) if corpus else None
+            return self._bm25, self.chunks, self._doc_tokens
 
     def _bm25_candidates(self, query: str, endpoint: str) -> list[tuple[int, dict]]:
         """BM25 通道候选（Top-20，已按 endpoint 隔离）。
@@ -146,7 +174,7 @@ class HybridRetriever:
         """
         if not query.strip() or not self.chunks:
             return []
-        bm25 = self._get_bm25()
+        bm25, chunks, doc_tokens = self._bm25_snapshot()
         if bm25 is None:
             return []
         query_tokens = [t for t in jieba.lcut(query) if len(t.strip()) >= 2]  # 有效词：≥2 字
@@ -156,10 +184,10 @@ class HybridRetriever:
         scores = bm25.get_scores(query_tokens)
         ranked: list[tuple[int, dict]] = []
         for idx in np.argsort(scores)[::-1]:
-            c = self.chunks[int(idx)]
+            c = chunks[int(idx)]
             if c.get("endpoint") != endpoint:
                 continue
-            if not (query_set & self._doc_tokens[int(idx)]):  # 准入：共享 ≥1 个有效词
+            if not (query_set & doc_tokens[int(idx)]):  # 准入：共享 ≥1 个有效词
                 continue
             ranked.append((len(ranked) + 1, c))
             if len(ranked) >= CANDIDATE_TOP_N:
@@ -231,13 +259,27 @@ class HybridRetriever:
 # ── 模块级单例与入口 ──
 
 _retriever: HybridRetriever | None = None
+_retriever_init_lock = threading.Lock()
 
 
 def _get_retriever() -> HybridRetriever:
     global _retriever
     if _retriever is None:
-        _retriever = HybridRetriever(load_or_create_store())
+        with _retriever_init_lock:
+            if _retriever is None:  # 双检：并发首次请求只构建一次
+                _retriever = HybridRetriever(load_or_create_store())
     return _retriever
+
+
+def reload_retriever() -> None:
+    """索引重建后刷新检索器（admin 的 rebuild 接口调用）。
+
+    尚未初始化（进程还没检索过）时无需刷新——首次检索自然加载新索引；
+    已初始化时重载向量库与 BM25 语料，保留已加载的 embedding 模型。
+    """
+    retriever = _retriever
+    if retriever is not None:
+        retriever.reload()
 
 
 def hybrid_retrieve(
