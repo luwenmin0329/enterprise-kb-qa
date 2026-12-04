@@ -28,7 +28,7 @@ logger = get_logger("agent")
 _TOP_K = 5
 
 
-async def gather(state: AgentState) -> dict:
+async def gather(state: AgentState, user_id: int | None = None) -> dict:
     """收集证据（同步部分，同步 / 流式共用）：RAG +（query 带券编号时才查）券工具。
 
     返回 {prompt, sections, results, tool_records, refs, canned}：
@@ -44,13 +44,13 @@ async def gather(state: AgentState) -> dict:
     start_stats = time.monotonic()
 
     async def rag_coro():
-        return await _common.do_rag(query, user_role, endpoint, top_k=_TOP_K)
+        return await _common.do_rag(query, user_role, endpoint, top_k=_TOP_K, user_id=user_id)
 
     async def coupon_coro():
-        return await _common.do_tool("product", "get_coupon", {"coupon_id": coupon_id}, user_role, endpoint)
+        return await _common.do_tool("product", "get_coupon", {"coupon_id": coupon_id}, user_role, endpoint, user_id=user_id)
 
     async def stats_coro():
-        return await _common.do_tool("product", "get_coupon_stats", {"coupon_id": coupon_id}, user_role, endpoint)
+        return await _common.do_tool("product", "get_coupon_stats", {"coupon_id": coupon_id}, user_role, endpoint, user_id=user_id)
 
     coros: list = [rag_coro()]
     if coupon_id:

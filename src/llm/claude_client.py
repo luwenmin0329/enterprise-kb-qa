@@ -36,20 +36,13 @@ class ClaudeClient(BaseLLMClient):
         timeout: int = settings.llm_timeout,
     ) -> None:
         super().__init__(api_key=api_key, model=model, timeout=timeout)
-        # 实例级懒加载单例：复用连接池，避免每次调用重建 TCP/TLS 连接
-        self._client: httpx.Client | None = None        # 同步调用用
-        self._aclient: httpx.AsyncClient | None = None  # 流式调用用
-
-    def _get_client(self) -> httpx.Client:
-        """同步 httpx.Client（懒加载 + 复用连接池）。"""
-        if self._client is None:
-            self._client = httpx.Client(timeout=self.timeout)
-        return self._client
+        # 实例级懒加载单例：复用异步连接池，避免每次调用重建 TCP/TLS 连接
+        self._aclient: httpx.AsyncClient | None = None
 
     def _get_aclient(self) -> httpx.AsyncClient:
         """异步 httpx.AsyncClient（懒加载 + 复用连接池）。
 
-        流式读不设 read 超时（token 间隔不可控），连接/写超时仍生效。
+        流式读不设 read 超时（token 间隔不可控），非流式 chat_completion 按请求显式传 timeout=self.timeout。
         """
         if self._aclient is None:
             self._aclient = httpx.AsyncClient(timeout=httpx.Timeout(self.timeout, read=None))
@@ -61,14 +54,11 @@ class ClaudeClient(BaseLLMClient):
         Demo 不强制调用（进程退出时 httpx 会打未关闭 warning，可接受）；
         将来接 FastAPI lifespan 时在应用关闭钩子里调它即可。
         """
-        if self._client is not None:
-            self._client.close()
-            self._client = None
         if self._aclient is not None:
             await self._aclient.aclose()
             self._aclient = None
 
-    def chat_completion(
+    async def chat_completion(
         self,
         messages: list[dict[str, str]],
         *,
@@ -76,7 +66,7 @@ class ClaudeClient(BaseLLMClient):
         max_tokens: int = 2048,
         json_mode: bool = False,
     ) -> str:
-        """单轮对话补全（成功返回文本；超时抛 LLMTimeoutError；失败抛 LLMAPIError）。
+        """单轮对话补全（异步，基于 httpx.AsyncClient；成功返回文本；超时抛 LLMTimeoutError；失败抛 LLMAPIError）。
 
         Anthropic 的 system 是顶层参数，不与 messages 混在一起，这里做拆分。
         json_mode：Anthropic 无 response_format 等价物，采用尽力而为方案——
@@ -106,7 +96,9 @@ class ClaudeClient(BaseLLMClient):
             "content-type": "application/json",
         }
         try:
-            resp = self._get_client().post(CLAUDE_API_URL, json=payload, headers=headers)
+            resp = await self._get_aclient().post(
+                CLAUDE_API_URL, json=payload, headers=headers, timeout=self.timeout,
+            )
         except httpx.TimeoutException as e:
             raise LLMTimeoutError(f"Claude 调用超时（>{self.timeout}s）: {e}") from e
         except httpx.HTTPError as e:  # 网络层其他错误

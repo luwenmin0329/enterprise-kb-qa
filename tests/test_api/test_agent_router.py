@@ -37,9 +37,9 @@ def _patch_consumer_llm(monkeypatch, intent: str, params: dict, answer: str = "�
 
 
 def _make_fake(intent: str, answer: str, params: dict | None = None):
-    """fake chat_completion：json_mode=True → 意图 JSON；否则 → 固定生成文本。"""
+    """fake async chat_completion：json_mode=True → 意图 JSON；否则 → 固定生成文本。"""
 
-    def fake(messages, json_mode=False, temperature=0.1):
+    async def fake(messages, json_mode=False, temperature=0.1):
         if json_mode:
             data = {"intent": intent, "confidence": 0.9}
             if params is not None:
@@ -71,7 +71,7 @@ def test_employee_chat_via_agent(client, use_real_agent, monkeypatch):
 def test_employee_chat_agent_fallback_to_demo(client, use_real_agent, monkeypatch):
     """USE_REAL_AGENT=true 但 Agent 抛异常 → 降级 demo_engine，不 500"""
 
-    def boom(messages, json_mode=False, temperature=0.1):
+    async def boom(messages, json_mode=False, temperature=0.1):
         raise RuntimeError("LLM 服务不可用")
 
     monkeypatch.setattr("src.llm.chat_completion", boom)
@@ -129,7 +129,7 @@ def test_consumer_chat_after_human_shortcircuit(client, use_real_agent, monkeypa
     # ② 员工已回复
     assert demo_engine.staff_reply("sess_ag5", "kefu_001", "这件T恤有L码") is True
     # ③ 消费者再发消息 → 必须短路（fake LLM 被调用即失败，证明没走 Agent）
-    def boom(messages, json_mode=False, temperature=0.1):
+    async def boom(messages, json_mode=False, temperature=0.1):
         raise AssertionError("转人工后消息不应再调用 Agent")
 
     monkeypatch.setattr("src.llm.chat_completion", boom)

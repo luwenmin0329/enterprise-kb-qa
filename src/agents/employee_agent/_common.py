@@ -26,19 +26,36 @@ logger = get_logger("agent")
 _COUPON_ID_RE = re.compile(r"CP\d+")
 
 
-async def do_rag(query: str, user_role: str, endpoint: str, top_k: int = 5) -> tuple[list[dict], bool]:
-    """RAG 混合检索（前置权限过滤在 retriever 内完成）。异常吞掉返回 ([], False)，降级不中断。"""
+async def do_rag(
+    query: str, user_role: str, endpoint: str, top_k: int = 5, user_id: int | None = None,
+) -> tuple[list[dict], bool]:
+    """RAG 混合检索（前置权限过滤在 retriever 内完成，放入线程池避免阻塞事件循环）。
+
+    user_id：越权日志用（可选，None 时日志该列为空）。
+    异常吞掉返回 ([], False)，降级不中断。
+    """
     try:
-        return hybrid_retrieve(query, user_role, endpoint, top_k=top_k)
+        return await asyncio.to_thread(
+            hybrid_retrieve, query, user_role, endpoint, top_k=top_k, user_id=user_id,
+        )
     except Exception as e:
         logger.error("业务 Agent RAG 检索失败（降级为空）: %s", e)
         return [], False
 
 
-async def do_tool(tool_name: str, action: str, args: dict, user_role: str, endpoint: str) -> dict:
-    """MCP 工具调用（B 侧二次校验）。异常吞掉返回 3001，不抛出。"""
+async def do_tool(
+    tool_name: str, action: str, args: dict, user_role: str, endpoint: str,
+    user_id: int | None = None,
+) -> dict:
+    """MCP 工具调用（B 侧二次校验）。异常吞掉返回 3001，不抛出。
+
+    user_id：越权/调用日志用（可选），与 B 的 call_tool 参数契约一致。
+    """
     try:
-        return await call_tool(tool_name, user_role=user_role, endpoint=endpoint, action=action, **args)
+        return await call_tool(
+            tool_name, user_role=user_role, endpoint=endpoint,
+            action=action, user_id=user_id, **args,
+        )
     except Exception as e:
         logger.error("业务 Agent 工具调用异常 tool=%s action=%s: %s", tool_name, action, e)
         return {"code": CODE_MCP_ERROR, "message": f"工具调用异常: {e}", "data": None}
@@ -124,7 +141,7 @@ async def generate(query: str, system_prompt: str, sections: list[str]) -> tuple
 async def _chat_completion(messages: list[dict]) -> tuple[str | None, int | None]:
     from src.llm import chat_completion
 
-    return chat_completion(messages)
+    return await chat_completion(messages)
 
 
 def unwrap_rag(out) -> tuple[list[dict], bool]:

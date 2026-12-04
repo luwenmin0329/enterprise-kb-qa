@@ -50,7 +50,7 @@ def _get_fallback() -> ClaudeClient:
     return _fallback
 
 
-def chat_completion(
+async def chat_completion(
     messages: list[dict[str, str]],
     *,
     temperature: float = 0.3,
@@ -59,7 +59,7 @@ def chat_completion(
     primary: DeepSeekClient | None = None,  # 测试可注入假 client
     fallback: ClaudeClient | None = None,   # 测试可注入假 client
 ) -> tuple[str | None, int | None]:
-    """主备降级调用（Agent 层唯一入口，主备切换无感）。
+    """主备降级调用（异步，Agent 层唯一入口，主备切换无感）。
 
     返回 (content, error_code)：
     - 主或备任一成功 → (content, None)
@@ -72,7 +72,7 @@ def chat_completion(
     # 主模型：超时/失败 → 记日志并切备选（SDD 13.3：内部切换，不算错误）
     start = time.monotonic()
     try:
-        content = primary.chat_completion(messages, **kwargs)
+        content = await primary.chat_completion(messages, **kwargs)
     except LLMError as e:
         log_llm_call(
             primary.model,
@@ -89,7 +89,7 @@ def chat_completion(
     # 备选模型：成功即返回；也失败才对外返回错误码
     start = time.monotonic()
     try:
-        content = fallback.chat_completion(messages, **kwargs)
+        content = await fallback.chat_completion(messages, **kwargs)
     except LLMTimeoutError as e:
         log_llm_call(
             fallback.model,

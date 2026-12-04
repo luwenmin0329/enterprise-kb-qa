@@ -166,7 +166,7 @@ async def run_consumer_agent_stream(
             state = _apply_update(state, await node(state, config))
         else:  # rag
             yield {"type": "status", "stage": "retrieve", "message": "正在检索知识库…"}
-            state = _apply_update(state, await rag_node(state))
+            state = _apply_update(state, await rag_node(state, config))
 
         # 5. 生成：与图同序——先做「跳过生成」判断（兜底话术/已转人工），再生成，再置信度
         messages = _build_generate_messages(state)

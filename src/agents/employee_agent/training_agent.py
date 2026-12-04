@@ -24,7 +24,7 @@ logger = get_logger("agent")
 _TOP_K = 5
 
 
-async def gather(state: AgentState) -> dict:
+async def gather(state: AgentState, user_id: int | None = None) -> dict:
     """收集证据（同步部分，同步 / 流式共用）：仅 RAG 检索（本 Agent 不调 MCP 工具）。
 
     返回 {prompt, sections, results, tool_records, refs, canned}：
@@ -34,7 +34,7 @@ async def gather(state: AgentState) -> dict:
     user_role = state["user_role"]
     endpoint = state["endpoint"]
 
-    results, filtered = await _common.do_rag(query, user_role, endpoint, top_k=_TOP_K)
+    results, filtered = await _common.do_rag(query, user_role, endpoint, top_k=_TOP_K, user_id=user_id)
     if not results:
         canned = ("无权限访问相关内容，如需协助请联系带教或管理员。"
                   if filtered else "未找到相关培训资料，建议查阅培训手册或请教带教。")
