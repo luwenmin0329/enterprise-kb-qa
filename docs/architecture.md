@@ -1,7 +1,7 @@
 # 知答 架构设计文档
 
 > 维护人：成员 C（整理自 SDD 第 1、2 章；以 SDD.md 为唯一权威）
-> 状态：草稿 —— 模块级细节以各模块负责人交付为准，本文件在联调后同步更新
+> 状态：已联调 —— 三层链路（API → Agent → RAG/MCP）跑通，59 项测试通过
 
 ## 1. 分层架构
 
@@ -71,13 +71,19 @@
 | 大模型不可用/超时 | 切备选模型；再失败返回友好错误 |
 | 单 MCP 工具失败 | 不影响其他工具（`asyncio.gather(return_exceptions=True)`） |
 
-## 4. 当前实现状态（成员 C 视角）
+## 4. 当前实现状态
 
 | 层 | 状态 |
 | --- | --- |
 | API 层（`src/api/`） | ✅ 已实现，Demo 内存引擎可独立运行 |
 | 前端（`frontend/`） | ✅ 已实现两项目全部页面 |
-| Agent / RAG / MCP / DB | 🔜 A/B 交付中；API 层已按契约预留联调点（见 `docs/api.md` §9） |
+| Agent 层（`src/agents/`） | ✅ 消费者单链路 + 员工端总调度；支持多标签意图并行取证与汇总生成 |
+| RAG 层（`src/rag/`） | ✅ 向量 + BM25 + RRF + 前置过滤；索引重建后热刷新，不重启服务 |
+| MCP 工具层（`src/mcp_tools/`） | ✅ 四类只读工具 + 角色二次校验 + 3s 超时降级 |
+| 权限模块（`src/permissions/`） | ✅ RBAC fail-closed + 角色过滤 + 越权审计（含数值 user_id） |
+| 数据库 / 模拟数据 | ✅ 模拟数据齐全；SQLite 与内存引擎两套后端 |
+
+测试：`pytest tests -q` → 59 passed。
 
 ## 5. 联调顺序（SDD-SUPPLEMENT 13.3）
 

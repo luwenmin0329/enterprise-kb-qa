@@ -1,8 +1,8 @@
 # 知答 —— 电商企业双端智能问答 Agent 系统
 
-> 面向电商企业的双端智能问答 Agent 系统（8 天 Demo）。
+> 面向电商企业的双端智能问答 Agent 系统（Demo 版）。
 > - **消费者端**：AI 客服，覆盖售前 / 物流 / 退换货 / 价保 / 投诉
-> - **员工端**：企业知识助手，总调度 + 售后纠纷 / 运营规则 / 新人培训三个业务 Agent
+> - **员工端**：企业知识助手，总调度 + 售后纠纷 / 运营规则 / 新人培训三个业务 Agent，命中多个意图时并行取证、统一汇总生成
 >
 > 两端共享同一套 RAG 检索、MCP 工具、大模型、向量库能力，但**权限体系、话术风格、数据隔离、输出要求各自独立**。
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | `SDD.md` | 系统设计文档 V2.0（架构 / 模块 / 数据 / 接口 / MCP / Agent / 测试） |
 | `SDD-SUPPLEMENT.md` | SDD 补充说明（修正与未写清之处，与 SDD 冲突时**以本文件为准**） |
-| `task.md` | 三人分工任务清单（A 架构/RAG/权限/Agent；B MCP/数据/数据库/脚本；C API/前端/测试/文档） |
+| `TASKS.md` | 三人分工任务清单（A 架构/RAG/权限/Agent；B MCP/数据/数据库/脚本；C API/前端/测试/文档） |
 | `docs/api.md` | API 接口文档（成员 C 维护） |
 | `docs/deployment.md` | 部署文档（成员 C 维护） |
 | `docs/demo-script.md` | 演示脚本与话术（成员 C 维护） |
@@ -100,7 +100,7 @@ npm run dev
 python -m pytest tests -q                # Linux/macOS
 ```
 
-当前 39 个用例：消费者/员工/管理接口、统一返回格式、RBAC 越权、消费者身份、性能冒烟。
+当前 59 个用例：消费者/员工/管理接口、统一返回格式、RBAC 越权、消费者身份、多智能体并行调度、性能冒烟。
 
 ## 目录结构
 
@@ -113,7 +113,7 @@ zhida/
 │   └── employee/            # ★成员C：员工端 + 管理后台（Vite）
 ├── tests/                   # ★成员C：API/RBAC/消费者鉴权/性能测试
 ├── docs/                    # ★成员C：api/deployment/demo-script/architecture/database/mcp
-├── SDD.md / SDD-SUPPLEMENT.md / task.md / CLAUDE.md
+├── SDD.md / SDD-SUPPLEMENT.md / TASKS.md / CLAUDE.md
 └── requirements.txt
 ```
 
@@ -126,7 +126,7 @@ zhida/
 5. **MCP 工具全部只读**：Demo 不允许写业务数据。
 6. **敏感信息**：API Key、JWT 密钥只放 `.env`（如 `JWT_SECRET`），不进代码、不进 git。
 
-## 协作规范（详见 task.md / CLAUDE.md）
+## 协作规范（详见 TASKS.md / CLAUDE.md）
 
 - 分支模型：`main` ← `develop` ← `feature/*`；每人只在自己目录改代码，跨模块先沟通。
 - 公共文件（`requirements.txt`、`.env.example`、`README.md`、`SDD*`、`src/config/`、`src/api/schemas/`）改动前先群里同步。
