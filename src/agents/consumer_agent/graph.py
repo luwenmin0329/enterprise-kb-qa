@@ -81,7 +81,7 @@ async def recognize_intent(state: AgentState) -> dict:
     LLM 失败或结果非法 → 走投诉分支转人工兜底（不瞎猜意图）。
     """
     query = state["user_query"]
-    content, err = chat_completion(
+    content, err = await chat_completion(
         [{"role": "user", "content": prompts.PROMPT_INTENT_CONSUMER.format(query=query)}],
         json_mode=True,
         temperature=0.1,
@@ -234,13 +234,16 @@ async def logistics_node(state: AgentState, config: RunnableConfig) -> dict:
     return {"tools_called": [entry], "context": [{"type": "tool_result", "tool": "order", "data": result["data"]}]}
 
 
-async def rag_node(state: AgentState) -> dict:
-    """退换货 / 价保：RAG 混合检索（消费者端数据隔离）。
+async def rag_node(state: AgentState, config: RunnableConfig) -> dict:
+    """退换货 / 价保：RAG 混合检索（消费者端数据隔离，放入线程池避免阻塞事件循环）。
 
+    user_id 从 config 读取（越权日志用，State 已冻结无此字段）。
     检索为空 → 兜底话术 + 转人工（与权限导致的空结果话术区分）。
     """
-    results, filtered = hybrid_retrieve(
+    results, filtered = await asyncio.to_thread(
+        hybrid_retrieve,
         state["user_query"], state["user_role"], state["endpoint"], top_k=5,
+        user_id=_user_id_from_config(config),
     )
     if not results:
         if filtered:
@@ -292,14 +295,14 @@ async def generate_node(state: AgentState) -> dict:
     messages = _build_generate_messages(state)
     if messages is None:
         return {}
-    content, err = chat_completion(messages)
+    content, err = await chat_completion(messages)
     if err is None and content and content.strip():
         return {"answer": content}
     if err is None:
         # 空 completion（content 空/纯空白）不算调用异常，重试 1 次（与员工端一致）
         logger.warning("生成返回空内容，重试 1 次")
         await asyncio.sleep(0.5)
-        content, err = chat_completion(messages)
+        content, err = await chat_completion(messages)
         if err is None and content and content.strip():
             return {"answer": content}
     logger.error("生成回答 LLM 失败 error_code=%s", err)

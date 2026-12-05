@@ -53,6 +53,8 @@ async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_curr
     """
     # 日志身份统一用 username（token 存于 payload.sub；与种子历史数据一致，保证历史按员工隔离可匹配）
     user_id = str(user.get("sub")) if user else f"demo_{req.user_role}"
+    # 数值 user_id（JWT user_id claim）：越权/工具日志用；无 token 时为空
+    audit_user_id = user.get("user_id") if user else None
     if req.user_role not in ("客服", "运营", "新人", "管理员"):
         raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
 
@@ -62,6 +64,7 @@ async def chat(req: EmployeeChatRequest, user: Optional[dict] = Depends(get_curr
                 req.query,
                 user_role=req.user_role,
                 session_id=req.session_id,
+                user_id=audit_user_id,
             )
             answer = str(final.get("answer") or "未能识别问题类型，请选择：售后纠纷 / 运营规则 / 新人培训。")
             reference_list = final.get("reference_list") or []
@@ -102,6 +105,7 @@ async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(g
     done 时补 chat_id（agent 不落库，路由层落库取回 chat_id）。
     """
     user_id = str(user.get("sub")) if user else f"demo_{req.user_role}"
+    audit_user_id = user.get("user_id") if user else None  # 数值 user_id：越权/工具日志用
     if req.user_role not in ("客服", "运营", "新人", "管理员"):
         raise ApiException(code=1001, message=f"未知角色：{req.user_role}", http_status=400)
 
@@ -113,6 +117,7 @@ async def chat_stream(req: EmployeeChatRequest, user: Optional[dict] = Depends(g
                     req.query,
                     user_role=req.user_role,
                     session_id=req.session_id,
+                    user_id=audit_user_id,
                 ):
                     if event.get("type") == "token":
                         collected += event.get("content", "") or ""

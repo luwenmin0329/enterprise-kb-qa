@@ -39,7 +39,7 @@ class BaseLLMClient(ABC):
     """两个客户端的公共接口（Agent 层与降级入口只依赖这一套签名）。
 
     子类必须实现：
-        chat_completion(messages, *, temperature=0.3, max_tokens=2048, json_mode=False) -> str
+        async chat_completion(messages, *, temperature=0.3, max_tokens=2048, json_mode=False) -> str
     成功返回生成文本；超时抛 LLMTimeoutError；其他失败抛 LLMAPIError。
     """
 
@@ -49,7 +49,7 @@ class BaseLLMClient(ABC):
         self.timeout = timeout
 
     @abstractmethod
-    def chat_completion(
+    async def chat_completion(
         self,
         messages: list[dict[str, str]],
         *,
@@ -57,7 +57,7 @@ class BaseLLMClient(ABC):
         max_tokens: int = 2048,
         json_mode: bool = False,
     ) -> str:
-        """单轮对话补全。messages 为 [{"role": ..., "content": ...}, ...]。"""
+        """单轮对话补全（异步）。messages 为 [{"role": ..., "content": ...}, ...]。"""
         raise NotImplementedError
 
     @abstractmethod

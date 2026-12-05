@@ -27,17 +27,7 @@ class DeepSeekClient(BaseLLMClient):
     ) -> None:
         super().__init__(api_key=api_key, model=model, timeout=timeout)
         self.base_url = base_url
-        self._client: openai.OpenAI | None = None          # 懒初始化，无 key 时也可 import
-        self._aclient: openai.AsyncOpenAI | None = None    # 流式用（异步客户端）
-
-    def _get_client(self) -> openai.OpenAI:
-        if self._client is None:
-            self._client = openai.OpenAI(
-                api_key=self.api_key,
-                base_url=self.base_url,
-                timeout=self.timeout,
-            )
-        return self._client
+        self._aclient: openai.AsyncOpenAI | None = None    # 懒初始化，无 key 时也可 import
 
     def _get_aclient(self) -> openai.AsyncOpenAI:
         if self._aclient is None:
@@ -48,7 +38,7 @@ class DeepSeekClient(BaseLLMClient):
             )
         return self._aclient
 
-    def chat_completion(
+    async def chat_completion(
         self,
         messages: list[dict[str, str]],
         *,
@@ -56,7 +46,7 @@ class DeepSeekClient(BaseLLMClient):
         max_tokens: int = 2048,
         json_mode: bool = False,
     ) -> str:
-        """单轮对话补全（成功返回文本；超时抛 LLMTimeoutError；失败抛 LLMAPIError）。
+        """单轮对话补全（异步，基于 openai.AsyncOpenAI；成功返回文本；超时抛 LLMTimeoutError；失败抛 LLMAPIError）。
 
         json_mode=True 时传 response_format={"type": "json_object"}（意图识别用，
         已确认 claude-read.md 问题 14）；DeepSeek 要求 prompt 中出现「json」字样，
@@ -75,7 +65,7 @@ class DeepSeekClient(BaseLLMClient):
             kwargs["response_format"] = {"type": "json_object"}
 
         try:
-            resp = self._get_client().chat.completions.create(**kwargs)
+            resp = await self._get_aclient().chat.completions.create(**kwargs)
         except openai.APITimeoutError as e:  # 先于 APIError 捕获（其子类）
             raise LLMTimeoutError(
                 f"DeepSeek 调用超时（>{self.timeout}s）: {e}"

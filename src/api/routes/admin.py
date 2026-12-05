@@ -492,11 +492,16 @@ def admin_knowledge_rebuild(admin: dict = Depends(require_admin)):
     try:
         from src.mcp_tools._data import load_confluence_docs
         from src.rag.pipeline import ingest_documents
+        from src.rag.retriever import reload_retriever
         from src.rag.vector_store import VectorStore
-        from src.config import settings
+        from src.config.settings import settings
+        # B 的加载器带模块级 lru_cache：重建前必须清缓存，确保读到磁盘上的最新内容
+        load_confluence_docs.cache_clear()
         docs = load_confluence_docs()
         store = ingest_documents(docs, store=VectorStore())
         store.save(settings.vector_store_path)
-        return ok({"docs": len(docs), "status": "rebuilt"})
+        # 刷新进程内检索单例（向量库 + BM25 语料），不重启服务即生效
+        reload_retriever()
+        return ok({"docs": len(docs), "chunks": store.size(), "status": "rebuilt"})
     except Exception as e:
         raise ApiException(code=5000, message=f"重建失败: {e}", http_status=500)

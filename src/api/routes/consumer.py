@@ -27,6 +27,13 @@ from src.config.settings import settings
 logger = logging.getLogger("api.consumer")
 
 # ── C 扩展（2026-09-20）：我的订单/优惠券短路 ──
+def _resolve_user_id(consumer_id: str) -> int | None:
+    """consumer_id → 数值 user_id（越权日志用；查不到返回 None）。"""
+    from src.api import demo_data as dd
+    u = next((u for u in dd.USERS if u.get("consumer_id") == consumer_id), None)
+    return u["user_id"] if u else None
+
+
 def _my_orders_short(consumer_id: str) -> str:
     """消费者问'我的订单'时直接查 ShopOrder 表，列出最近订单。"""
     from src.api import demo_data as dd
@@ -195,6 +202,7 @@ async def chat(req: ConsumerChatRequest):
                 req.query,
                 session_id=req.session_id,
                 consumer_id=req.consumer_id,
+                user_id=_resolve_user_id(req.consumer_id),
             )
             answer = str(final.get("answer") or "")
             confidence = float(final.get("confidence") or 0.0)
@@ -336,6 +344,7 @@ async def chat_stream(
                     req.query,
                     session_id=req.session_id,
                     consumer_id=req.consumer_id,
+                    user_id=_resolve_user_id(req.consumer_id),
                 ):
                     et = event.get("type")
                     if et == "token":
