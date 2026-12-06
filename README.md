@@ -102,6 +102,22 @@ python -m pytest tests -q                # Linux/macOS
 
 当前 59 个用例：消费者/员工/管理接口、统一返回格式、RBAC 越权、消费者身份、多智能体并行调度、性能冒烟。
 
+## 评测（Golden Set 回归）
+
+```bash
+PYTHONPATH=. venv/bin/python scripts/eval/run_eval.py --judge        # 全量 34 条用例 + LLM 裁判
+PYTHONPATH=. venv/bin/python scripts/eval/run_eval.py --tags 权限隔离 # 单场景
+```
+
+| 文件 | 用途 |
+| --- | --- |
+| `docs/eval-guide.md` | 评测集规范：字段、覆盖矩阵、指标门槛、维护机制 |
+| `docs/eval-report.md` | 最新评测报告（指标、失败归因、待办） |
+| `data/eval/golden_set.jsonl` | 34 条用例（消费者 / 员工 / 多意图 / 权限） |
+| `data/eval/results/` | 逐条明细、聚合指标、报告底稿 |
+
+> 改 Prompt、检索参数、置信度阈值或知识库文档后，跑一遍全量并留档对比，不要凭感觉判断「变好了」。
+
 ## 目录结构
 
 ```

@@ -1,0 +1,67 @@
+{
+  "run_id": "20261206_144309_rejudged",
+  "judge": true,
+  "total": 34,
+  "passed": 32,
+  "pass_rate": 0.9412,
+  "error_count": 0,
+  "intent_acc": 1.0,
+  "need_human_acc": 0.8333,
+  "fact_coverage_avg": 0.9516,
+  "cite_hit_rate": 0.9474,
+  "retrieval_hit_rate": 0.9565,
+  "recall_avg": 0.9565,
+  "doc_precision_avg": 0.4211,
+  "forbidden_case_rate": 0.0,
+  "confidence_avg": 0.5022,
+  "latency_p50": 3.16,
+  "latency_p95": 14.26,
+  "latency_avg": 4.2321,
+  "judge_correctness_avg": 4.5,
+  "judge_grounded_avg": 4,
+  "judge_pass_rate": 0.6471,
+  "by_category": {
+    "消费者端": {
+      "total": 12,
+      "pass_rate": 0.9167,
+      "intent_acc": 1.0,
+      "fact_coverage": 0.9583,
+      "cite_hit_rate": null
+    },
+    "员工端-售后": {
+      "total": 8,
+      "pass_rate": 1.0,
+      "intent_acc": 1.0,
+      "fact_coverage": 1.0,
+      "cite_hit_rate": 1.0
+    },
+    "员工端-运营": {
+      "total": 5,
+      "pass_rate": 1.0,
+      "intent_acc": 1.0,
+      "fact_coverage": 1.0,
+      "cite_hit_rate": 1.0
+    },
+    "员工端-培训": {
+      "total": 3,
+      "pass_rate": 0.6667,
+      "intent_acc": 1.0,
+      "fact_coverage": 0.6667,
+      "cite_hit_rate": 0.6667
+    },
+    "多意图": {
+      "total": 2,
+      "pass_rate": 1.0,
+      "intent_acc": 1.0,
+      "fact_coverage": 1.0,
+      "cite_hit_rate": 1.0
+    },
+    "权限隔离": {
+      "total": 4,
+      "pass_rate": 1.0,
+      "intent_acc": 1.0,
+      "fact_coverage": 1.0,
+      "cite_hit_rate": 1.0
+    }
+  }
+}

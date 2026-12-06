@@ -1,0 +1,765 @@
+[
+  {
+    "doc_id": "doc001",
+    "title": "退换货SOP-退货流程",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v3.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc002",
+    "title": "退换货SOP-换货流程",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc003",
+    "title": "退款处理SOP",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v3.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc004",
+    "title": "商品破损赔付SOP",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v4.1",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc005",
+    "title": "客诉处理规范",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.5",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc006",
+    "title": "价保处理SOP（内部）",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.8",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc007",
+    "title": "发错货处理SOP",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.5",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc008",
+    "title": "物流异常处理SOP",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc009",
+    "title": "特殊品类售后规范-生鲜食品",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc010",
+    "title": "退换货政策（消费者版）",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v5.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc011",
+    "title": "退款时效说明（消费者版）",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v2.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc012",
+    "title": "价保规则（消费者版）",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v1.6",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc013",
+    "title": "售后服务保障承诺",
+    "source": "confluence://after_sales_sop",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v3.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc014",
+    "title": "平台活动报名规则",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc015",
+    "title": "平台大促活动规则（618）",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.4",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc016",
+    "title": "商家违规处罚规则",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v3.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc017",
+    "title": "商品上架规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc018",
+    "title": "类目管理规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.7",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc019",
+    "title": "商家入驻规则",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc020",
+    "title": "平台价格管理规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.9",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc021",
+    "title": "商品资料库-3C数码类目",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc022",
+    "title": "商品资料库-服饰鞋包类目",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc023",
+    "title": "618大促运营复盘报告（内部，仅限管理员查阅）",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc024",
+    "title": "2026Q2平台运营复盘（内部，仅限管理员查阅）",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc025",
+    "title": "平台活动规则（消费者须知）",
+    "source": "confluence://platform_rules",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc026",
+    "title": "消费者购物保障规则",
+    "source": "confluence://platform_rules",
+    "endpoint": "consumer",
+    "allowed_roles": [
+      "消费者",
+      "管理员"
+    ],
+    "version": "v1.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc027",
+    "title": "优惠券使用规则总览",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.4",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc028",
+    "title": "优惠券叠加规则",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v3.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc029",
+    "title": "满减券使用规则",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.9",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc030",
+    "title": "折扣券与运费券使用规则",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.4",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc031",
+    "title": "优惠券使用异常处理指南",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc032",
+    "title": "优惠券有效期与延期规则",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc033",
+    "title": "券模板配置规范（运营内部）",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v2.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc034",
+    "title": "618满减券批次配置记录（运营内部）",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc035",
+    "title": "新人专享券配置流程（运营内部）",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc036",
+    "title": "券风控与冻结处理规范（运营内部）",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc037",
+    "title": "会员券使用规则",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "客服",
+      "运营",
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc038",
+    "title": "券结算与成本分摊规则（运营内部）",
+    "source": "confluence://coupon_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.5",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc039",
+    "title": "新人入职指引",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc040",
+    "title": "售后SOP培训手册",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v3.1",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc041",
+    "title": "客服话术与沟通规范培训",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.8",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc042",
+    "title": "工单系统操作培训手册",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.5",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc043",
+    "title": "优惠券知识新人培训",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.2",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc044",
+    "title": "物流与履约知识培训",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc045",
+    "title": "价保与退款知识培训",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc046",
+    "title": "客诉升级与舆情识别培训",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc047",
+    "title": "新人高频百问百答（精选 30 条）",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc048",
+    "title": "新人培训考核与认证指引",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "管理员"
+    ],
+    "version": "v1.4",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc049",
+    "title": "2026年8月券核销统计月报（运营内部）",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc050",
+    "title": "618大促券核销专项分析（运营内部）",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_ops_analytics",
+    "title": "数据分析报表与看板说明",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_ops_budget",
+    "title": "运营活动预算申请流程",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.2",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc_ops_competitor",
+    "title": "竞品监控规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_ops_coupon_config",
+    "title": "优惠券活动配置操作手册",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.5",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc_ops_gmv",
+    "title": "GMV 目标拆解方法",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.1",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_ops_listing",
+    "title": "商品上架流程规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc_ops_newuser",
+    "title": "新客补贴发放规则",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v1.3",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_ops_promo",
+    "title": "大促活动节奏排期规范",
+    "source": "confluence://platform_rules",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "运营",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 1
+  },
+  {
+    "doc_id": "doc_train_onboarding",
+    "title": "新人入职培训清单",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "客服",
+      "管理员"
+    ],
+    "version": "v3.1",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc_train_qa",
+    "title": "新人常见客户问题百答（精选 30 问）",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "客服",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 2
+  },
+  {
+    "doc_id": "doc_train_ticket",
+    "title": "工单系统使用手册",
+    "source": "confluence://training_manual",
+    "endpoint": "employee",
+    "allowed_roles": [
+      "新人",
+      "客服",
+      "管理员"
+    ],
+    "version": "v2.0",
+    "chunks": 2
+  }
+]
