@@ -13,6 +13,7 @@
 | `SDD.md` | 系统设计文档 V2.0（架构 / 模块 / 数据 / 接口 / MCP / Agent / 测试） |
 | `SDD-SUPPLEMENT.md` | SDD 补充说明（修正与未写清之处，与 SDD 冲突时**以本文件为准**） |
 | `TASKS.md` | 三人分工任务清单（A 架构/RAG/权限/Agent；B MCP/数据/数据库/脚本；C API/前端/测试/文档） |
+| `docs/prd.md` | 产品需求文档 PRD V1.0（功能规则 / AI 能力边界 / 验收标准，与飞书在线版同步） |
 | `docs/api.md` | API 接口文档（成员 C 维护） |
 | `docs/deployment.md` | 部署文档（成员 C 维护） |
 | `docs/demo-script.md` | 演示脚本与话术（成员 C 维护） |
